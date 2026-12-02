@@ -1,1 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Irfan Hazim | SCST1133 Data Engineering E-Portfolio</title>
+  <meta name="description" content="SCST1133 Data Engineering Ecosystem e-portfolio of Irfan Hazim, Universiti Teknologi Malaysia.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+  <!-- NAVIGATION: one link for each required section (A to F) -->
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="#profile">Irfan Hazim</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="menu" aria-label="Main navigation">
+        <a href="#profile">Profile</a>
+        <a href="#journey">Learning journey</a>
+        <a href="#work">Selected work</a>
+        <a href="#reflections">Reflections</a>
+        <a href="#summary">Learning summary</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- A. HOME AND PROFESSIONAL PROFILE -->
+    <section id="profile" class="section hero">
+      <div class="wrap">
+        <div class="logo-row">
+          <!-- Put the official logo at assets/images/utm-fc-logo.png (do not edit or recolour it) -->
+          <img class="fc-logo" src="assets/images/utm-fc-logo.png" alt="Universiti Teknologi Malaysia, Faculty of Computing logo"
+               onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+          <span class="logo-fallback" hidden>Faculty of Computing, Universiti Teknologi Malaysia</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-text">
+            <p class="course">SCST1133 Data Engineering Ecosystem, Semester 1, 2026/2027</p>
+            <h1>Irfan Hazim</h1>
+            <p class="headline">First-year Data Engineering student at Universiti Teknologi Malaysia</p>
+            <p class="lead">I'm studying for a Bachelor of Computer Science (Data Engineering) with Honours. I'm interested in Data Engineering, Data Science, AI and programming, and this e-portfolio records what I learn in SCST1133 through selected work and reflection.</p>
+            <div class="actions">
+              <a class="btn" href="#journey">See my learning journey</a>
+              <a class="link" href="https://github.com/Jimmm01">GitHub profile</a>
+              <a class="link" href="https://linkedin.com/in/irfan-hazim-734a3b431">LinkedIn</a>
+            </div>
+          </div>
+          <div class="photo">
+            <span>IH</span>
+            <!-- Photo file: assets/images/profile.jpg -->
+            <img src="assets/images/profile.jpg" alt="Portrait of Irfan Hazim" onerror="this.hidden=true">
+          </div>
+        </div>
+
+        <div class="flow" aria-hidden="true"><span>Collect</span><span>Transform</span><span>Serve</span></div>
+
+        <div class="bento" id="profile-bento"></div>
+      </div>
+    </section>
+
+    <!-- B. LEARNING JOURNEY (built from data.js) -->
+    <section id="journey" class="section">
+      <div class="wrap">
+        <h2>Learning journey</h2>
+        <p class="intro">My progress through the SCST1133 topics, from computing foundations to a responsible data engineering prototype. Each topic is tagged with the course learning outcome it supports.</p>
+        <ul class="clo-key">
+          <li><b>CLO1</b> Explain IT concepts and their role in data-driven systems.</li>
+          <li><b>CLO2</b> Construct a basic data engineering lifecycle.</li>
+          <li><b>CLO3</b> Develop a prototype that shows ethics and professional responsibility.</li>
+        </ul>
+        <ol class="timeline" id="journey-timeline"></ol>
+      </div>
+    </section>
+
+    <!-- C to F: built in the next stages -->
+    <section id="work" class="section"><div class="wrap"><h2>Selected work and evidence</h2><p class="stub">Artifact cards with CLO alignment arrive in Stage 2.</p></div></section>
+    <section id="reflections" class="section"><div class="wrap"><h2>Reflection on artifacts</h2><p class="stub">One reflection for each artifact arrives in Stage 2.</p></div></section>
+    <section id="summary" class="section"><div class="wrap"><h2>Course learning summary</h2><p class="stub">The end-of-semester summary arrives in Stage 3.</p></div></section>
+    <section id="sources" class="section"><div class="wrap"><h2>Sources and acknowledgements</h2><p class="stub">References, credits and AI tool acknowledgement arrive in Stage 3.</p></div></section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Irfan Hazim</p>
+      <p>SCST1133 Data Engineering Ecosystem, Faculty of Computing, Universiti Teknologi Malaysia</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
