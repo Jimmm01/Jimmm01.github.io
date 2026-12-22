@@ -1,1 +1,103 @@
+# Irfan Hazim: personal portfolio
 
+The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
+
+**Status:** repository structure only. The website is built one section at a time, and each section is reviewed before the next one starts.
+
+## Technology
+
+- HTML5, CSS3 and vanilla JavaScript
+- Git and GitHub
+- GitHub Pages for hosting
+
+There are no frameworks, packages or build steps. The files in this repository are the files the browser loads.
+
+## Structure
+
+```text
+Jimmm01.github.io/
+├── index.html                  Page structure and section order
+├── README.md
+├── .gitignore
+├── assets/
+│   ├── images/
+│   │   ├── profile/            Portrait
+│   │   ├── education/          School, college and university images
+│   │   ├── awards/             Award photos
+│   │   └── activities/         Leadership and activity photos
+│   ├── certificates/           Certificate images, with private details covered
+│   ├── icons/                  Favicon and interface icons
+│   └── projects/               Project screenshots
+├── css/
+│   ├── style.css               Colours, type, spacing and desktop layout
+│   ├── responsive.css          Tablet and phone layouts
+│   └── animations.css          Transitions, glows and reduced-motion rules
+├── js/
+│   ├── main.js                 Starts the page and fills sections from data/
+│   ├── navigation.js           Boxed menu and its square animations
+│   ├── scroll-animations.js    Hero squares and scroll dissolve
+│   ├── education-timeline.js   Curved, scroll-drawn Education timeline
+│   ├── certificates.js         Awards and certificates display
+│   └── projects.js             Projects display
+└── data/
+    ├── profile.js              Introduction, interests, skills and links
+    ├── education.js            Education milestones
+    ├── awards.js               Awards and certificates
+    ├── leadership.js           Leadership roles and contributions
+    └── projects.js             Project details
+```
+
+The code files currently hold only a short comment describing their purpose. `.gitkeep` files keep empty folders in Git; delete one once its folder has a real file.
+
+## Where to make changes
+
+| To change | Edit |
+|---|---|
+| Text, dates, results or links | `data/` |
+| Page structure or section order | `index.html` |
+| Colours, type or spacing | `css/style.css` |
+| Phone or tablet layout | `css/responsive.css` |
+| Movement | `css/animations.css` and the matching file in `js/` |
+
+## Conventions
+
+- Name files and folders in lowercase with hyphens, such as `education-timeline.js`. GitHub Pages treats `Photo.jpg` and `photo.jpg` as different files.
+- Use relative paths without a leading slash, such as `assets/images/profile/portrait.webp`.
+- Resize and compress images before adding them. Prefer WebP for photos and SVG for icons.
+- Give every meaningful image alt text.
+- Every animation needs a still version for visitors who prefer reduced motion.
+
+## Preview on your computer
+
+From the project folder, start a local server:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## Workflow
+
+1. Create a branch for one section, such as `feature/hero`.
+2. Build it and check it on desktop, tablet and phone.
+3. Review the comparison with `main` on GitHub.
+4. Merge into `main` only after approval.
+
+## Deployment
+
+The site is intended to be published by GitHub Pages from the root of the `main` branch, at <https://jimmm01.github.io/>.
+
+1. In the repository on GitHub, open **Settings**, then **Pages**.
+2. Under **Build and deployment**, set the source to **Deploy from a branch**.
+3. Choose `main` and `/ (root)`, then save.
+
+After that, each merge into `main` updates the live site. Work on other branches is not published.
+
+## Privacy
+
+This repository is public, and deleted files stay visible in its history. Before adding anything:
+
+- Cover IC numbers, student IDs, home addresses, phone numbers and signatures on certificates.
+- Use activity photos only with the permission of the people in them.
+- Never add passwords, keys, result slips or other sensitive documents.
