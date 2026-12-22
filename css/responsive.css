@@ -11,14 +11,8 @@
     padding-bottom: 170px; /* keeps the settled squares below the buttons */
   }
 
-  /* The full menu scrolls away with the hero, then the compact one takes over */
-  html {
-    scroll-padding-top: 72px;
-  }
-
-  .menu {
-    position: relative;
-    height: auto;
+  :root {
+    --menu-height: 176px;
   }
 
   .menu-bar {
@@ -26,46 +20,11 @@
   }
 
   .menu-list {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .menu-box {
     height: 64px;
-  }
-
-  .compact-menu {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 6;
-    display: flex;
-    gap: 8px;
-    padding: 8px var(--gutter);
-    overflow-x: auto;
-    scrollbar-width: none;
-    background: var(--page);
-    box-shadow: 0 1px 0 var(--border);
-    transform: translateY(-110%);
-    visibility: hidden;
-  }
-
-  .compact-menu.is-visible {
-    transform: none;
-    visibility: visible;
-  }
-
-  .compact-menu a {
-    flex: none;
-    padding: 9px 16px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
-    font: 500 16px/24px var(--sans);
-  }
-
-  .compact-menu a[aria-current] {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: var(--page);
   }
 
   .section {
@@ -126,17 +85,85 @@
     flex-wrap: wrap;
   }
 
+  :root {
+    --menu-height: 324px;
+  }
+
   .menu-bar {
     padding-bottom: 48px;
   }
 
   .menu-list {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
   .menu-box {
     height: 60px;
+  }
+
+  /* Eight items do not fit, so the floating menu is a button that opens a panel */
+  .menu.is-floating .menu-bar {
+    top: 12px;
+    right: 12px;
+    padding: 0;
+  }
+
+  .menu.is-floating .menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    width: 100%;
+    height: 46px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: var(--navy);
+    font: 500 16px/24px var(--sans);
+    cursor: pointer;
+  }
+
+  .menu-toggle-icon {
+    display: grid;
+    grid-template-columns: repeat(2, 7px);
+    gap: 3px;
+  }
+
+  .menu-toggle-icon i {
+    height: 7px;
+    background: var(--accent);
+  }
+
+  .menu.is-floating .menu-area {
+    position: absolute;
+    top: 46px;
+    right: 0;
+    width: min(312px, calc(100vw - 24px));
+    padding: 2px 8px 8px;
+    visibility: hidden;
+  }
+
+  .menu.is-floating .menu-list {
+    display: grid;
+    gap: 6px;
+  }
+
+  .menu.is-floating .menu-box {
+    height: 48px;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+
+  .menu.is-floating.is-open .menu-bar {
+    width: min(312px, calc(100vw - 24px));
+  }
+
+  .menu.is-floating.is-open .menu-area {
+    position: relative;
+    top: 0;
+    visibility: visible;
   }
 
   .interest {

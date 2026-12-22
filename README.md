@@ -34,7 +34,7 @@ Jimmm01.github.io/
 │   └── animations.css          Transitions, glows and reduced-motion rules
 ├── js/
 │   ├── main.js                 Starts the page and fills sections from data/
-│   ├── navigation.js           Boxed menu and its square animations
+│   ├── navigation.js           Boxed menu, liquid selection and floating version
 │   ├── scroll-animations.js    Hero squares and scroll dissolve
 │   ├── education-timeline.js   Curved, scroll-drawn Education timeline
 │   ├── certificates.js         Awards and certificates display

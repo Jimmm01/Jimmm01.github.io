@@ -12,9 +12,12 @@
   /* Accent and data squares, dark to light */
   --accent: #2C66F5;
   --accent-hover: #1D4FD0;
+  --data-2: #5486FA;
   --data-3: #84AAFD;
   --data-4: #B2CBFE;
   --data-5: #D8E5FD;
+
+  --liquid: linear-gradient(#3169F6, #2C66F5 40%, #2259E4);
 
   --border: #D3DDEF;
   --border-on-dark: #5F79B0;
@@ -149,21 +152,19 @@ a {
 /* Navigation */
 
 html {
-  scroll-padding-top: var(--menu-height);
+  scroll-padding-top: 88px; /* room for the floating menu */
 }
 
 .menu {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 5;
-  height: var(--menu-height); /* stays the same when the bar shrinks, so the page never jumps */
-  pointer-events: none;
+  height: var(--menu-height); /* stays the same when the bar floats, so the page never jumps */
 }
 
 .menu-bar {
+  position: relative;
+  isolation: isolate;
   padding: 12px var(--gutter) 20px;
-  background: var(--page);
-  pointer-events: auto;
 }
 
 .menu-area {
@@ -172,7 +173,7 @@ html {
 
 .menu-list {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
@@ -191,6 +192,7 @@ html {
   border-radius: 6px;
   background: var(--panel);
   font: 500 16px/24px var(--sans);
+  white-space: nowrap;
 }
 
 .menu-box:hover,
@@ -200,9 +202,31 @@ html {
 }
 
 .menu-box[aria-current] {
-  border-color: var(--navy);
-  background: var(--navy);
+  border-color: var(--accent);
+}
+
+.menu-box.is-selected {
+  background: var(--liquid);
   color: var(--page);
+}
+
+/* The liquid: a blue layer with a white copy of the label, seen through a moving outline */
+.menu-liquid {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  padding: inherit;
+  background: var(--liquid);
+  color: var(--page);
+}
+
+.menu-liquid::before {
+  content: attr(data-label);
+}
+
+.menu-box.is-flowing .menu-liquid {
+  display: flex;
 }
 
 /* Squares that settle inside a box on hover */
@@ -219,6 +243,7 @@ html {
   position: absolute;
   top: 11px;
   right: 11px;
+  z-index: 1;
   width: 8px;
   height: 8px;
   background: var(--data-5);
@@ -229,11 +254,11 @@ html {
 }
 
 .menu-box[aria-current] .menu-slot {
-  background: #29406F;
+  background: var(--data-2);
 }
 
 .menu-box[aria-current] .menu-slot.is-filled {
-  background: var(--data-3);
+  background: var(--data-4);
 }
 
 .menu-traveller {
@@ -246,18 +271,84 @@ html {
   pointer-events: none;
 }
 
-/* The bar once the hero has scrolled away */
-.menu.is-stuck .menu-bar {
-  padding-block: 10px;
-  box-shadow: 0 1px 0 var(--border), 0 12px 24px -20px #0B1B3A66;
+/* Floating menu, at the top right once the hero has scrolled away */
+
+.menu-glass {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px #0B1B3A00, 0 12px 32px -10px #0B1B3A00;
+  overflow: hidden;
+  visibility: hidden;
 }
 
-.menu.is-stuck .menu-box {
-  height: 52px;
+/* Larger than the glass, because browsers weaken the blur near the edges of its element */
+.menu-glass::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  background: #F6F8FCC7;
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
 }
 
-/* Shown on phones and tablets only, see responsive.css */
-.compact-menu {
+.menu.is-floating .menu-glass {
+  border-color: #FFFFFFB3;
+  box-shadow: 0 0 0 1px #0B1B3A0F, 0 12px 32px -10px #0B1B3A40;
+  visibility: visible;
+}
+
+.menu.is-floating .menu-bar {
+  position: fixed;
+  top: 16px;
+  right: 24px;
+  padding: 6px;
+}
+
+.menu.is-floating .menu-list {
+  display: flex;
+  gap: 2px;
+}
+
+.menu.is-floating .menu-box {
+  height: 40px;
+  padding: 0 11px;
+  border-color: transparent;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 15px;
+}
+
+.menu.is-floating .menu-box:hover,
+.menu.is-floating .menu-box:focus-visible {
+  border-color: var(--data-3);
+  box-shadow: none;
+}
+
+.menu.is-floating .menu-box:focus-visible {
+  outline-offset: 0;
+}
+
+.menu.is-floating .menu-box.is-selected {
+  background: var(--liquid);
+}
+
+.menu.is-floating .menu-slot {
+  opacity: 0;
+}
+
+/* Only the row below the label, because these boxes are small */
+.menu.is-floating .menu-squares {
+  clip-path: inset(calc(100% - 9px) 0 0);
+}
+
+/* Phones only, see responsive.css */
+.menu-toggle {
   display: none;
 }
 

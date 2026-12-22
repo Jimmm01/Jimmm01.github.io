@@ -6,20 +6,28 @@
 
 /* Navigation */
 
-.menu-bar {
-  transition: padding .25s, box-shadow .25s;
+.menu-box {
+  transition: background-color .35s, border-color .2s, box-shadow .2s, scale .35s cubic-bezier(.3, 1.6, .5, 1);
 }
 
-.menu-box {
-  transition: height .25s, border-color .2s, background-color .2s, box-shadow .2s;
+.menu-box:active {
+  scale: .97;
+}
+
+.menu-glass {
+  transition: border-color .4s, box-shadow .4s;
 }
 
 .menu-slot {
-  transition: background-color .15s;
+  transition: background-color .15s, opacity .2s;
 }
 
-.compact-menu {
-  transition: transform .25s, visibility .25s;
+.menu-toggle-icon {
+  transition: rotate .4s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.menu.is-open .menu-toggle-icon {
+  rotate: 45deg;
 }
 
 /* Plays when the travelling square lands on a box */
