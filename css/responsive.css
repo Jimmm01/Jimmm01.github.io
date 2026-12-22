@@ -10,6 +10,63 @@
   .hero-intro {
     padding-bottom: 170px; /* keeps the settled squares below the buttons */
   }
+
+  /* The full menu scrolls away with the hero, then the compact one takes over */
+  html {
+    scroll-padding-top: 72px;
+  }
+
+  .menu {
+    position: relative;
+    height: auto;
+  }
+
+  .menu-bar {
+    padding-bottom: 24px;
+  }
+
+  .menu-list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .menu-box {
+    height: 64px;
+  }
+
+  .compact-menu {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 6;
+    display: flex;
+    gap: 8px;
+    padding: 8px var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--page);
+    box-shadow: 0 1px 0 var(--border);
+    transform: translateY(-110%);
+    visibility: hidden;
+  }
+
+  .compact-menu.is-visible {
+    transform: none;
+    visibility: visible;
+  }
+
+  .compact-menu a {
+    flex: none;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    font: 500 16px/24px var(--sans);
+  }
+
+  .compact-menu a[aria-current] {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: var(--page);
+  }
 }
 
 @media (max-width: 899px) {
@@ -49,5 +106,18 @@
 
   .hero-actions {
     flex-wrap: wrap;
+  }
+
+  .menu-bar {
+    padding-bottom: 48px;
+  }
+
+  .menu-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .menu-box {
+    height: 60px;
   }
 }

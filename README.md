@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** the hero is built. The website is built one section at a time, and each section is reviewed before the next one starts.
+**Status:** the hero and navigation are built. The website is built one section at a time, and each section is reviewed before the next one starts.
 
 ## Technology
 

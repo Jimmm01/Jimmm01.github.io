@@ -7,13 +7,16 @@
   --navy: #0B1B3A;
   --navy-hover: #1A2E57;
   --page: #F6F8FC;
+  --panel: #FFFFFF;
 
   /* Accent and data squares, dark to light */
   --accent: #2C66F5;
   --accent-hover: #1D4FD0;
   --data-3: #84AAFD;
   --data-4: #B2CBFE;
+  --data-5: #D8E5FD;
 
+  --border: #D3DDEF;
   --border-on-dark: #5F79B0;
 
   /* Type */
@@ -137,4 +140,119 @@ a {
   display: flex;
   gap: 16px;
   margin-top: 32px;
+}
+
+/* Navigation */
+
+html {
+  scroll-padding-top: var(--menu-height);
+}
+
+.menu {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: var(--menu-height); /* stays the same when the bar shrinks, so the page never jumps */
+  pointer-events: none;
+}
+
+.menu-bar {
+  padding: 12px var(--gutter) 20px;
+  background: var(--page);
+  pointer-events: auto;
+}
+
+.menu-area {
+  position: relative;
+}
+
+.menu-list {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 72px;
+  padding: 0 16px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  font: 500 16px/24px var(--sans);
+}
+
+.menu-box:hover,
+.menu-box:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px #2C66F526, 0 10px 28px -6px #2C66F560;
+}
+
+.menu-box[aria-current] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--page);
+}
+
+/* Squares that settle inside a box on hover */
+.menu-squares {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+/* The corner of each box, where the travelling square lands */
+.menu-slot {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 8px;
+  height: 8px;
+  background: var(--data-5);
+}
+
+.menu-slot.is-filled {
+  background: var(--accent);
+}
+
+.menu-box[aria-current] .menu-slot {
+  background: #29406F;
+}
+
+.menu-box[aria-current] .menu-slot.is-filled {
+  background: var(--data-3);
+}
+
+.menu-traveller {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The bar once the hero has scrolled away */
+.menu.is-stuck .menu-bar {
+  padding-block: 10px;
+  box-shadow: 0 1px 0 var(--border), 0 12px 24px -20px #0B1B3A66;
+}
+
+.menu.is-stuck .menu-box {
+  height: 52px;
+}
+
+/* Shown on phones and tablets only, see responsive.css */
+.compact-menu {
+  display: none;
 }
