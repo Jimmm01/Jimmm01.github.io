@@ -1,1 +1,15 @@
 /* Transitions, glows and keyframes, plus the reduced-motion rules. */
+
+.button {
+  transition: background-color .2s;
+}
+
+/* The hero squares check this preference in js/scroll-animations.js */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

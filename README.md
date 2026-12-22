@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** repository structure only. The website is built one section at a time, and each section is reviewed before the next one starts.
+**Status:** the hero is built. The website is built one section at a time, and each section is reviewed before the next one starts.
 
 ## Technology
 
@@ -47,7 +47,7 @@ Jimmm01.github.io/
     └── projects.js             Project details
 ```
 
-The code files currently hold only a short comment describing their purpose. `.gitkeep` files keep empty folders in Git; delete one once its folder has a real file.
+Code files for sections that aren't built yet hold only a short comment describing their purpose. `.gitkeep` files keep empty folders in Git; delete one once its folder has a real file.
 
 ## Where to make changes
 
@@ -69,7 +69,7 @@ The code files currently hold only a short comment describing their purpose. `.g
 
 ## Preview on your computer
 
-From the project folder, start a local server:
+The page uses JavaScript modules, which browsers block when `index.html` is opened directly. From the project folder, start a local server:
 
 ```bash
 python3 -m http.server 8000

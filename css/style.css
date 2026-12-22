@@ -1,1 +1,140 @@
 /* Colours, type, spacing and the desktop layout. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --navy: #0B1B3A;
+  --navy-hover: #1A2E57;
+  --page: #F6F8FC;
+
+  /* Accent and data squares, dark to light */
+  --accent: #2C66F5;
+  --accent-hover: #1D4FD0;
+  --data-3: #84AAFD;
+  --data-4: #B2CBFE;
+
+  --border-on-dark: #5F79B0;
+
+  /* Type */
+  --serif: Newsreader, Georgia, serif;
+  --sans: "Hanken Grotesk", system-ui, sans-serif;
+
+  /* Layout: 1248px of content, centred */
+  --gutter: max(48px, calc((100vw - 1248px) / 2));
+  --menu-height: 104px; /* room kept below the hero for the menu */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--navy);
+  font: 400 18px/1.6 var(--sans);
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--data-3);
+  outline-offset: 3px;
+}
+
+/* Buttons */
+
+.button {
+  display: inline-block;
+  padding: 16px 32px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--page);
+  font: 600 16px/24px var(--sans);
+}
+
+.button:hover {
+  background: var(--accent-hover);
+}
+
+.button-on-dark {
+  border-color: var(--border-on-dark);
+  background: var(--navy);
+}
+
+.button-on-dark:hover {
+  background: var(--navy-hover);
+}
+
+/* Hero */
+
+.hero {
+  position: relative;
+  min-height: clamp(680px, calc(100vh - var(--menu-height)), 900px);
+  min-height: clamp(680px, calc(100svh - var(--menu-height)), 900px);
+  overflow: hidden;
+  background: var(--navy);
+  color: var(--page);
+}
+
+.hero-fade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 150px;
+  background: linear-gradient(#0B1B3A00, var(--data-3) 55%, var(--page));
+}
+
+.hero-squares {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-intro {
+  position: relative;
+  padding: clamp(40px, 7.4vh, 84px) var(--gutter) 0;
+}
+
+.hero-name {
+  width: max-content;
+  margin-left: -.033em; /* lines the I up with the text below */
+  font: 400 clamp(100px, 12.8vw, 184px)/1 var(--serif);
+  letter-spacing: -.02em;
+}
+
+.hero-role {
+  margin-top: 32px;
+  font: 400 clamp(34px, 3.9vw, 56px)/1.1 var(--serif);
+  letter-spacing: -.01em;
+}
+
+.hero-university {
+  margin-top: 12px;
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.4;
+}
+
+.hero-interests {
+  max-width: 860px;
+  margin-top: 12px;
+  color: var(--data-4);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 32px;
+}

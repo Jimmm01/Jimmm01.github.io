@@ -1,1 +1,53 @@
 /* Layout changes for tablets and phones. */
+
+/* Tablets and small laptops */
+@media (max-width: 1099px) {
+  .hero {
+    min-height: min(760px, 100vh);
+    min-height: min(760px, 100svh);
+  }
+
+  .hero-intro {
+    padding-bottom: 170px; /* keeps the settled squares below the buttons */
+  }
+}
+
+@media (max-width: 899px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+/* Phones */
+@media (max-width: 699px) {
+  body {
+    font-size: 17px;
+  }
+
+  .button {
+    padding: 14px 24px;
+  }
+
+  .hero {
+    min-height: 720px;
+  }
+
+  .hero-intro {
+    padding-top: 48px;
+    padding-bottom: 136px;
+  }
+
+  .hero-name {
+    width: min-content;
+    font-size: clamp(80px, 27vw, 118px);
+    line-height: .86;
+  }
+
+  .hero-role {
+    margin-top: 28px;
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+  }
+}
