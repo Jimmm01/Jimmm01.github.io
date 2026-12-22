@@ -1,9 +1,10 @@
 // Hero squares, the scroll dissolve and the squares around the profile photo.
-// So far this file contains the hero squares.
+// So far this file contains the hero squares and their scroll dissolve.
 
 // Lightest squares sit at the bottom, where the hero meets the page.
 const SQUARE_COLOURS = ['#2C66F5', '#5486FA', '#84AAFD', '#B2CBFE', '#D8E5FD', '#F6F8FC'];
 const SETTLE_SECONDS = 3.4;
+const DISSOLVE_DISTANCE = .88; // share of the hero's height that is scrolled before every square has gone
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 
@@ -85,13 +86,24 @@ function createSquares(hero, width, height) {
         duration: 1 + side * .35,
         fromX: (side - .5) * 90,
         fromY: -(110 + 150 * clamp(depth) + 60 * delay),
+
+        // Scroll dissolve: upper squares leave first, and larger ones split into four.
+        splits: size > cell * .62,
+        leavesAt: .34 * (y / height) + .12 * delay,
+        driftX: Math.cos(side * Math.PI * 2) * (50 + 90 * turn),
+        driftY: -(30 + 150 * shade),
+        spin: (shiftX - .5) * 3.4,
       });
     }
   }
   return squares;
 }
 
+// The four corners of a square, used when it splits.
+const CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+
 // Scattered squares fall and settle into an organised grid, once, when the page opens.
+// Scrolling down then breaks the grid apart, and scrolling up puts it back together.
 export function startHeroSquares(hero) {
   const canvas = hero.querySelector('.hero-squares');
   const context = canvas.getContext('2d');
@@ -100,6 +112,12 @@ export function startHeroSquares(hero) {
   let squares = [];
   let ratio = 1;
   let frame = 0;
+  let lastTime = startTime;
+
+  const getScrollProgress = () => (
+    reducedMotion.matches ? 0 : clamp(scrollY / (hero.clientHeight * DISSOLVE_DISTANCE))
+  );
+  let dissolve = getScrollProgress(); // follows the scroll position with a little smoothing
 
   function build() {
     const width = hero.clientWidth;
@@ -115,6 +133,12 @@ export function startHeroSquares(hero) {
     cancelAnimationFrame(frame);
     const seconds = reducedMotion.matches ? Infinity : (now - startTime) / 1000;
 
+    const goal = getScrollProgress();
+    const elapsed = clamp(now - lastTime, 0, 50);
+    lastTime = now;
+    dissolve += (goal - dissolve) * (1 - .72 ** (elapsed / 16.7));
+    if (Math.abs(goal - dissolve) < .001 || reducedMotion.matches) dissolve = goal;
+
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -122,22 +146,44 @@ export function startHeroSquares(hero) {
       const progress = square.isBase ? 1 : easeOut(clamp((seconds - square.delay) / square.duration));
       if (!progress) continue;
 
-      const x = square.x + square.fromX * (1 - progress);
-      const y = square.y + square.fromY * (1 - progress);
-      const cos = Math.cos(square.angle) * ratio;
-      const sin = Math.sin(square.angle) * ratio;
+      const gone = clamp((dissolve - square.leavesAt) / .5);
+      if (gone === 1) continue;
+      const drift = smoothstep(0, 1, gone);
 
-      context.globalAlpha = progress;
+      const x = square.x + square.fromX * (1 - progress) + square.driftX * drift;
+      const y = square.y + square.fromY * (1 - progress) + square.driftY * drift;
+      const angle = square.angle + square.spin * drift;
+      const cos = Math.cos(angle) * ratio;
+      const sin = Math.sin(angle) * ratio;
+
+      context.globalAlpha = progress * (1 - gone ** 1.6);
       context.fillStyle = square.colour;
       context.setTransform(cos, sin, -sin, cos, x * ratio, y * ratio);
-      context.fillRect(-square.size / 2, -square.size / 2, square.size, square.size);
+
+      if (square.splits && gone) {
+        const spread = square.size / 4 * (1 + drift * 2.6);
+        const size = square.size / 2 * (1 - .45 * drift);
+        for (const [cornerX, cornerY] of CORNERS) {
+          context.fillRect(cornerX * spread - size / 2, cornerY * spread - size / 2, size, size);
+        }
+      } else {
+        const size = square.size * (1 - .5 * drift);
+        context.fillRect(-size / 2, -size / 2, size, size);
+      }
     }
 
-    // Drawing stops completely once the grid has settled.
-    if (seconds < SETTLE_SECONDS) frame = requestAnimationFrame(draw);
+    // Drawing stops completely once the grid has settled and the page is not being scrolled.
+    if (seconds < SETTLE_SECONDS || dissolve !== goal) frame = requestAnimationFrame(draw);
+  }
+
+  function onScroll() {
+    if (dissolve === getScrollProgress()) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(draw);
   }
 
   new ResizeObserver(build).observe(hero);
+  addEventListener('scroll', onScroll, { passive: true });
   reducedMotion.addEventListener('change', () => draw(performance.now()));
   document.fonts.ready.then(build); // text areas change size when the fonts arrive
 }

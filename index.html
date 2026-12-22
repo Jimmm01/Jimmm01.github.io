@@ -20,7 +20,7 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <!-- Text marked with data-profile comes from data/profile.js -->
+  <!-- Text marked with data-profile and lists marked with data-list come from data/profile.js -->
   <header class="hero" id="home">
     <div class="hero-fade"></div>
     <canvas class="hero-squares" aria-hidden="true"></canvas>
@@ -54,5 +54,17 @@
       </div>
     </div>
   </nav>
+
+  <main>
+    <section class="section interests" id="interests">
+      <h2>What I’m interested in</h2>
+      <ul class="interest-list" data-list="interests"></ul>
+    </section>
+
+    <section class="section learning" id="learning">
+      <h2>What I’m learning now</h2>
+      <ul class="learning-list" data-list="learning"></ul>
+    </section>
+  </main>
 </body>
 </html>

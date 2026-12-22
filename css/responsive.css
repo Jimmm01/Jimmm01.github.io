@@ -67,6 +67,24 @@
     background: var(--navy);
     color: var(--page);
   }
+
+  .section {
+    padding-block: 80px 96px;
+  }
+
+  .interests {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .learning {
+    padding-top: 0;
+  }
+
+  .learning-list {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 40px;
+  }
 }
 
 @media (max-width: 899px) {
@@ -119,5 +137,27 @@
 
   .menu-box {
     height: 60px;
+  }
+
+  .interest {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 24px 0;
+  }
+
+  .interest-title {
+    font-size: 30px;
+  }
+
+  .learning-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .learning-tile {
+    padding: 24px;
+  }
+
+  .learning-title {
+    margin-top: 24px;
   }
 }
