@@ -67,6 +67,16 @@
     padding: 0 7px;
     font-size: 14px;
   }
+
+  /* A narrower panel: smaller text beside the photo, so the two are about equally tall */
+  .panel-about {
+    grid-template-columns: 136px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .panel-lead {
+    font-size: 21px;
+  }
 }
 
 /* Phones */

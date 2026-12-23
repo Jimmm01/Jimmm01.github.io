@@ -785,6 +785,7 @@ html {
 }
 
 .panel-portrait {
+  align-self: start; /* level with the first line when the text is taller */
   width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: 10px;
