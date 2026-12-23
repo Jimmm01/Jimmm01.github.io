@@ -14,7 +14,7 @@ There are no frameworks, packages or build steps. The files in this repository a
 
 The 3D desk in About me uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
 
-The Activities board on the desk opens `activities.html`, a page of its own that shares the menu, type and colours with the main page.
+The Activities board on the desk and the Activities item in the menu open `activities.html`, a page of its own that shares the menu, type and colours with the main page.
 
 ## Structure
 

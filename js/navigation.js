@@ -394,7 +394,7 @@ function createLiquid(boxes, onFilled) {
     const previous = selected;
     selected = index;
     boxes.forEach((box, i) => {
-      if (i === index) box.setAttribute('aria-current', 'true');
+      if (i === index) box.setAttribute('aria-current', box.hash ? 'true' : 'page');
       else box.removeAttribute('aria-current');
     });
 
@@ -517,7 +517,7 @@ function createFloatingMenu(menu, area, boxes, onChange, isAlwaysFloating) {
     const pill = hidden ? toggle.getBoundingClientRect() : before.toggle;
     const inPill = (look, index) => ({
       ...look,
-      left: pill.left + (index % 2) * pill.width * .4,
+      left: pill.left + (index % 3) * pill.width * .2,
       top: pill.top + 6,
       width: pill.width * .6,
       height: pill.height - 12,
@@ -626,7 +626,8 @@ export function startNavigation(menu, { current = null } = {}) {
     if (isOwnPage) return current;
     let index = 0;
     boxes.forEach((box, i) => {
-      const section = document.querySelector(box.getAttribute('href'));
+      const link = box.getAttribute('href');
+      const section = link.startsWith('#') && document.querySelector(link); // Activities is a page, not a section
       if (i && section && section.getBoundingClientRect().top < innerHeight * .4) index = i;
     });
     return index;
@@ -646,8 +647,15 @@ export function startNavigation(menu, { current = null } = {}) {
   }
 
   boxes.forEach((box, index) => {
-    box.addEventListener('click', () => {
-      if (isOwnPage) return; // the link opens the main page
+    const isLinkToPage = !box.getAttribute('href').startsWith('#');
+    box.addEventListener('click', (event) => {
+      if (index === current && !event.ctrlKey && !event.metaKey && !event.shiftKey) { // already on this page
+        event.preventDefault();
+        floating.setOpen(false);
+        scrollTo({ top: 0 });
+        return;
+      }
+      if (isLinkToPage) return; // the browser opens the other page
       isFollowingClick = true;
       waitForScrollEnd();
       select(index);
@@ -678,7 +686,7 @@ export function startNavigation(menu, { current = null } = {}) {
   });
 
   addEventListener('scroll', onScroll, { passive: true });
-  if (isOwnPage) addEventListener('pagehide', () => floating.setOpen(false));
+  addEventListener('pagehide', () => floating.setOpen(false)); // so it is closed after a return
   reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) traveller.stop(); });
 
   floating.setLabel(labels[section]);

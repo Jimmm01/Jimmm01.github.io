@@ -5,7 +5,7 @@ export const profile = {
   name: 'Irfan Hazim',
   role: 'Data Engineering student',
   university: 'First year at Universiti Teknologi Malaysia (UTM)',
-  interestsSummary: 'I’m interested in data engineering, artificial intelligence, machine learning, big data and technology.',
+  interestsSummary: 'I’m interested in data engineering, data science, artificial intelligence, machine learning and big data.',
 
   // The laptop on the desk. Set `portrait` to an image path once there is a photo,
   // such as 'assets/images/profile/portrait.webp' (4:5, at least 1000 by 1250 pixels).
@@ -24,10 +24,10 @@ export const profile = {
 
   interests: [
     { title: 'Data Engineering', description: 'Collecting, moving and preparing data so that people can use it.' },
-    { title: 'Artificial Intelligence', description: 'Building systems that can reason, understand language and support decisions.' },
-    { title: 'Machine Learning', description: 'Training models to find patterns in data and improve from examples.' },
+    { title: 'Data Science', description: 'Using statistics and code to explore data, answer questions and explain what it shows.' },
+    { title: 'Artificial Intelligence (AI)', description: 'Building systems that can reason, understand language and support decisions.' },
+    { title: 'Machine Learning (ML)', description: 'Training models to find patterns in data and improve from examples.' },
     { title: 'Big Data', description: 'Storing and processing datasets too large for a single machine.' },
-    { title: 'Technology', description: 'The hardware, software and networks that everything else runs on.' },
   ],
 
   // Each picture is drawn from its rows of squares:

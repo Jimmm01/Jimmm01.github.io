@@ -271,19 +271,17 @@
 .activity:nth-child(4) { grid-column: span 4; --turn: 1deg; }
 .activity:nth-child(5) { grid-column: span 4; --turn: -1.2deg; margin-top: 40px; }
 .activity:nth-child(6) { grid-column: span 4; --turn: .9deg; margin-top: 8px; }
-.activity:nth-child(7) { grid-column: span 3; --turn: -1.6deg; margin-top: 20px; }
-.activity:nth-child(8) { grid-column: span 5; --turn: .7deg; }
+.activity:nth-child(7) { grid-column: span 7; --turn: -.8deg; margin-top: 20px; }
+.activity:nth-child(8) { grid-column: span 5; --turn: .9deg; }
 .activity:nth-child(9) { grid-column: span 4; --turn: -1deg; margin-top: 26px; }
 .activity:nth-child(n + 10) { grid-column: span 4; --turn: .8deg; }
 
 /* Narrow cards put each answer under its name */
-.activity:nth-child(3) .activity-facts,
-.activity:nth-child(7) .activity-facts {
+.activity:nth-child(3) .activity-facts {
   display: block;
 }
 
-.activity:nth-child(3) dd + dt,
-.activity:nth-child(7) dd + dt {
+.activity:nth-child(3) dd + dt {
   margin-top: 8px;
 }
 
@@ -623,6 +621,27 @@
 }
 
 /* Less room: no paper notes, and the magnet moves up to its title */
+/* With an even number of cards, the last one also takes a row of its own */
+@media (min-width: 700px) and (max-width: 1199px) {
+  .activity:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+
+  .activity:last-child:nth-child(even) .activity-sheet {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+  }
+
+  .activity:last-child:nth-child(even) .activity-picture {
+    height: 270px;
+  }
+
+  .activity:last-child:nth-child(even) .activity-text {
+    padding: 24px 30px;
+  }
+}
+
 @media (max-width: 1279px) {
   .cork-note {
     display: none;
@@ -647,7 +666,7 @@
 }
 
 /* The menu needs the whole row, so the way back sits below it */
-@media (min-width: 700px) and (max-width: 939px) {
+@media (min-width: 700px) and (max-width: 1039px) {
   :root {
     --gutter: 36px;
   }

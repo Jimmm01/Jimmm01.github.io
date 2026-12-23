@@ -173,6 +173,23 @@ function takeReturn() {
   }
 }
 
+// "Back to Digital Desk" also works for a visitor who opened Activities from another section.
+function takeRequest() {
+  try {
+    const isAsked = sessionStorage.getItem('show-desk') !== null;
+    sessionStorage.removeItem('show-desk');
+    return isAsked;
+  } catch {
+    return false; // storage can be switched off
+  }
+}
+
+function showDesk(section) {
+  const { top, bottom } = section.getBoundingClientRect();
+  if (top < innerHeight / 2 && bottom > innerHeight / 2) return; // already in view
+  section.scrollIntoView({ behavior: 'instant' });
+}
+
 export function startAboutDesk(section) {
   const canvas = section.querySelector('.desk-scene');
   const intro = section.querySelector('.desk-intro');
@@ -184,6 +201,8 @@ export function startAboutDesk(section) {
   let hasStarted = false;
   let returnTimer = 0;
   const isReturning = takeReturn();
+  let isAskedFor = takeRequest();
+  if (isAskedFor) history.scrollRestoration = 'manual'; // the browser would go back to the other section
 
   const panel = createInfoPanel(dialog, () => scene?.setOpened(null));
 
@@ -333,6 +352,10 @@ export function startAboutDesk(section) {
   skip.addEventListener('click', () => scene?.skip());
   // Browsers can keep this page in memory while the visitor is on the Activities page.
   addEventListener('pageshow', (event) => {
+    if (event.persisted) isAskedFor = takeRequest();
+    if (isAskedFor) showDesk(section);
+    isAskedFor = false;
+    setTimeout(() => { history.scrollRestoration = 'auto'; }, 500); // sooner, and the browser moves the page back
     if (!event.persisted) return;
     takeReturn();
     comeBack();
