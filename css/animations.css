@@ -47,6 +47,22 @@
   }
 }
 
+/* Skills. js/skill-ring.js moves the ring itself. */
+
+.ring-picture {
+  transition: opacity .3s;
+}
+
+.ring-arrow,
+.scene-disc,
+.scene-sign {
+  transition: background-color .3s, box-shadow .2s, color .3s;
+}
+
+.scene-sign::after {
+  transition: rotate .3s;
+}
+
 /* Digital desk */
 
 .desk-scene {
