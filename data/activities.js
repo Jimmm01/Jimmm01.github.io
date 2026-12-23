@@ -30,8 +30,8 @@ export const activities = [
     picture: 'newspaper',
   },
   {
-    title: 'Basketball Captain',
-    role: 'Captain',
+    title: 'Basketball Player',
+    role: 'Player',
     organisation: 'SHAH PEKAN',
     date: '',
     description: '',
@@ -64,15 +64,6 @@ export const activities = [
     description: '',
     paper: 'lab',
     picture: 'flask',
-  },
-  {
-    title: 'Basketball',
-    role: '',
-    organisation: 'SHAH PEKAN',
-    date: '',
-    description: '',
-    paper: 'note',
-    picture: 'ball',
   },
   {
     title: 'KMS Open Badminton Championship',

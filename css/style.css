@@ -141,6 +141,7 @@ a {
   max-width: 860px;
   margin-top: 12px;
   color: var(--data-4);
+  text-wrap: pretty;
 }
 
 .hero-actions {
@@ -173,7 +174,7 @@ html {
 
 .menu-list {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
@@ -381,7 +382,7 @@ html {
 
 .interest {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-columns: 404px minmax(0, 1fr);
   gap: 32px;
   align-items: center;
   padding: 32px 0;
@@ -398,13 +399,17 @@ html {
 }
 
 .interest-title {
-  font: 400 36px/1.2 var(--serif);
+  font: 400 35px/1.2 var(--serif);
   letter-spacing: -.005em;
 }
 
 .interest-description,
 .learning-description {
   color: var(--text-soft);
+}
+
+.interest-description {
+  text-wrap: pretty; /* no single word on the last line */
 }
 
 /* Learning */

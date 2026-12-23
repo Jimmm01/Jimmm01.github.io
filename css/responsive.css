@@ -1,5 +1,17 @@
 /* Layout changes for tablets and phones. */
 
+/* Nine items in one row need slightly tighter boxes here */
+@media (max-width: 1240px) {
+  .menu-list {
+    gap: 8px;
+  }
+
+  .menu-box {
+    padding: 0 11px;
+    font-size: 15px;
+  }
+}
+
 /* Tablets and small laptops */
 @media (max-width: 1099px) {
   .hero {
@@ -12,7 +24,7 @@
   }
 
   :root {
-    --menu-height: 176px;
+    --menu-height: 244px;
   }
 
   .menu-bar {
@@ -20,7 +32,7 @@
   }
 
   .menu-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .menu-box {
@@ -49,6 +61,11 @@
 @media (max-width: 899px) {
   :root {
     --gutter: 24px;
+  }
+
+  .menu.is-floating .menu-box {
+    padding: 0 7px;
+    font-size: 14px;
   }
 }
 
@@ -86,7 +103,7 @@
   }
 
   :root {
-    --menu-height: 324px;
+    --menu-height: 256px;
   }
 
   .menu-bar {
@@ -94,15 +111,16 @@
   }
 
   .menu-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
   .menu-box {
     height: 60px;
+    padding: 0 11px;
+    font-size: 15px;
   }
 
-  /* Eight items do not fit, so the floating menu is a button that opens a panel */
+  /* Nine items do not fit, so the floating menu is a button that opens a panel */
   .menu.is-floating .menu-bar {
     top: 12px;
     right: 12px;
@@ -152,8 +170,8 @@
 
   .menu.is-floating .menu-box {
     height: 48px;
-    padding: 0 14px;
-    font-size: 16px;
+    padding: 0 9px;
+    font-size: 15px;
   }
 
   .menu.is-floating.is-open .menu-bar {
@@ -239,6 +257,12 @@
 
 /* Small phones */
 @media (max-width: 379px) {
+  .menu-box,
+  .menu.is-floating .menu-box {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
   .desk-label {
     gap: 5px;
     padding: 0 8px 0 7px;

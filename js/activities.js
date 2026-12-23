@@ -184,14 +184,20 @@ function leaveNote() {
   }
 }
 
-// Returns to the desk that is still in the browser's memory, exactly as it was. The link itself
-// is used when the visitor came from somewhere else.
+// Returns to the main page that is still in the browser's memory, exactly as it was. A second note
+// asks it to show the desk, because the visitor may have come from another section through the
+// menu. The link itself is used when the visitor came from somewhere else.
 function goBack(event) {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const isDesk = document.referrer.split('#')[0] === new URL('index.html', location.href).href
     || document.referrer.split('#')[0] === new URL('./', location.href).href;
   if (!isDesk || history.length < 2) return;
   event.preventDefault();
+  try {
+    sessionStorage.setItem('show-desk', 'yes');
+  } catch {
+    // Storage can be switched off. The page then opens where the visitor left it.
+  }
   const { href } = event.currentTarget;
   const fallback = setTimeout(() => { location.href = href; }, 1200);
   addEventListener('pagehide', () => clearTimeout(fallback), { once: true });
@@ -208,7 +214,7 @@ drawOn(page.querySelector('.cork-grain'), (context, width, height) => drawCork(c
 page.querySelectorAll('[data-picture]').forEach((canvas) => drawOn(canvas, pictures[canvas.dataset.picture]));
 
 startThread(page, page.querySelector('.cork-title'), cards);
-startNavigation(document.querySelector('.menu'), { current: 1 });
+startNavigation(document.querySelector('.menu'), { current: 6 });
 leaveNote();
 addEventListener('pageshow', (event) => { if (event.persisted) leaveNote(); });
 document.querySelectorAll('[data-back]').forEach((link) => link.addEventListener('click', goBack));
