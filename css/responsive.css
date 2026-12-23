@@ -47,15 +47,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
-
-  .learning {
-    padding-top: 0;
-  }
-
-  .learning-list {
-    grid-template-columns: repeat(2, 1fr);
-    margin-top: 40px;
-  }
 }
 
 @media (max-width: 899px) {
@@ -94,18 +85,16 @@
   }
 
   .hero-intro {
-    padding-top: 48px;
+    padding-top: 84px;
     padding-bottom: 136px;
   }
 
   .hero-name {
-    width: min-content;
-    font-size: clamp(80px, 27vw, 118px);
-    line-height: .86;
+    font-size: min(12.6vw, 62px);
   }
 
   .hero-role {
-    margin-top: 28px;
+    font-size: min(8vw, 29px);
   }
 
   .hero-actions {
@@ -204,18 +193,6 @@
     font-size: 30px;
   }
 
-  .learning-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .learning-tile {
-    padding: 24px;
-  }
-
-  .learning-title {
-    margin-top: 24px;
-  }
-
   .desk {
     height: clamp(660px, 100vh, 860px);
     height: clamp(660px, 100svh, 860px);
@@ -229,8 +206,8 @@
   .desk-label {
     gap: 7px;
     height: 44px;
-    padding: 0 11px 0 9px;
-    font-size: 15px;
+    padding: 0 9px;
+    font-size: 14px;
   }
 
   .desk-skip {
@@ -274,9 +251,19 @@
   }
 
   .desk-label {
-    gap: 5px;
-    padding: 0 8px 0 7px;
-    font-size: 14px;
+    gap: 6px;
+    padding: 0 7px;
+  }
+}
+
+/* The smallest phones have no room for the squares, and the photo on the wall stays clear */
+@media (max-width: 349px) {
+  .desk-label {
+    padding: 0 8px;
+  }
+
+  .desk-label::before {
+    display: none;
   }
 }
 
@@ -307,6 +294,11 @@
     margin-top: 4px;
     font-size: 15px;
     line-height: 1.35;
+  }
+
+  .desk-label {
+    padding: 0 9px;
+    font-size: 14px;
   }
 
   .panel {

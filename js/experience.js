@@ -1,6 +1,6 @@
-// The Activities page: one paper card for each activity, joined by the blue thread.
+// The Experience page: one paper card for each experience, joined by the blue thread.
 
-import { activities } from '../data/activities.js';
+import { experience } from '../data/experience.js';
 import { startNavigation } from './navigation.js';
 import { drawCork, pictures } from './pictures.js';
 
@@ -41,20 +41,20 @@ function drawOn(canvas, draw) {
 
 function createPicture({ photo, photoText = '', picture }) {
   if (photo) {
-    const image = createElement('img', 'activity-picture');
+    const image = createElement('img', 'card-picture');
     image.src = photo;
     image.alt = photoText;
     return image;
   }
-  const canvas = createElement('canvas', 'activity-picture');
+  const canvas = createElement('canvas', 'card-picture');
   canvas.setAttribute('aria-hidden', 'true');
   drawOn(canvas, pictures[picture]);
   return canvas;
 }
 
-function createCard(activity) {
-  const { title, role, group, organisation, date, description, paper } = activity;
-  const facts = createElement('dl', 'activity-facts');
+function createCard(entry) {
+  const { title, role, group, organisation, date, description, paper } = entry;
+  const facts = createElement('dl', 'card-facts');
   const addFact = (term, value) => {
     facts.append(createElement('dt', '', term), createElement('dd', value ? '' : 'is-missing', value || MISSING));
   };
@@ -65,13 +65,13 @@ function createCard(activity) {
 
   const text = createElement(
     'div',
-    'activity-text',
-    createElement('h2', 'activity-title', title),
+    'card-text',
+    createElement('h2', 'card-title', title),
     facts,
     createElement('p', description ? '' : 'is-missing', description || 'Description to be added'),
   );
-  const sheet = createElement('article', 'activity-sheet', createPicture(activity), text);
-  return createElement('li', `activity is-${paper}`, sheet);
+  const sheet = createElement('article', 'card-sheet', createPicture(entry), text);
+  return createElement('li', `card is-${paper}`, sheet);
 }
 
 /* ---------- Thread ---------- */
@@ -178,7 +178,7 @@ function startThread(page, title, cards) {
 // The desk skips its entrance for a visitor who has just been here.
 function leaveNote() {
   try {
-    sessionStorage.setItem('was-at-activities', 'yes');
+    sessionStorage.setItem('was-at-experience', 'yes');
   } catch {
     // Storage can be switched off. The entrance then plays again.
   }
@@ -206,8 +206,8 @@ function goBack(event) {
 
 /* ---------- Start ---------- */
 
-const page = document.querySelector('.activities');
-const cards = activities.map(createCard);
+const page = document.querySelector('.experience');
+const cards = experience.map(createCard);
 page.querySelector('.wall').append(...cards);
 
 drawOn(page.querySelector('.cork-grain'), (context, width, height) => drawCork(context, width, height, (width * height) / 90));

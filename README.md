@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** the hero, navigation, interests, learning, About me and Education sections are built. The website is built one section at a time, and each section is reviewed before the next one starts.
+**Status:** the hero, navigation, interests, About me and Education sections and the Experience page are built. Skills, Awards, Leadership, Projects and Contact are panels on the desk until their own sections are ready, and the menu opens those panels. The website is built one section at a time, and each section is reviewed before the next one starts.
 
 ## Technology
 
@@ -14,14 +14,15 @@ There are no frameworks, packages or build steps. The files in this repository a
 
 The 3D desk in About me uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
 
-The Activities board on the desk and the Activities item in the menu open `activities.html`, a page of its own that shares the menu, type and colours with the main page.
+The Experience board on the desk and the Experience item in the menu open `experience.html`, a page of its own that shares the menu, type and colours with the main page. `activities.html` is its old address and forwards visitors to the new one.
 
 ## Structure
 
 ```text
 Jimmm01.github.io/
 ├── index.html                  Page structure and section order
-├── activities.html             The Activities page, opened from the board on the desk
+├── experience.html             The Experience page, opened from the board on the desk
+├── activities.html             The old address of the Experience page: forwards to it
 ├── README.md
 ├── .gitignore
 ├── assets/
@@ -29,14 +30,14 @@ Jimmm01.github.io/
 │   │   ├── profile/            Portrait
 │   │   ├── education/          School, college and university images
 │   │   ├── awards/             Award photos
-│   │   └── activities/         Leadership and activity photos
+│   │   └── experience/         Leadership and experience photos
 │   ├── certificates/           Certificate images, with private details covered
 │   ├── icons/                  Favicon and interface icons
 │   └── projects/               Project screenshots
 ├── css/
 │   ├── style.css               Colours, type, spacing and desktop layout
 │   ├── responsive.css          Tablet and phone layouts
-│   ├── activities.css          The Activities page: corkboard, paper cards and thread
+│   ├── experience.css          The Experience page: corkboard, paper cards and thread
 │   └── animations.css          Transitions, glows and reduced-motion rules
 ├── js/
 │   ├── main.js                 Starts the page and fills sections from data/
@@ -45,12 +46,13 @@ Jimmm01.github.io/
 │   ├── scroll-animations.js    Hero squares and scroll dissolve
 │   ├── about-desk.js           About me: loads the desk, places labels, fills the panel
 │   ├── info-panel.js           The floating glass panel
-│   ├── activities.js           The Activities page: cards, thread and the way back
-│   ├── pictures.js             Drawings for the board and the activity cards
+│   ├── experience.js           The Experience page: cards, thread and the way back
+│   ├── pictures.js             Drawings for the board and the experience cards
+│   ├── square-picture.js       Small pictures made of data squares
 │   ├── desk/                   The 3D desk
 │   │   ├── scene.js            Room, lights, camera and entrance
 │   │   ├── objects.js          Desk, chair, laptop and the other objects
-│   │   ├── board.js            The Activities board on the wall
+│   │   ├── board.js            The Experience board and the photo on the wall
 │   │   ├── character.js        The person at the desk
 │   │   └── shapes.js           Colours, materials and shared helpers
 │   ├── vendor/                 Three.js and its licence
@@ -63,7 +65,7 @@ Jimmm01.github.io/
     ├── education.js            Education milestones
     ├── awards.js               Awards and certificates
     ├── leadership.js           Leadership roles and contributions
-    ├── activities.js           One entry for each card on the Activities page
+    ├── experience.js           One entry for each card on the Experience page
     └── projects.js             Project details
 ```
 
@@ -78,8 +80,9 @@ Code files for sections that aren't built yet hold only a short comment describi
 | Colours, type or spacing | `css/style.css` |
 | Desk colours and materials | `js/desk/shapes.js` and `js/desk/objects.js` |
 | Education milestones and their pictures | `data/education.js` |
-| Activity cards | `data/activities.js` |
-| Paper styles of the cards | `css/activities.css` |
+| Experience cards | `data/experience.js` |
+| Project names and details | `data/projects.js` |
+| Paper styles of the cards | `css/experience.css` |
 | Phone or tablet layout | `css/responsive.css` |
 | Movement | `css/animations.css` and the matching file in `js/` |
 
@@ -123,5 +126,5 @@ After that, each merge into `main` updates the live site. Work on other branches
 This repository is public, and deleted files stay visible in its history. Before adding anything:
 
 - Cover IC numbers, student IDs, home addresses, phone numbers and signatures on certificates.
-- Use activity photos only with the permission of the people in them.
+- Use photos of events only with the permission of the people in them.
 - Never add passwords, keys, result slips or other sensitive documents.

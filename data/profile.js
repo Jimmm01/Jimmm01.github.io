@@ -3,6 +3,7 @@
 
 export const profile = {
   name: 'Irfan Hazim',
+  nameSecondLine: 'bin Mohd Sharif', // the smaller line under the name on the home page
   role: 'Data Engineering student',
   university: 'First year at Universiti Teknologi Malaysia (UTM)',
   interestsSummary: 'I’m interested in data engineering, data science, artificial intelligence, machine learning and big data.',
@@ -30,6 +31,7 @@ export const profile = {
     { title: 'Big Data', description: 'Storing and processing datasets too large for a single machine.' },
   ],
 
+  // What I am learning now. Shown by the Skills object on the desk, and later in the Skills section.
   // Each picture is drawn from its rows of squares:
   // N navy, A accent blue, M mid blue, and a dot for pale blue.
   learning: [

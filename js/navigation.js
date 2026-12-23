@@ -427,7 +427,7 @@ export function startNavigation(menu, { current = null } = {}) {
     let index = 0;
     boxes.forEach((box, i) => {
       const link = box.getAttribute('href');
-      const section = link.startsWith('#') && document.querySelector(link); // Activities is a page, not a section
+      const section = link.startsWith('#') && document.querySelector(link); // Experience is a page, not a section
       if (i && section && section.getBoundingClientRect().top < innerHeight * .4) index = i;
     });
     return index;
@@ -525,4 +525,17 @@ export function startNavigation(menu, { current = null } = {}) {
   liquid.select(section, { animate: false });
   onScroll();
   traveller.start();
+
+  return {
+    // Selects the item with this link, for a section that is shown in a panel.
+    showLink(href) {
+      const index = boxes.findIndex((box) => box.getAttribute('href') === href);
+      if (index >= 0) select(index);
+    },
+    // Selects the section that is on the screen.
+    showCurrent() {
+      section = getCurrentSection();
+      select(section);
+    },
+  };
 }

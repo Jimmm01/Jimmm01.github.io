@@ -9,11 +9,11 @@ import {
 import {
   COLOURS, clamp, createMaterial, createMesh, createRandom, createTexture, createWood, ease, mix,
 } from './shapes.js';
-import { createBoard } from './board.js';
+import { createBoard, createPortrait } from './board.js';
 import { createCharacter } from './character.js';
 import {
-  DESK_HEIGHT, createBooks, createChair, createDesk, createFrame, createLamp, createLaptop, createMug, createNotebook,
-  createOrganiser, createPhone, createRug,
+  DESK_HEIGHT, createBooks, createChair, createClipboard, createDesk, createFiles, createFrame, createLamp, createLaptop,
+  createMug, createNotebook, createOrganiser, createPhone, createRug,
 } from './objects.js';
 
 const ENTRANCE = 6; // seconds
@@ -27,18 +27,28 @@ const VIEWS = {
   screen: { target: [-.3, .92, .05], turn: .42, tilt: .32, wide: .74, tall: .52 },
   desk: { target: [.13, 1.09, .2], turn: .42, tilt: .36, wide: 1.72, tall: 1.13 },
   short: { target: [.78, 1.03, .2], turn: .42, tilt: .36, wide: 2.5, tall: 1.04 },
-  compact: { target: [.03, 1.3, .1], turn: .2, tilt: .58, wide: .94, tall: 1.2 },
+  compact: { target: [.03, 1.3, .1], turn: .2, tilt: .58, wide: 1, tall: 1.2 },
 };
 
-// Where things stand, as [x, z], and [x, z, y] for the board on the wall.
+// Where things stand, as [x, z]. The board on the wall also has a height, and an object that is
+// smaller than usual has its size last: [x, z, height, size]. The photo on the wall is [x, height, size].
 // Phones and upright tablets use the compact desk, so everything is larger.
 // A phone held sideways has more width than height, so its board hangs beside the desk.
 const LAYOUTS = {
-  desk: { notebook: [.28, .13], books: [1.18, -.1], frame: [.47, -.3], organiser: [.86, -.27], phone: [.88, .23], board: [-.2, -1.2, 1.33] },
-  short: { notebook: [.28, .13], books: [1.18, -.1], frame: [.47, -.3], organiser: [.86, -.27], phone: [.88, .23], board: [2.04, -1.2, 1.02] },
-  compact: { notebook: [.15, .17], books: [.71, -.02], frame: [.09, -.3], organiser: [.43, -.31], phone: [.41, .2], board: [-.2, -1.2, 1.33] },
+  desk: {
+    notebook: [.24, .14], clipboard: [.62, .16], phone: [.96, .24], frame: [.38, -.31], organiser: [.72, -.28], files: [1.0, -.27],
+    books: [1.32, -.13], board: [-.2, -1.2, 1.33, 1], portrait: [.93, 1.33, 1],
+  },
+  short: {
+    notebook: [.24, .14], clipboard: [.62, .16], phone: [.96, .24], frame: [.38, -.31], organiser: [.72, -.28], files: [1.0, -.27],
+    books: [1.32, -.13], board: [1.86, -1.2, 1.04, .78], portrait: [2.72, 1.04, .8],
+  },
+  compact: {
+    notebook: [.08, .18], clipboard: [.36, .2], phone: [.6, .25], frame: [.03, -.31], organiser: [.32, -.31], files: [.56, -.3],
+    books: [.8, -.02, undefined, .86], board: [-.34, -1.2, 1.33, .8], portrait: [.53, 1.34, .84],
+  },
 };
-const BOARD_VIEW = { turn: .02, tilt: .02, wide: .8, tall: .36 }; // just before the Activities page opens
+const BOARD_VIEW = { turn: .02, tilt: .02, wide: .8, tall: .36 }; // just before the Experience page opens
 const COMPACT_ASPECT = .95;
 const SHORT_HEIGHT = 500; // pixels
 
@@ -147,7 +157,7 @@ function createReflections(renderer) {
 
 /* ---------- Scene ---------- */
 
-export function createDeskScene(canvas, { message, reducedMotion, getHeadingBottom, onFrame, onReady }) {
+export function createDeskScene(canvas, { message, portrait: portraitImage, reducedMotion, getHeadingBottom, onFrame, onReady }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -163,8 +173,10 @@ export function createDeskScene(canvas, { message, reducedMotion, getHeadingBott
   const laptop = createLaptop(message);
   const objects = {
     laptop, notebook: createNotebook(), books: createBooks(), frame: createFrame(), organiser: createOrganiser(), phone: createPhone(),
+    clipboard: createClipboard(), files: createFiles(),
     board: createBoard(wood),
   };
+  const portrait = portraitImage && createPortrait(wood, portraitImage);
   const names = Object.keys(objects);
   const desks = { desk: createDesk(wood, -1.11, 1.55), compact: createDesk(wood, -1.11, 1.02) };
   const chair = createChair(wood);
@@ -179,6 +191,7 @@ export function createDeskScene(canvas, { message, reducedMotion, getHeadingBott
   marker.position.y = DESK_HEIGHT + .004;
   scene.add(createFloor(), createRug(), wall.object, lampGlow, desks.desk, desks.compact, marker);
   scene.add(chair, lamp.object, mug, character.object);
+  if (portrait) scene.add(portrait);
   names.forEach((name) => scene.add(objects[name].object));
 
   /* Lights */
@@ -451,11 +464,16 @@ export function createDeskScene(canvas, { message, reducedMotion, getHeadingBott
     desks.desk.visible = name !== 'compact';
     desks.compact.visible = name === 'compact';
     mug.visible = name !== 'compact';
-    for (const [object, [x, z, y = objects[object].object.position.y]] of Object.entries(LAYOUTS[name])) {
+    const { portrait: [photoX, photoY, photoSize], ...places } = LAYOUTS[name];
+    portrait?.position.set(photoX, photoY, -1.2);
+    portrait?.scale.setScalar(photoSize);
+    for (const [object, [x, z, y = objects[object].object.position.y, size = 1]] of Object.entries(places)) {
       objects[object].object.position.set(x, y, z);
+      objects[object].object.scale.setScalar(size);
     }
     for (const box of boxes) {
       box.position.copy(objects[box.name].object.position).add(objects[box.name].size.centre);
+      box.scale.copy(objects[box.name].object.scale);
       box.updateMatrixWorld();
     }
     shadowsMoved = true;
@@ -466,7 +484,7 @@ export function createDeskScene(canvas, { message, reducedMotion, getHeadingBott
   // Where the label's line starts: the top of the object, or its front edge on the desk.
   function getAnchor(name, isBelow) {
     const { object, anchor, size } = objects[name];
-    screenPoint.copy(object.position).add(anchor);
+    screenPoint.copy(anchor).multiplyScalar(object.scale.x).add(object.position);
     if (isBelow) screenPoint.y = DESK_HEIGHT;
     if (isBelow) screenPoint.z = Math.max(screenPoint.z, object.position.z + size.box[2] / 2);
     screenPoint.project(camera);

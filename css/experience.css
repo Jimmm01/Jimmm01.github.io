@@ -1,6 +1,6 @@
-/* The Activities page: the corkboard at the top, then one paper card for each activity. */
+/* The Experience page: the corkboard at the top, then one paper card for each experience. */
 
-.activities-page {
+.experience-page {
   --wall: #FBF7EF;
   --walnut: #7A4E31;
   --sheet: #FCF8EF;
@@ -11,11 +11,11 @@
   overflow-x: clip;
 }
 
-.activities-page .menu {
+.experience-page .menu {
   height: 0; /* the menu always floats here */
 }
 
-.activities {
+.experience {
   position: relative;
 }
 
@@ -151,7 +151,7 @@
   rotate: 5deg;
 }
 
-.activities-note {
+.experience-note {
   padding: 48px var(--gutter) 0;
 }
 
@@ -208,95 +208,95 @@
 }
 
 /* Every card hangs from its pin, so it turns around the pin. */
-.activity {
+.card {
   position: relative;
   z-index: 2;
   rotate: var(--turn);
   transform-origin: 50% 3px;
 }
 
-.activity-sheet {
+.card-sheet {
   position: relative;
   background: var(--sheet);
   box-shadow: 0 16px 24px -14px #3B2416A0, 0 1px 3px #3B241638;
 }
 
-.activity-picture {
+.card-picture {
   display: block;
   width: 100%;
   height: 220px;
   object-fit: cover;
 }
 
-.activity-title {
+.card-title {
   font: 400 30px/1.15 var(--serif);
   letter-spacing: -.005em;
   text-wrap: balance;
 }
 
-.activity-facts {
+.card-facts {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 4px 16px;
   margin: 14px 0 0;
 }
 
-.activity-text {
+.card-text {
   font-size: 17px;
   line-height: 1.45;
 }
 
-.activity-text dt {
+.card-text dt {
   color: #5C5242;
 }
 
-.activity-text dd {
+.card-text dd {
   margin: 0;
   font-weight: 500;
 }
 
-.activity-text > p {
+.card-text > p {
   margin-top: 12px;
 }
 
-.activity-text .is-missing {
+.card-text .is-missing {
   color: var(--missing);
   font-weight: 400;
 }
 
 /* Where each card hangs */
-.activity:nth-child(1) { grid-column: span 4; --turn: -1.4deg; }
-.activity:nth-child(2) { grid-column: span 5; --turn: .8deg; margin-top: 34px; }
-.activity:nth-child(3) { grid-column: span 3; --turn: 1.6deg; margin-top: -10px; }
-.activity:nth-child(4) { grid-column: span 4; --turn: 1deg; }
-.activity:nth-child(5) { grid-column: span 4; --turn: -1.2deg; margin-top: 40px; }
-.activity:nth-child(6) { grid-column: span 4; --turn: .9deg; margin-top: 8px; }
-.activity:nth-child(7) { grid-column: span 7; --turn: -.8deg; margin-top: 20px; }
-.activity:nth-child(8) { grid-column: span 5; --turn: .9deg; }
-.activity:nth-child(9) { grid-column: span 4; --turn: -1deg; margin-top: 26px; }
-.activity:nth-child(n + 10) { grid-column: span 4; --turn: .8deg; }
+.card:nth-child(1) { grid-column: span 4; --turn: -1.4deg; }
+.card:nth-child(2) { grid-column: span 5; --turn: .8deg; margin-top: 34px; }
+.card:nth-child(3) { grid-column: span 3; --turn: 1.6deg; margin-top: -10px; }
+.card:nth-child(4) { grid-column: span 4; --turn: 1deg; }
+.card:nth-child(5) { grid-column: span 4; --turn: -1.2deg; margin-top: 40px; }
+.card:nth-child(6) { grid-column: span 4; --turn: .9deg; margin-top: 8px; }
+.card:nth-child(7) { grid-column: span 7; --turn: -.8deg; margin-top: 20px; }
+.card:nth-child(8) { grid-column: span 5; --turn: .9deg; }
+.card:nth-child(9) { grid-column: span 4; --turn: -1deg; margin-top: 26px; }
+.card:nth-child(n + 10) { grid-column: span 4; --turn: .8deg; }
 
 /* Narrow cards put each answer under its name */
-.activity:nth-child(3) .activity-facts {
+.card:nth-child(3) .card-facts {
   display: block;
 }
 
-.activity:nth-child(3) dd + dt {
+.card:nth-child(3) dd + dt {
   margin-top: 8px;
 }
 
 /* A photo with a white edge */
-.is-polaroid .activity-sheet {
+.is-polaroid .card-sheet {
   padding: 14px 14px 24px;
   background: #FFFFFF;
 }
 
-.is-polaroid .activity-text {
+.is-polaroid .card-text {
   padding: 18px 6px 0;
 }
 
 /* A newspaper page: a double rule, a headline, then a picture beside the facts */
-.is-newspaper .activity-sheet {
+.is-newspaper .card-sheet {
   display: grid;
   grid-template: auto auto auto 1fr / 172px minmax(0, 1fr);
   gap: 0 24px;
@@ -304,7 +304,7 @@
   background: #F3EBDB;
 }
 
-.is-newspaper .activity-sheet::before {
+.is-newspaper .card-sheet::before {
   content: "";
   grid-column: 1 / -1;
   height: 7px;
@@ -313,11 +313,11 @@
   border-width: 3px 0 1px;
 }
 
-.is-newspaper .activity-text {
+.is-newspaper .card-text {
   display: contents;
 }
 
-.is-newspaper .activity-title {
+.is-newspaper .card-title {
   grid-column: 1 / -1;
   grid-row: 2;
   margin-bottom: 18px;
@@ -326,12 +326,12 @@
   font-size: 34px;
 }
 
-.is-newspaper .activity-picture {
+.is-newspaper .card-picture {
   grid-row: 3 / span 2;
   height: 204px;
 }
 
-.is-newspaper .activity-facts {
+.is-newspaper .card-facts {
   display: block;
   margin: -4px 0 0;
   font-size: 17px;
@@ -342,29 +342,29 @@
   margin-top: 6px;
 }
 
-.is-newspaper .activity-text > p {
+.is-newspaper .card-text > p {
   margin-top: 8px;
   font-size: 17px;
   line-height: 1.45;
 }
 
 /* Graph paper */
-.is-graph .activity-sheet {
+.is-graph .card-sheet {
   background: #F4E9D3;
 }
 
-.is-graph .activity-picture {
+.is-graph .card-picture {
   height: 200px;
 }
 
-.is-graph .activity-text,
-.is-map .activity-text,
-.is-note .activity-text {
+.is-graph .card-text,
+.is-map .card-text,
+.is-note .card-text {
   padding: 22px 24px 26px;
 }
 
 /* A ruled index card: the text sits on the lines */
-.is-index .activity-sheet {
+.is-index .card-sheet {
   --line: 34px;
 
   min-height: 262px;
@@ -372,7 +372,7 @@
   background: repeating-linear-gradient(#00000000 0 33px, #C9D8F3 33px 34px) 0 82px, #FDFAF3;
 }
 
-.is-index .activity-sheet::before {
+.is-index .card-sheet::before {
   content: "";
   position: absolute;
   inset: 80px 0 auto;
@@ -380,24 +380,24 @@
   background: #C4532D;
 }
 
-.is-index .activity-title {
+.is-index .card-title {
   display: flex;
   align-items: center;
   height: 64px;
 }
 
-.is-index .activity-facts {
+.is-index .card-facts {
   gap: 0 16px;
   margin-top: 9px;
   line-height: var(--line);
 }
 
-.is-index .activity-text > p {
+.is-index .card-text > p {
   margin: 0;
   line-height: var(--line);
 }
 
-.is-index .activity-picture {
+.is-index .card-picture {
   position: absolute;
   right: 18px;
   bottom: 18px;
@@ -407,7 +407,7 @@
 }
 
 /* A page from a lab notebook, with punched holes and a margin */
-.is-lab .activity-sheet {
+.is-lab .card-sheet {
   padding: 26px 24px 28px 62px;
   border-radius: 3px 14px 14px 3px;
   background:
@@ -416,26 +416,26 @@
     #EEF3EE;
 }
 
-.is-lab .activity-picture {
+.is-lab .card-picture {
   height: 160px;
   margin-bottom: 20px;
 }
 
 /* A large sticky note with a lifted corner */
-.is-note .activity-sheet {
+.is-note .card-sheet {
   border-bottom-right-radius: 60px 14px;
   background: #EBC48A;
 }
 
-.is-note .activity-picture {
+.is-note .card-picture {
   height: 180px;
 }
 
-.is-note .activity-text .is-missing {
+.is-note .card-text .is-missing {
   color: #6A3C08;
 }
 
-.is-note .activity-text dt {
+.is-note .card-text dt {
   color: #4B3A20;
 }
 
@@ -447,7 +447,7 @@
   filter: drop-shadow(0 12px 12px #3B241650);
 }
 
-.is-ticket .activity-sheet {
+.is-ticket .card-sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--stub);
   border-left: 12px solid #4F827E;
@@ -461,25 +461,25 @@
     radial-gradient(circle at calc(100% - var(--stub)) 100%, #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 0 100% / 100% 51% no-repeat;
 }
 
-.is-ticket .activity-picture {
+.is-ticket .card-picture {
   order: 1;
   height: 100%;
   min-height: 290px;
   border-left: 3px dashed #FBF1E2;
 }
 
-.is-ticket .activity-text {
+.is-ticket .card-text {
   padding: 40px 26px 30px;
 }
 
 /* A folded map */
-.is-map .activity-sheet {
+.is-map .card-sheet {
   background:
     linear-gradient(90deg, #00000000 33.2%, #3B241612 33.3%, #00000000 37%, #00000000 66.5%, #3B241612 66.6%, #00000000 70%),
     #F6EBD4;
 }
 
-.activities-end {
+.experience-end {
   position: relative;
   z-index: 2;
   padding: 8px 0 96px;
@@ -492,37 +492,37 @@
   transition: background-color .2s, border-color .2s, color .2s;
 }
 
-.activity {
+.card {
   transition: rotate .5s cubic-bezier(.3, 1.7, .5, 1), scale .3s;
 }
 
-.activity-sheet {
+.card-sheet {
   transition: box-shadow .3s;
 }
 
 /* Under the pointer, a card hangs straight and lifts off the wall. */
 @media (hover: hover) {
-  .activity:hover {
+  .card:hover {
     rotate: 0deg;
     scale: 1.015;
   }
 
-  .activity:hover .activity-sheet {
+  .card:hover .card-sheet {
     box-shadow: 0 34px 40px -20px #3B2416A0, 0 1px 2px #3B241640;
   }
 
-  .is-ticket:hover .activity-sheet {
+  .is-ticket:hover .card-sheet {
     box-shadow: none;
   }
 }
 
 /* The thread catches the card */
-.activity.is-tied .activity-sheet {
+.card.is-tied .card-sheet {
   transform-origin: 50% 3px;
-  animation: activity-sway .9s ease-out;
+  animation: card-sway .9s ease-out;
 }
 
-@keyframes activity-sway {
+@keyframes card-sway {
   25% {
     transform: rotate(1.1deg);
   }
@@ -543,32 +543,32 @@
     gap: 64px 32px;
   }
 
-  .activity:nth-child(n) {
+  .card:nth-child(n) {
     grid-column: span 6;
     margin-top: 0;
   }
 
-  .activity:nth-child(2n + 3) {
+  .card:nth-child(2n + 3) {
     margin-top: 20px;
   }
 
   /* The first card takes a row of its own */
-  .activity:first-child {
+  .card:first-child {
     grid-column: 1 / -1;
   }
 
-  .activity:first-child .activity-sheet {
+  .card:first-child .card-sheet {
     display: grid;
     grid-template-columns: 1.25fr 1fr;
     align-items: center;
     padding: 14px;
   }
 
-  .activity:first-child .activity-picture {
+  .card:first-child .card-picture {
     height: 270px;
   }
 
-  .activity:first-child .activity-text {
+  .card:first-child .card-text {
     padding: 0 16px 0 30px;
   }
 
@@ -580,33 +580,33 @@
     right: var(--gutter);
   }
 
-  .activity:nth-child(n) .activity-facts {
+  .card:nth-child(n) .card-facts {
     display: grid;
   }
 
-  .activity:nth-child(n) dd + dt {
+  .card:nth-child(n) dd + dt {
     margin-top: 0;
   }
 
-  .is-newspaper .activity-sheet {
+  .is-newspaper .card-sheet {
     grid-template-columns: 112px minmax(0, 1fr);
     gap: 0 18px;
     padding: 24px 22px 26px;
   }
 
-  .is-newspaper .activity-title {
+  .is-newspaper .card-title {
     font-size: 30px;
   }
 
-  .activity.is-newspaper:nth-child(n) .activity-facts {
+  .card.is-newspaper:nth-child(n) .card-facts {
     display: block;
   }
 
-  .activity.is-newspaper:nth-child(n) dd + dt {
+  .card.is-newspaper:nth-child(n) dd + dt {
     margin-top: 6px;
   }
 
-  .is-newspaper .activity-picture {
+  .is-newspaper .card-picture {
     height: 150px;
   }
 
@@ -615,7 +615,7 @@
     --notch: 11px;
   }
 
-  .is-ticket .activity-text {
+  .is-ticket .card-text {
     padding: 36px 20px 28px;
   }
 }
@@ -623,21 +623,21 @@
 /* Less room: no paper notes, and the magnet moves up to its title */
 /* With an even number of cards, the last one also takes a row of its own */
 @media (min-width: 700px) and (max-width: 1199px) {
-  .activity:last-child:nth-child(even) {
+  .card:last-child:nth-child(even) {
     grid-column: 1 / -1;
   }
 
-  .activity:last-child:nth-child(even) .activity-sheet {
+  .card:last-child:nth-child(even) .card-sheet {
     display: grid;
     grid-template-columns: 1.25fr 1fr;
     align-items: center;
   }
 
-  .activity:last-child:nth-child(even) .activity-picture {
+  .card:last-child:nth-child(even) .card-picture {
     height: 270px;
   }
 
-  .activity:last-child:nth-child(even) .activity-text {
+  .card:last-child:nth-child(even) .card-text {
     padding: 24px 30px;
   }
 }
@@ -647,16 +647,16 @@
     display: none;
   }
 
-  .is-index .activity-sheet {
+  .is-index .card-sheet {
     min-height: 0;
   }
 
-  .is-index .activity-title {
+  .is-index .card-title {
     padding-right: 60px;
     line-height: 1.05;
   }
 
-  .is-index .activity-picture {
+  .is-index .card-picture {
     top: 12px;
     right: 16px;
     bottom: auto;
@@ -696,7 +696,7 @@
     --stub: 150px;
   }
 
-  .is-ticket .activity-sheet {
+  .is-ticket .card-sheet {
     display: block;
     border-left-width: 0;
     border-bottom: 12px solid #4F827E;
@@ -708,14 +708,14 @@
       radial-gradient(circle at 100% var(--stub), #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 100% 0 / 51% 100% no-repeat;
   }
 
-  .is-ticket .activity-picture {
+  .is-ticket .card-picture {
     height: var(--stub);
     min-height: 0;
     border-left: 0;
     border-bottom: 3px dashed #FBF1E2;
   }
 
-  .is-ticket .activity-text {
+  .is-ticket .card-text {
     padding: 24px 24px 26px;
   }
 }
@@ -762,72 +762,72 @@
     padding: 56px 20px 48px;
   }
 
-  .activity:nth-child(n) {
+  .card:nth-child(n) {
     grid-column: auto;
     margin-top: 0;
     --turn: .5deg;
   }
 
-  .activity:nth-child(odd) {
+  .card:nth-child(odd) {
     --turn: -.6deg;
   }
 
-  .activity-title,
-  .is-newspaper .activity-title {
+  .card-title,
+  .is-newspaper .card-title {
     font-size: 29px;
   }
 
-  .activity-text,
-  .is-newspaper .activity-facts,
-  .is-newspaper .activity-text > p {
+  .card-text,
+  .is-newspaper .card-facts,
+  .is-newspaper .card-text > p {
     font-size: 18px;
   }
 
-  .activity:first-child .activity-sheet {
+  .card:first-child .card-sheet {
     display: block;
     padding-bottom: 24px;
   }
 
-  .activity:first-child .activity-picture {
+  .card:first-child .card-picture {
     height: 220px;
   }
 
-  .activity:first-child .activity-text {
+  .card:first-child .card-text {
     padding: 18px 6px 0;
   }
 
   /* A wide picture, then the headline and the facts */
-  .is-newspaper .activity-sheet,
-  .is-newspaper .activity-sheet::before,
-  .is-newspaper .activity-text {
+  .is-newspaper .card-sheet,
+  .is-newspaper .card-sheet::before,
+  .is-newspaper .card-text {
     display: block;
   }
 
-  .is-newspaper .activity-picture {
+  .is-newspaper .card-picture {
     height: 170px;
     margin-bottom: 20px;
   }
 
-  .activity.is-newspaper:nth-child(n) .activity-facts {
+  .card.is-newspaper:nth-child(n) .card-facts {
     display: grid;
     gap: 4px 16px;
     margin: 14px 0 0;
   }
 
-  .activity.is-newspaper:nth-child(n) dd + dt {
+  .card.is-newspaper:nth-child(n) dd + dt {
     margin-top: 0;
   }
 
-  .is-newspaper .activity-title {
+  .is-newspaper .card-title {
     margin-bottom: 0;
     padding-bottom: 14px;
   }
 
-  .is-lab .activity-sheet {
+  .is-lab .card-sheet {
     padding: 24px 20px 26px 56px;
   }
 
-  .activities-end {
+  .experience-end {
     padding-bottom: 72px;
   }
 }
@@ -842,23 +842,23 @@
     clip-path: inset(50%);
   }
 
-  .activity-facts {
+  .card-facts {
     column-gap: 12px;
   }
 
-  .is-index .activity-title {
+  .is-index .card-title {
     font-size: 26px;
   }
 
-  .is-lab .activity-sheet {
+  .is-lab .card-sheet {
     padding: 24px 14px 26px 56px;
   }
 
-  .activity.is-newspaper:nth-child(n) .activity-facts {
+  .card.is-newspaper:nth-child(n) .card-facts {
     display: block;
   }
 
-  .activity.is-newspaper:nth-child(n) dd + dt {
+  .card.is-newspaper:nth-child(n) dd + dt {
     margin-top: 8px;
   }
 }

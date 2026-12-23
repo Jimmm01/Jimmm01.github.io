@@ -6,10 +6,13 @@ import { desk } from '../data/desk.js';
 import { education } from '../data/education.js';
 import { leadership } from '../data/leadership.js';
 import { profile } from '../data/profile.js';
+import { projects } from '../data/projects.js';
 import { createInfoPanel } from './info-panel.js';
+import { createSquarePicture } from './square-picture.js';
 
 const FINGER = 16; // how far beside an object a tap still counts, in pixels
 const LEAVE_TIME = 620; // milliseconds the camera has to reach the board
+const PATIENCE = 2500; // milliseconds a link waits for the 3D desk before its panel opens without it
 const STEM = 14; // the shortest line between a label and its object
 // `below` hangs the label under its object and `on` puts it right on it, without a line.
 // `align` is where the line meets the label, from 0 (left) to 1 (right).
@@ -18,18 +21,18 @@ const STEM = 14; // the shortest line between a label and its object
 const PLACES = {
   desk: {
     board: { align: .5, on: true },
-    laptop: { align: .5 }, notebook: { align: .5, below: true }, books: { align: .5 },
-    frame: { align: .6 }, organiser: { align: .3 }, phone: { align: .5, below: true },
+    laptop: { align: .5 }, notebook: { align: .5, below: true }, clipboard: { align: .5, below: true }, phone: { align: .3, below: true },
+    frame: { align: .6 }, organiser: { align: .5 }, files: { align: .4 }, books: { align: .3 },
   },
   short: {
     board: { align: .5, on: true },
-    laptop: { align: .8 }, frame: { align: .95 }, organiser: { align: .1 },
-    notebook: { align: .9, below: true }, phone: { align: .75, below: true }, books: { align: .3, below: true },
+    laptop: { align: .8 }, frame: { align: .95 }, organiser: { align: .5 }, files: { align: -.05 },
+    notebook: { align: .9, below: true }, clipboard: { align: .75, below: true }, phone: { align: .5, below: true }, books: { align: .3, below: true },
   },
   compact: {
-    board: { align: 1.5, on: true },
-    organiser: { align: .2 }, frame: { align: .7 }, laptop: { align: .75 },
-    books: { align: .5, below: true }, notebook: { align: .82, below: true }, phone: { align: .5, below: true },
+    board: { align: 1.2, on: true },
+    laptop: { align: 1.14 }, frame: { align: 1.06 }, organiser: { align: .72 }, files: { align: .15 },
+    notebook: { align: .95, below: true }, phone: { align: .52, below: true }, clipboard: { align: .75, below: true }, books: { align: .6, below: true },
   },
 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -89,18 +92,33 @@ const createPanelParts = {
   notebook: () => [createEntries([...education].reverse().map(({ name, shortName, study, results, dates }) => (
     { heading: name, lines: [shortName, study], results, date: dates }
   )))],
-  books: () => [
-    createElement('h4', 'panel-heading', 'Interested in'),
-    createElement('ul', 'panel-tags', ...profile.interests.map(({ title }) => createElement('li', '', title))),
-    createElement('h4', 'panel-heading', 'Learning now'),
-    createElement('ul', 'panel-books', ...profile.learning.map(({ title, description }) => (
-      createElement('li', '', createText('panel-strong', title), createText('panel-line', description))
-    ))),
-  ],
+  books: () => [createElement('ul', 'panel-tags', ...profile.interests.map(({ title }) => createElement('li', '', title)))],
   frame: () => [createEntries(awards.map(({ title, place, year }) => ({ heading: title, lines: [place], date: year })))],
-  organiser: () => [createEntries(leadership.map(({ role, group, place }) => ({ heading: role, lines: [group, place] })))],
+  organiser: () => [
+    createElement('h4', 'panel-heading', 'What I’m learning now'),
+    createElement('ul', 'panel-skills', ...profile.learning.map(({ title, description, picture }) => createElement('li', '',
+      createSquarePicture(picture, 'panel-picture'),
+      createElement('div', '', createText('panel-strong', title), createText('panel-line', description)),
+    ))),
+    createText('panel-note', 'My technical skills, tools and soft skills will be added here.'),
+  ],
+  clipboard: () => [createEntries(leadership.map(({ role, group, place }) => ({ heading: role, lines: [group, place] })))],
+  files: () => [createEntries(projects.map(({ title, description }) => ({ heading: title, lines: [description || 'Details to be added'] })))],
   phone: () => [createElement('ul', 'panel-contacts', ...profile.contacts.map(createContact))],
 };
+
+// The photo for the frame on the wall. Without it, the rest of the room still works.
+async function loadPortrait() {
+  if (!profile.portrait) return null;
+  const image = new Image();
+  image.src = profile.portrait;
+  try {
+    await image.decode();
+    return image;
+  } catch {
+    return null;
+  }
+}
 
 /* ---------- Labels ---------- */
 
@@ -162,18 +180,18 @@ function placeLabels(labels, scene, width) {
 
 /* ---------- Start ---------- */
 
-// The Activities page leaves a note, so the entrance does not play again on the way back.
+// The Experience page leaves a note, so the entrance does not play again on the way back.
 function takeReturn() {
   try {
-    const isReturning = sessionStorage.getItem('was-at-activities') !== null;
-    sessionStorage.removeItem('was-at-activities');
+    const isReturning = sessionStorage.getItem('was-at-experience') !== null;
+    sessionStorage.removeItem('was-at-experience');
     return isReturning;
   } catch {
     return false; // storage can be switched off
   }
 }
 
-// "Back to Digital Desk" also works for a visitor who opened Activities from another section.
+// "Back to Digital Desk" also works for a visitor who opened Experience from another section.
 function takeRequest() {
   try {
     const isAsked = sessionStorage.getItem('show-desk') !== null;
@@ -190,7 +208,17 @@ function showDesk(section) {
   section.scrollIntoView({ behavior: 'instant' });
 }
 
-export function startAboutDesk(section) {
+// The object that stands in for a section that is not on the page yet, for a link such as '#skills'.
+function findStandIn(hash) {
+  const id = hash.slice(1);
+  if (!id || document.getElementById(id)) return null;
+  return Object.keys(desk.objects).find((name) => desk.objects[name].section === id) ?? null;
+}
+
+const waitForFrame = () => new Promise(requestAnimationFrame);
+
+// `navigation` is the menu, which shows the section whose panel a link has opened.
+export function startAboutDesk(section, navigation) {
   const canvas = section.querySelector('.desk-scene');
   const intro = section.querySelector('.desk-intro');
   const skip = section.querySelector('.desk-skip');
@@ -200,11 +228,17 @@ export function startAboutDesk(section) {
   let scene = null;
   let hasStarted = false;
   let returnTimer = 0;
+  let opened = null; // the object whose panel is open
+  let requested = null; // the object that a link has asked for
   const isReturning = takeReturn();
   let isAskedFor = takeRequest();
   if (isAskedFor) history.scrollRestoration = 'manual'; // the browser would go back to the other section
 
-  const panel = createInfoPanel(dialog, () => scene?.setOpened(null));
+  const panel = createInfoPanel(dialog, () => {
+    opened = null;
+    scene?.setOpened(null);
+    navigation.showCurrent();
+  });
 
   // The camera moves in to the board, then its page opens.
   function openPage(name) {
@@ -233,12 +267,15 @@ export function startAboutDesk(section) {
       openPage(name);
       return;
     }
+    opened = name;
     scene?.setHovered(null);
     labels[name].focus({ preventScroll: true }); // the panel gives the focus back to this label
     panel.open({ heading: desk.objects[name].title, parts: createPanelParts[name](), getLabelElement: () => labels[name] });
-    if (!scene) return;
+    if (scene) lookAt(name);
+  }
 
-    // Brings the object to the middle of the space that the panel leaves free.
+  // Brings the object to the middle of the space that the panel leaves free.
+  function lookAt(name) {
     const stage = section.getBoundingClientRect();
     const { offsetLeft, offsetTop, offsetWidth } = dialog;
     const isSheet = offsetWidth > innerWidth * .7;
@@ -250,6 +287,59 @@ export function startAboutDesk(section) {
       clamp((stage.top + stage.height / 2 - freeY) / stage.height, -.4, .4),
     );
   }
+
+  /* Links to sections that are not built yet */
+
+  // Goes to the desk and opens the object there. At the start of a visit the page jumps to the
+  // desk, and otherwise it scrolls.
+  async function openFromLink(name, isJump = false) {
+    requested = name;
+    if (!isJump) section.scrollIntoView();
+    if (hasStarted) scene?.skip();
+
+    const start = performance.now();
+    let top = null;
+    let stillFrames = 0;
+    let isReady = false;
+    while (stillFrames < 5 || !isReady) {
+      if (isJump) section.scrollIntoView({ behavior: 'instant' });
+      await waitForFrame();
+      if (requested !== name || dialog.open) return; // another link or object was faster
+      const box = section.getBoundingClientRect();
+      const isInView = box.top < innerHeight / 2 && box.bottom > 0; // the list without 3D graphics is short
+      stillFrames = isInView && Math.abs(box.top - top) < 1 ? stillFrames + 1 : 0;
+      top = box.top;
+      const waited = performance.now() - start;
+      isReady = section.classList.contains('is-ready') || waited > PATIENCE;
+      if (!isInView && waited > PATIENCE) { // the visitor has scrolled somewhere else
+        requested = null;
+        return;
+      }
+    }
+    requested = null;
+    openObject(name);
+    navigation.showLink(`#${desk.objects[name].section}`);
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const name = findStandIn(link.hash);
+    if (!name) return;
+    event.preventDefault();
+    openFromLink(name);
+  });
+
+  // A link from another page, or an address that was typed in. The address then becomes the desk's,
+  // so that a reload does not open the panel again.
+  function followAddress() {
+    const name = findStandIn(location.hash);
+    if (!name) return;
+    history.replaceState(history.state, '', '#about');
+    openFromLink(name, true);
+  }
+  addEventListener('hashchange', followAddress);
+  followAddress();
 
   names.forEach((name) => {
     labels[name].addEventListener('click', (event) => {
@@ -310,19 +400,22 @@ export function startAboutDesk(section) {
     hasStarted = true;
     skip.hidden = reducedMotion.matches;
     canvas.classList.add('is-shown');
-    if (isReturning) scene.finish();
+    if (isReturning || requested || opened) scene.finish();
     else scene.play();
+    if (opened) lookAt(opened);
   }
 
   async function load() {
     try {
       const fonts = ['400 20px Newsreader', '600 20px "Hanken Grotesk"'].map((font) => document.fonts.load(font));
-      const [{ createDeskScene }] = await Promise.all([
+      const [{ createDeskScene }, portrait] = await Promise.all([
         import('./desk/scene.js'),
+        loadPortrait(),
         Promise.race([Promise.allSettled(fonts), new Promise((resolve) => setTimeout(resolve, 2500))]),
       ]);
       const newScene = createDeskScene(canvas, {
         message: desk.message,
+        portrait,
         reducedMotion,
         getHeadingBottom: () => intro.offsetTop + intro.offsetHeight,
         onFrame: () => { if (!newScene.isPlaying() && !dialog.open) placeLabels(labels, newScene, canvas.clientWidth); },
@@ -350,7 +443,7 @@ export function startAboutDesk(section) {
   }
 
   skip.addEventListener('click', () => scene?.skip());
-  // Browsers can keep this page in memory while the visitor is on the Activities page.
+  // Browsers can keep this page in memory while the visitor is on the Experience page.
   addEventListener('pageshow', (event) => {
     if (event.persisted) isAskedFor = takeRequest();
     if (isAskedFor) showDesk(section);

@@ -1,5 +1,6 @@
-// The Activities board on the wall: cork in a walnut frame, with papers and a blue thread.
-// It has no text on purpose. It leads to the Activities page, where the activities are.
+// The Experience board on the wall: cork in a walnut frame, with papers and a blue thread.
+// It has no text on purpose. It leads to the Experience page, which has the details.
+// The photo beside it hangs in a frame of the same wood.
 
 import {
   CatmullRomCurve3, DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, TubeGeometry, Vector3,
@@ -101,6 +102,41 @@ const getSides = (width, height, corner) => [
   [width + corner, 0, height / 2, false], [width + corner, 0, -height / 2, false],
   [height + corner, -width / 2, 0, true], [height + corner, width / 2, 0, true],
 ];
+
+// The portrait in a walnut frame, with a brass edge and a cream mount. It is not a control.
+const PORTRAIT = { width: .37, height: .4625, mount: .034, bar: .03 };
+
+export function createPortrait(wood, image) {
+  const { width, height, mount, bar } = PORTRAIT;
+  const portrait = createGroup();
+  const grain = wood.clone();
+  grain.repeat.set(.3, .5);
+  const walnut = createMaterial('#FFFFFF', { map: grain, roughness: .36 });
+  const brass = createMaterial(COLOURS.brass, { roughness: .3, metalness: .88 });
+  const inner = [width + mount * 2, height + mount * 2];
+  const addSides = (sides, thickness, depth, material, z) => {
+    for (const [length, x, y, isUpright] of sides) {
+      const piece = createSlab(length, depth, thickness, .004, material, Math.min(.006, thickness * .3));
+      piece.rotation.x = Math.PI / 2;
+      const side = createGroup(x, y, z, piece);
+      if (isUpright) side.rotation.z = Math.PI / 2;
+      portrait.add(side);
+    }
+  };
+  addSides(getSides(inner[0] + bar, inner[1] + bar, bar), bar, .04, walnut, .02);
+  addSides(getSides(inner[0] - .002, inner[1] - .002, .005), .005, .012, brass, .026);
+  portrait.add(createMesh(new PlaneGeometry(...inner), createMaterial('#F3EADA', { roughness: .95 }), 0, 0, .016));
+  addSides(getSides(width + .003, height + .003, .003), .003, .003, createMaterial('#D9CBB1'), .0165);
+  // Shown as it is: the lights of the room do not change the colours of the photograph.
+  const map = createTexture(784, 980, (context, w, h) => {
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, 0, w, h);
+  });
+  const photo = new Mesh(new PlaneGeometry(width, height), new MeshBasicMaterial({ map, toneMapped: false }));
+  photo.position.z = .0175;
+  portrait.add(photo);
+  return portrait;
+}
 
 export function createBoard(wood) {
   const board = createGroup();
