@@ -1,0 +1,296 @@
+/* Layout changes for tablets and phones. */
+
+/* Tablets and small laptops */
+@media (max-width: 1099px) {
+  .hero {
+    min-height: min(760px, 100vh);
+    min-height: min(760px, 100svh);
+  }
+
+  .hero-intro {
+    padding-bottom: 170px; /* keeps the settled squares below the buttons */
+  }
+
+  :root {
+    --menu-height: 176px;
+  }
+
+  .menu-bar {
+    padding-bottom: 24px;
+  }
+
+  .menu-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .menu-box {
+    height: 64px;
+  }
+
+  .section {
+    padding-block: 80px 96px;
+  }
+
+  .interests {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .learning {
+    padding-top: 0;
+  }
+
+  .learning-list {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 40px;
+  }
+}
+
+@media (max-width: 899px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+/* Phones */
+@media (max-width: 699px) {
+  body {
+    font-size: 17px;
+  }
+
+  .button {
+    padding: 14px 24px;
+  }
+
+  .hero {
+    min-height: 720px;
+  }
+
+  .hero-intro {
+    padding-top: 48px;
+    padding-bottom: 136px;
+  }
+
+  .hero-name {
+    width: min-content;
+    font-size: clamp(80px, 27vw, 118px);
+    line-height: .86;
+  }
+
+  .hero-role {
+    margin-top: 28px;
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+  }
+
+  :root {
+    --menu-height: 324px;
+  }
+
+  .menu-bar {
+    padding-bottom: 48px;
+  }
+
+  .menu-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .menu-box {
+    height: 60px;
+  }
+
+  /* Eight items do not fit, so the floating menu is a button that opens a panel */
+  .menu.is-floating .menu-bar {
+    top: 12px;
+    right: 12px;
+    padding: 0;
+  }
+
+  .menu.is-floating .menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    width: 100%;
+    height: 46px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: var(--navy);
+    font: 500 16px/24px var(--sans);
+    cursor: pointer;
+  }
+
+  .menu-toggle-icon {
+    display: grid;
+    grid-template-columns: repeat(2, 7px);
+    gap: 3px;
+  }
+
+  .menu-toggle-icon i {
+    height: 7px;
+    background: var(--accent);
+  }
+
+  .menu.is-floating .menu-area {
+    position: absolute;
+    top: 46px;
+    right: 0;
+    width: min(312px, calc(100vw - 24px));
+    padding: 2px 8px 8px;
+    visibility: hidden;
+  }
+
+  .menu.is-floating .menu-list {
+    display: grid;
+    gap: 6px;
+  }
+
+  .menu.is-floating .menu-box {
+    height: 48px;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+
+  .menu.is-floating.is-open .menu-bar {
+    width: min(312px, calc(100vw - 24px));
+  }
+
+  .menu.is-floating.is-open .menu-area {
+    position: relative;
+    top: 0;
+    visibility: visible;
+  }
+
+  .interest {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 24px 0;
+  }
+
+  .interest-title {
+    font-size: 30px;
+  }
+
+  .learning-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .learning-tile {
+    padding: 24px;
+  }
+
+  .learning-title {
+    margin-top: 24px;
+  }
+
+  .desk {
+    height: clamp(660px, 100vh, 860px);
+    height: clamp(660px, 100svh, 860px);
+  }
+
+  .desk-intro {
+    padding-top: 64px;
+  }
+
+  /* The box stays 44px tall for fingers, while the text gets smaller */
+  .desk-label {
+    gap: 7px;
+    height: 44px;
+    padding: 0 11px 0 9px;
+    font-size: 15px;
+  }
+
+  .desk-skip {
+    right: 24px;
+    bottom: 24px;
+  }
+
+  /* The panel becomes a sheet at the bottom */
+  .panel {
+    inset: auto 8px max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 66vh;
+    max-height: 66svh;
+    margin: 0;
+  }
+
+  .panel-content {
+    padding: 20px 14px 14px;
+  }
+
+  .panel-heading {
+    font-size: 23px;
+  }
+
+  .panel-about {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .panel-lead {
+    font-size: 21px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 379px) {
+  .desk-label {
+    gap: 5px;
+    padding: 0 8px 0 7px;
+    font-size: 14px;
+  }
+}
+
+/* Fingers need a taller target */
+@media (pointer: coarse) {
+  .desk-label {
+    height: 44px;
+  }
+}
+
+/* Phones held sideways */
+@media (max-height: 499px) and (min-width: 560px) {
+  .desk {
+    height: max(360px, 100vh);
+    height: max(360px, 100svh);
+  }
+
+  .desk-intro {
+    padding-top: 68px;
+  }
+
+  .desk-title {
+    font-size: 32px;
+  }
+
+  .desk-hint {
+    max-width: 130px;
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .panel {
+    inset: 8px 12px 8px auto;
+    width: min(440px, 52vw);
+    max-height: calc(100vh - 16px);
+    max-height: calc(100svh - 16px);
+    margin: auto 0;
+  }
+}
+
+@media (max-height: 499px) and (min-width: 560px) and (max-width: 699px) {
+  .desk-title {
+    font-size: 26px;
+  }
+
+  .desk-hint {
+    max-width: 112px;
+    font-size: 14px;
+  }
+}

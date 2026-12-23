@@ -1,0 +1,116 @@
+/* Transitions, glows and keyframes, plus the reduced-motion rules. */
+
+.button {
+  transition: background-color .2s;
+}
+
+/* Navigation */
+
+.menu-box {
+  transition: background-color .35s, border-color .2s, box-shadow .2s, scale .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.menu-box:active {
+  scale: .97;
+}
+
+.menu-glass {
+  transition: border-color .4s, box-shadow .4s;
+}
+
+.menu-slot {
+  transition: background-color .15s, opacity .2s;
+}
+
+.menu-toggle-icon {
+  transition: rotate .4s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.menu.is-open .menu-toggle-icon {
+  rotate: 45deg;
+}
+
+/* Plays when the travelling square lands on a box */
+.menu-box.is-arriving {
+  border-color: var(--accent);
+  animation: menu-glow .7s ease-out;
+}
+
+@keyframes menu-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px #2C66F500, 0 10px 28px -6px #2C66F500;
+  }
+
+  25% {
+    box-shadow: 0 0 0 4px #2C66F533, 0 10px 28px -6px #2C66F580;
+  }
+}
+
+/* Digital desk */
+
+.desk-scene {
+  transition: opacity .8s;
+}
+
+.desk-hint,
+.desk-intro {
+  transition: opacity .5s;
+}
+
+.desk-label {
+  transition: opacity .4s, visibility .4s, background-color .2s, border-color .2s, color .2s;
+}
+
+.desk-labels li:nth-child(2) .desk-label { transition-delay: .06s, .06s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(3) .desk-label { transition-delay: .24s, .24s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(4) .desk-label { transition-delay: .12s, .12s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(5) .desk-label { transition-delay: .18s, .18s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(6) .desk-label { transition-delay: .3s, .3s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(7) .desk-label { transition-delay: .36s, .36s, 0s, 0s, 0s; }
+
+/* While a panel or the Activities page opens, the camera moves and the labels step back */
+.desk.is-ready.is-leaving .desk-label,
+.desk.is-leaving .desk-intro,
+.has-panel .desk.is-ready .desk-label,
+.has-panel .desk .desk-intro {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.panel::backdrop {
+  animation: panel-dim .4s;
+}
+
+.panel.is-closing::backdrop {
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+@keyframes panel-dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* A short fade between the main page and the Activities page */
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* The hero and menu squares check this preference in their JavaScript files */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,29 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+*.swp
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+tmp/
+
+# Prototypes and design exports
+prototype/
+prototypes/
+exports/
+
+# Private files and unedited originals (never publish these)
+.env
+.env.*
+private/
+originals/
+
+# Tool output
+node_modules/
