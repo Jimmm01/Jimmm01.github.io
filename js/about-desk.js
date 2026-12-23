@@ -12,6 +12,7 @@ import { createSquarePicture } from './square-picture.js';
 
 const FINGER = 16; // how far beside an object a tap still counts, in pixels
 const LEAVE_TIME = 620; // milliseconds the camera has to reach the board
+const PATIENCE = 2500; // milliseconds a link waits for the 3D desk before its panel opens without it
 const STEM = 14; // the shortest line between a label and its object
 // `below` hangs the label under its object and `on` puts it right on it, without a line.
 // `align` is where the line meets the label, from 0 (left) to 1 (right).
@@ -207,7 +208,17 @@ function showDesk(section) {
   section.scrollIntoView({ behavior: 'instant' });
 }
 
-export function startAboutDesk(section) {
+// The object that stands in for a section that is not on the page yet, for a link such as '#skills'.
+function findStandIn(hash) {
+  const id = hash.slice(1);
+  if (!id || document.getElementById(id)) return null;
+  return Object.keys(desk.objects).find((name) => desk.objects[name].section === id) ?? null;
+}
+
+const waitForFrame = () => new Promise(requestAnimationFrame);
+
+// `navigation` is the menu, which shows the section whose panel a link has opened.
+export function startAboutDesk(section, navigation) {
   const canvas = section.querySelector('.desk-scene');
   const intro = section.querySelector('.desk-intro');
   const skip = section.querySelector('.desk-skip');
@@ -217,11 +228,17 @@ export function startAboutDesk(section) {
   let scene = null;
   let hasStarted = false;
   let returnTimer = 0;
+  let opened = null; // the object whose panel is open
+  let requested = null; // the object that a link has asked for
   const isReturning = takeReturn();
   let isAskedFor = takeRequest();
   if (isAskedFor) history.scrollRestoration = 'manual'; // the browser would go back to the other section
 
-  const panel = createInfoPanel(dialog, () => scene?.setOpened(null));
+  const panel = createInfoPanel(dialog, () => {
+    opened = null;
+    scene?.setOpened(null);
+    navigation.showCurrent();
+  });
 
   // The camera moves in to the board, then its page opens.
   function openPage(name) {
@@ -250,12 +267,15 @@ export function startAboutDesk(section) {
       openPage(name);
       return;
     }
+    opened = name;
     scene?.setHovered(null);
     labels[name].focus({ preventScroll: true }); // the panel gives the focus back to this label
     panel.open({ heading: desk.objects[name].title, parts: createPanelParts[name](), getLabelElement: () => labels[name] });
-    if (!scene) return;
+    if (scene) lookAt(name);
+  }
 
-    // Brings the object to the middle of the space that the panel leaves free.
+  // Brings the object to the middle of the space that the panel leaves free.
+  function lookAt(name) {
     const stage = section.getBoundingClientRect();
     const { offsetLeft, offsetTop, offsetWidth } = dialog;
     const isSheet = offsetWidth > innerWidth * .7;
@@ -267,6 +287,59 @@ export function startAboutDesk(section) {
       clamp((stage.top + stage.height / 2 - freeY) / stage.height, -.4, .4),
     );
   }
+
+  /* Links to sections that are not built yet */
+
+  // Goes to the desk and opens the object there. At the start of a visit the page jumps to the
+  // desk, and otherwise it scrolls.
+  async function openFromLink(name, isJump = false) {
+    requested = name;
+    if (!isJump) section.scrollIntoView();
+    if (hasStarted) scene?.skip();
+
+    const start = performance.now();
+    let top = null;
+    let stillFrames = 0;
+    let isReady = false;
+    while (stillFrames < 5 || !isReady) {
+      if (isJump) section.scrollIntoView({ behavior: 'instant' });
+      await waitForFrame();
+      if (requested !== name || dialog.open) return; // another link or object was faster
+      const box = section.getBoundingClientRect();
+      const isInView = box.top < innerHeight / 2 && box.bottom > 0; // the list without 3D graphics is short
+      stillFrames = isInView && Math.abs(box.top - top) < 1 ? stillFrames + 1 : 0;
+      top = box.top;
+      const waited = performance.now() - start;
+      isReady = section.classList.contains('is-ready') || waited > PATIENCE;
+      if (!isInView && waited > PATIENCE) { // the visitor has scrolled somewhere else
+        requested = null;
+        return;
+      }
+    }
+    requested = null;
+    openObject(name);
+    navigation.showLink(`#${desk.objects[name].section}`);
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const name = findStandIn(link.hash);
+    if (!name) return;
+    event.preventDefault();
+    openFromLink(name);
+  });
+
+  // A link from another page, or an address that was typed in. The address then becomes the desk's,
+  // so that a reload does not open the panel again.
+  function followAddress() {
+    const name = findStandIn(location.hash);
+    if (!name) return;
+    history.replaceState(history.state, '', '#about');
+    openFromLink(name, true);
+  }
+  addEventListener('hashchange', followAddress);
+  followAddress();
 
   names.forEach((name) => {
     labels[name].addEventListener('click', (event) => {
@@ -327,8 +400,9 @@ export function startAboutDesk(section) {
     hasStarted = true;
     skip.hidden = reducedMotion.matches;
     canvas.classList.add('is-shown');
-    if (isReturning) scene.finish();
+    if (isReturning || requested || opened) scene.finish();
     else scene.play();
+    if (opened) lookAt(opened);
   }
 
   async function load() {

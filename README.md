@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** the hero, navigation, interests, About me and Education sections and the Experience page are built. Skills and Projects have introductory panels on the desk until their own sections are ready. The website is built one section at a time, and each section is reviewed before the next one starts.
+**Status:** the hero, navigation, interests, About me and Education sections and the Experience page are built. Skills, Awards, Leadership, Projects and Contact are panels on the desk until their own sections are ready, and the menu opens those panels. The website is built one section at a time, and each section is reviewed before the next one starts.
 
 ## Technology
 

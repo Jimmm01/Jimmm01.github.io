@@ -33,6 +33,6 @@ function createInterest({ title, description }) {
 fillText('data-profile', profile);
 fillList('interests', profile.interests, createInterest);
 startHeroSquares(document.querySelector('.hero'));
-startNavigation(document.querySelector('.menu'));
-startAboutDesk(document.querySelector('.desk'));
+const navigation = startNavigation(document.querySelector('.menu'));
+startAboutDesk(document.querySelector('.desk'), navigation);
 startEducationTimeline(document.querySelector('.education'));

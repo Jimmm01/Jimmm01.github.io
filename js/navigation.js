@@ -525,4 +525,17 @@ export function startNavigation(menu, { current = null } = {}) {
   liquid.select(section, { animate: false });
   onScroll();
   traveller.start();
+
+  return {
+    // Selects the item with this link, for a section that is shown in a panel.
+    showLink(href) {
+      const index = boxes.findIndex((box) => box.getAttribute('href') === href);
+      if (index >= 0) select(index);
+    },
+    // Selects the section that is on the screen.
+    showCurrent() {
+      section = getCurrentSection();
+      select(section);
+    },
+  };
 }
