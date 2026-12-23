@@ -9,20 +9,25 @@ import { profile } from '../data/profile.js';
 import { createInfoPanel } from './info-panel.js';
 
 const FINGER = 16; // how far beside an object a tap still counts, in pixels
+const LEAVE_TIME = 620; // milliseconds the camera has to reach the board
 const STEM = 14; // the shortest line between a label and its object
-// `below` hangs the label under its object. `align` is where the line meets the label, from 0 (left) to 1.
+// `below` hangs the label under its object and `on` puts it right on it, without a line.
+// `align` is where the line meets the label, from 0 (left) to 1 (right).
 // Labels are placed in this order. On phones they lean to the side, so they fit in rows
 // without covering each other's lines.
 const PLACES = {
   desk: {
+    board: { align: .5, on: true },
     laptop: { align: .5 }, notebook: { align: .5, below: true }, books: { align: .5 },
     frame: { align: .6 }, organiser: { align: .3 }, phone: { align: .5, below: true },
   },
   short: {
-    laptop: { align: .8 }, frame: { align: .95 }, organiser: { align: 0 },
-    notebook: { align: .7, below: true }, phone: { align: .5, below: true }, books: { align: .3, below: true },
+    board: { align: .5, on: true },
+    laptop: { align: .8 }, frame: { align: .95 }, organiser: { align: .1 },
+    notebook: { align: .9, below: true }, phone: { align: .75, below: true }, books: { align: .3, below: true },
   },
   compact: {
+    board: { align: 1.5, on: true },
     organiser: { align: .2 }, frame: { align: .7 }, laptop: { align: .75 },
     books: { align: .5, below: true }, notebook: { align: .82, below: true }, phone: { align: .5, below: true },
   },
@@ -101,37 +106,50 @@ const createPanelParts = {
 
 function createLabels(list) {
   const labels = {};
-  for (const [name, { label }] of Object.entries(desk.objects)) {
-    const button = createElement('button', 'desk-label', label);
-    button.type = 'button';
-    button.setAttribute('aria-haspopup', 'dialog');
-    labels[name] = button;
-    list.append(createElement('li', '', button));
+  for (const [name, { label, page }] of Object.entries(desk.objects)) {
+    const element = createElement(page ? 'a' : 'button', 'desk-label', label);
+    if (page) {
+      element.href = page;
+    } else {
+      element.type = 'button';
+      element.setAttribute('aria-haspopup', 'dialog');
+    }
+    labels[name] = element;
+    list.append(createElement('li', '', element));
   }
   return labels;
 }
 
-// Puts each label by its object. Where two would touch, the later one moves further away.
+// Puts each label by its object. Where two would touch, the later one slides aside while its
+// line still reaches the object, and otherwise moves further away.
 function placeLabels(labels, scene, width) {
+  const margin = 10;
+  const space = 6;
   const placed = [];
-  const places = PLACES[scene.getView()];
-  const items = Object.entries(places).map(([name, { align, below: isBelow = false }]) => {
+  const findOverlap = ({ left, top, width: w, height: h }) => placed.find((box) => (
+    left < box.left + box.width + space && box.left < left + w + space && top < box.top + box.height + space && box.top < top + h + space
+  ));
+  const places = PLACES[scene.getLayout()];
+  const items = Object.entries(places).map(([name, { align, below: isBelow = false, on: isOn = false }]) => {
     const button = labels[name];
     const { x, y } = scene.getAnchor(name, isBelow);
-    return { button, x, y, align, isBelow, width: button.offsetWidth, height: button.offsetHeight };
+    return { button, x, y, align, isBelow, isOn, width: button.offsetWidth, height: button.offsetHeight };
   });
 
   for (const item of items) {
-    const margin = 10;
-    const direction = item.isBelow ? 1 : -1;
-    const left = clamp(item.x - item.width * item.align, margin, width - margin - item.width);
-    let top = item.isBelow ? item.y + STEM : item.y - STEM - item.height;
+    const { width: w, height: h } = item;
+    let left = clamp(item.x - item.width * item.align, margin, width - margin - item.width);
+    const gap = item.isOn ? -item.height / 2 : STEM;
+    let top = item.isBelow ? item.y + gap : item.y - gap - item.height;
     for (let tries = 0; tries < placed.length; tries++) {
-      const other = placed.find((box) => (
-        left < box.left + box.width + 6 && box.left < left + item.width + 6 && top < box.top + box.height + 6 && box.top < top + item.height + 6
-      ));
+      const other = findOverlap({ left, top, width: w, height: h });
       if (!other) break;
-      top = direction > 0 ? other.top + other.height + 6 : other.top - item.height - 6;
+      const aside = [other.left - w - space, other.left + other.width + space].find((x) => (
+        x >= margin && x + w <= width - margin && item.x >= x + margin && item.x <= x + w - margin
+        && !findOverlap({ left: x, top, width: w, height: h })
+      ));
+      if (aside !== undefined) left = aside;
+      else top = item.isBelow ? other.top + other.height + space : other.top - h - space;
     }
     placed.push({ left, top, width: item.width, height: item.height });
     const stem = item.isBelow ? top - item.y : item.y - top - item.height;
@@ -144,18 +162,58 @@ function placeLabels(labels, scene, width) {
 
 /* ---------- Start ---------- */
 
+// The Activities page leaves a note, so the entrance does not play again on the way back.
+function takeReturn() {
+  try {
+    const isReturning = sessionStorage.getItem('was-at-activities') !== null;
+    sessionStorage.removeItem('was-at-activities');
+    return isReturning;
+  } catch {
+    return false; // storage can be switched off
+  }
+}
+
 export function startAboutDesk(section) {
   const canvas = section.querySelector('.desk-scene');
+  const intro = section.querySelector('.desk-intro');
   const skip = section.querySelector('.desk-skip');
   const dialog = section.querySelector('.panel');
   const labels = createLabels(section.querySelector('.desk-labels'));
   const names = Object.keys(labels);
   let scene = null;
   let hasStarted = false;
+  let returnTimer = 0;
+  const isReturning = takeReturn();
 
   const panel = createInfoPanel(dialog, () => scene?.setOpened(null));
 
+  // The camera moves in to the board, then its page opens.
+  function openPage(name) {
+    const { page } = desk.objects[name];
+    if (!scene || reducedMotion.matches) {
+      location.href = page;
+      return;
+    }
+    if (section.classList.contains('is-leaving')) return;
+    section.classList.add('is-leaving');
+    scene.setHovered(null);
+    scene.setOpened(name);
+    setTimeout(() => { location.href = page; }, LEAVE_TIME);
+    returnTimer = setTimeout(comeBack, 8000); // in case the page could not be opened
+  }
+
+  function comeBack() {
+    clearTimeout(returnTimer);
+    if (!section.classList.contains('is-leaving')) return;
+    section.classList.remove('is-leaving');
+    scene?.reset();
+  }
+
   function openObject(name) {
+    if (desk.objects[name].page) {
+      openPage(name);
+      return;
+    }
     scene?.setHovered(null);
     labels[name].focus({ preventScroll: true }); // the panel gives the focus back to this label
     panel.open({ heading: desk.objects[name].title, parts: createPanelParts[name](), getLabelElement: () => labels[name] });
@@ -175,7 +233,11 @@ export function startAboutDesk(section) {
   }
 
   names.forEach((name) => {
-    labels[name].addEventListener('click', () => openObject(name));
+    labels[name].addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // a link can open in a new tab
+      event.preventDefault();
+      openObject(name);
+    });
     labels[name].addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') scene?.setHovered(name); });
     labels[name].addEventListener('pointerleave', () => scene?.setHovered(null));
     labels[name].addEventListener('focus', () => { if (labels[name].matches(':focus-visible')) scene?.setHovered(name); });
@@ -229,7 +291,8 @@ export function startAboutDesk(section) {
     hasStarted = true;
     skip.hidden = reducedMotion.matches;
     canvas.classList.add('is-shown');
-    scene.play();
+    if (isReturning) scene.finish();
+    else scene.play();
   }
 
   async function load() {
@@ -242,6 +305,7 @@ export function startAboutDesk(section) {
       const newScene = createDeskScene(canvas, {
         message: desk.message,
         reducedMotion,
+        getHeadingBottom: () => intro.offsetTop + intro.offsetHeight,
         onFrame: () => { if (!newScene.isPlaying() && !dialog.open) placeLabels(labels, newScene, canvas.clientWidth); },
         onReady: () => {
           skip.hidden = true;
@@ -267,6 +331,12 @@ export function startAboutDesk(section) {
   }
 
   skip.addEventListener('click', () => scene?.skip());
+  // Browsers can keep this page in memory while the visitor is on the Activities page.
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    takeReturn();
+    comeBack();
+  });
 
   const nearby = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;

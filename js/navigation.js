@@ -446,7 +446,7 @@ function createLiquid(boxes, onFilled) {
 
 /* ---------- Floating menu ---------- */
 
-function createFloatingMenu(menu, area, boxes, onChange) {
+function createFloatingMenu(menu, area, boxes, onChange, isAlwaysFloating) {
   const bar = menu.querySelector('.menu-bar');
   area.id = 'menu-area';
 
@@ -461,7 +461,7 @@ function createFloatingMenu(menu, area, boxes, onChange) {
   toggle.innerHTML = '<span class="menu-toggle-label"></span><span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
   bar.prepend(glass, toggle);
 
-  let isFloating = false;
+  let isFloating = isAlwaysFloating;
   let isOpen = false;
   let move = 0; // counts changes, so an older one does not tidy up after a newer one
   let isMoving = false;
@@ -577,6 +577,7 @@ function createFloatingMenu(menu, area, boxes, onChange) {
     transform(() => { isOpen = value; });
   }
 
+  menu.classList.toggle('is-floating', isFloating);
   toggle.addEventListener('click', () => setOpen(!isOpen));
   addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
   addEventListener('pointerdown', (event) => { if (isOpen && !bar.contains(event.target)) setOpen(false); });
@@ -590,6 +591,7 @@ function createFloatingMenu(menu, area, boxes, onChange) {
     },
     // The menu floats once the middle of the original one reaches the height of the floating one.
     update() {
+      if (isAlwaysFloating) return;
       const { top, height } = menu.getBoundingClientRect();
       const middle = top + height * .46;
       if (isFloating ? middle > 48 : middle < 36) setFloating(!isFloating);
@@ -602,13 +604,15 @@ function createFloatingMenu(menu, area, boxes, onChange) {
 
 /* ---------- Start ---------- */
 
-export function startNavigation(menu) {
+// On a page of its own, the menu always floats and `current` is the number of the selected item.
+export function startNavigation(menu, { current = null } = {}) {
+  const isOwnPage = current !== null;
   const area = menu.querySelector('.menu-area');
   const boxes = [...menu.querySelectorAll('.menu-box')];
   const labels = boxes.map((box) => box.textContent);
 
   const liquid = createLiquid(boxes, (index) => restartHover[index]?.());
-  const floating = createFloatingMenu(menu, area, boxes, () => traveller.interrupt());
+  const floating = createFloatingMenu(menu, area, boxes, () => traveller.interrupt(), isOwnPage);
   const traveller = createTraveller(area, boxes, floating.isSettled);
   const restartHover = boxes.map((box, index) => addHoverSquares(box, index, traveller.stop));
 
@@ -619,6 +623,7 @@ export function startNavigation(menu) {
 
   // The current section is the last one whose top has passed 40% of the screen.
   function getCurrentSection() {
+    if (isOwnPage) return current;
     let index = 0;
     boxes.forEach((box, i) => {
       const section = document.querySelector(box.getAttribute('href'));
@@ -642,6 +647,7 @@ export function startNavigation(menu) {
 
   boxes.forEach((box, index) => {
     box.addEventListener('click', () => {
+      if (isOwnPage) return; // the link opens the main page
       isFollowingClick = true;
       waitForScrollEnd();
       select(index);
@@ -657,10 +663,10 @@ export function startNavigation(menu) {
       waitForScrollEnd();
       return;
     }
-    const current = getCurrentSection();
-    if (current === section) return;
-    section = current;
-    select(current);
+    const newSection = getCurrentSection();
+    if (newSection === section) return;
+    section = newSection;
+    select(newSection);
   }
 
   // Moving boxes would leave a travelling square behind, so a width change ends the trip.
@@ -672,6 +678,7 @@ export function startNavigation(menu) {
   });
 
   addEventListener('scroll', onScroll, { passive: true });
+  if (isOwnPage) addEventListener('pagehide', () => floating.setOpen(false));
   reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) traveller.stop(); });
 
   floating.setLabel(labels[section]);

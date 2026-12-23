@@ -1,0 +1,872 @@
+/* The Activities page: the corkboard at the top, then one paper card for each activity. */
+
+.activities-page {
+  --wall: #FBF7EF;
+  --walnut: #7A4E31;
+  --sheet: #FCF8EF;
+  --missing: #8A5312;
+  --shade: #3B2416;
+
+  background: var(--wall);
+  overflow-x: clip;
+}
+
+.activities-page .menu {
+  height: 0; /* the menu always floats here */
+}
+
+.activities {
+  position: relative;
+}
+
+/* Back to Digital Desk, always in view */
+
+.back-link {
+  position: fixed;
+  top: 16px;
+  left: 24px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  height: 54px;
+  padding: 0 20px 0 18px;
+  border: 1px solid #FFFFFFB3;
+  border-radius: 16px;
+  background: #F6F8FCD9;
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: 0 0 0 1px #0B1B3A0F, 0 12px 32px -10px #0B1B3A40;
+  font: 500 16px/24px var(--sans);
+  white-space: pre;
+}
+
+.back-link::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-right: 12px;
+  border: solid var(--accent);
+  border-width: 0 0 2px 2px;
+  rotate: 45deg;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.back-link:hover::before,
+.back-link:focus-visible::before {
+  border-color: #FFFFFF;
+}
+
+/* The corkboard */
+
+.cork {
+  position: relative;
+  height: 440px;
+  border-bottom: 26px solid var(--walnut);
+  border-image: linear-gradient(#8A5A39, #6A4128) 1;
+  background: #B98A56;
+  box-shadow: 0 16px 26px -14px #3B2416A0;
+}
+
+.cork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 -8px 12px -6px #3B241690, inset 0 60px 90px -50px #3B241650;
+  pointer-events: none;
+}
+
+.cork-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Above the thread, which leaves from under this sheet */
+.cork-title {
+  position: absolute;
+  bottom: 52px;
+  left: var(--gutter);
+  z-index: 2;
+  width: 560px;
+  padding: 36px 40px 34px;
+  background: var(--sheet);
+  box-shadow: 0 16px 24px -12px #3B2416C0, 0 1px 2px #3B241650;
+  rotate: -1.2deg;
+}
+
+.cork-title h1 {
+  font: 400 84px/1 var(--serif);
+  letter-spacing: -.02em;
+}
+
+.cork-title p {
+  margin-top: 14px;
+  font-size: 20px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.cork-photo,
+.cork-note {
+  position: absolute;
+  box-shadow: 0 12px 18px -10px #3B2416C0;
+}
+
+.cork-photo {
+  right: var(--gutter);
+  bottom: 112px;
+  width: 210px;
+  height: 170px;
+  border: solid var(--sheet);
+  border-width: 10px 10px 34px;
+  rotate: -3deg;
+}
+
+.cork-photo.is-tall {
+  right: calc(var(--gutter) + 244px);
+  bottom: 74px;
+  width: 140px;
+  rotate: 3deg;
+}
+
+.cork-note {
+  right: calc(var(--gutter) + 412px);
+  bottom: 62px;
+  width: 104px;
+  height: 104px;
+  background: #7FA6A0;
+  rotate: -4deg;
+}
+
+.cork-note.is-amber {
+  bottom: 186px;
+  background: #E0A95C;
+  rotate: 5deg;
+}
+
+.activities-note {
+  padding: 48px var(--gutter) 0;
+}
+
+/* The thread and its pins. The cards sit between the two layers. */
+
+.thread {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.thread.is-behind {
+  z-index: 1;
+}
+
+.thread path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-dasharray: 1;
+}
+
+.pin {
+  fill: #C4532D;
+  stroke: #8E3517;
+  stroke-width: 1;
+  filter: drop-shadow(0 4px 3px #00000050);
+}
+
+.pin.is-brass {
+  fill: #C7A062;
+  stroke: #8F6E37;
+}
+
+.pin.is-amber {
+  fill: #D99A4E;
+  stroke: #9C6724;
+}
+
+/* Cards */
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 84px 36px;
+  align-items: start;
+  margin: 0;
+  padding: 92px var(--gutter) 72px;
+  list-style: none;
+}
+
+/* Every card hangs from its pin, so it turns around the pin. */
+.activity {
+  position: relative;
+  z-index: 2;
+  rotate: var(--turn);
+  transform-origin: 50% 3px;
+}
+
+.activity-sheet {
+  position: relative;
+  background: var(--sheet);
+  box-shadow: 0 16px 24px -14px #3B2416A0, 0 1px 3px #3B241638;
+}
+
+.activity-picture {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.activity-title {
+  font: 400 30px/1.15 var(--serif);
+  letter-spacing: -.005em;
+  text-wrap: balance;
+}
+
+.activity-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 14px 0 0;
+}
+
+.activity-text {
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.activity-text dt {
+  color: #5C5242;
+}
+
+.activity-text dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.activity-text > p {
+  margin-top: 12px;
+}
+
+.activity-text .is-missing {
+  color: var(--missing);
+  font-weight: 400;
+}
+
+/* Where each card hangs */
+.activity:nth-child(1) { grid-column: span 4; --turn: -1.4deg; }
+.activity:nth-child(2) { grid-column: span 5; --turn: .8deg; margin-top: 34px; }
+.activity:nth-child(3) { grid-column: span 3; --turn: 1.6deg; margin-top: -10px; }
+.activity:nth-child(4) { grid-column: span 4; --turn: 1deg; }
+.activity:nth-child(5) { grid-column: span 4; --turn: -1.2deg; margin-top: 40px; }
+.activity:nth-child(6) { grid-column: span 4; --turn: .9deg; margin-top: 8px; }
+.activity:nth-child(7) { grid-column: span 3; --turn: -1.6deg; margin-top: 20px; }
+.activity:nth-child(8) { grid-column: span 5; --turn: .7deg; }
+.activity:nth-child(9) { grid-column: span 4; --turn: -1deg; margin-top: 26px; }
+.activity:nth-child(n + 10) { grid-column: span 4; --turn: .8deg; }
+
+/* Narrow cards put each answer under its name */
+.activity:nth-child(3) .activity-facts,
+.activity:nth-child(7) .activity-facts {
+  display: block;
+}
+
+.activity:nth-child(3) dd + dt,
+.activity:nth-child(7) dd + dt {
+  margin-top: 8px;
+}
+
+/* A photo with a white edge */
+.is-polaroid .activity-sheet {
+  padding: 14px 14px 24px;
+  background: #FFFFFF;
+}
+
+.is-polaroid .activity-text {
+  padding: 18px 6px 0;
+}
+
+/* A newspaper page: a double rule, a headline, then a picture beside the facts */
+.is-newspaper .activity-sheet {
+  display: grid;
+  grid-template: auto auto auto 1fr / 172px minmax(0, 1fr);
+  gap: 0 24px;
+  padding: 28px 28px 30px;
+  background: #F3EBDB;
+}
+
+.is-newspaper .activity-sheet::before {
+  content: "";
+  grid-column: 1 / -1;
+  height: 7px;
+  margin-bottom: 16px;
+  border: solid var(--navy);
+  border-width: 3px 0 1px;
+}
+
+.is-newspaper .activity-text {
+  display: contents;
+}
+
+.is-newspaper .activity-title {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #0B1B3A40;
+  font-size: 34px;
+}
+
+.is-newspaper .activity-picture {
+  grid-row: 3 / span 2;
+  height: 204px;
+}
+
+.is-newspaper .activity-facts {
+  display: block;
+  margin: -4px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.is-newspaper dd + dt {
+  margin-top: 6px;
+}
+
+.is-newspaper .activity-text > p {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+/* Graph paper */
+.is-graph .activity-sheet {
+  background: #F4E9D3;
+}
+
+.is-graph .activity-picture {
+  height: 200px;
+}
+
+.is-graph .activity-text,
+.is-map .activity-text,
+.is-note .activity-text {
+  padding: 22px 24px 26px;
+}
+
+/* A ruled index card: the text sits on the lines */
+.is-index .activity-sheet {
+  --line: 34px;
+
+  min-height: 262px;
+  padding: 16px 24px 26px;
+  background: repeating-linear-gradient(#00000000 0 33px, #C9D8F3 33px 34px) 0 82px, #FDFAF3;
+}
+
+.is-index .activity-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 80px 0 auto;
+  height: 2px;
+  background: #C4532D;
+}
+
+.is-index .activity-title {
+  display: flex;
+  align-items: center;
+  height: 64px;
+}
+
+.is-index .activity-facts {
+  gap: 0 16px;
+  margin-top: 9px;
+  line-height: var(--line);
+}
+
+.is-index .activity-text > p {
+  margin: 0;
+  line-height: var(--line);
+}
+
+.is-index .activity-picture {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+}
+
+/* A page from a lab notebook, with punched holes and a margin */
+.is-lab .activity-sheet {
+  padding: 26px 24px 28px 62px;
+  border-radius: 3px 14px 14px 3px;
+  background:
+    radial-gradient(circle at 26px 24px, #E4D8C0 7px, #00000000 8px) 0 6px / 62px 56px repeat-y,
+    linear-gradient(90deg, #00000000 48px, #D99A7A 48px 50px, #00000000 50px),
+    #EEF3EE;
+}
+
+.is-lab .activity-picture {
+  height: 160px;
+  margin-bottom: 20px;
+}
+
+/* A large sticky note with a lifted corner */
+.is-note .activity-sheet {
+  border-bottom-right-radius: 60px 14px;
+  background: #EBC48A;
+}
+
+.is-note .activity-picture {
+  height: 180px;
+}
+
+.is-note .activity-text .is-missing {
+  color: #6A3C08;
+}
+
+.is-note .activity-text dt {
+  color: #4B3A20;
+}
+
+/* An event ticket with a stub */
+.is-ticket {
+  --stub: 150px;
+  --notch: 13px;
+
+  filter: drop-shadow(0 12px 12px #3B241650);
+}
+
+.is-ticket .activity-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  border-left: 12px solid #4F827E;
+  background: #FBF1E2;
+  box-shadow: none;
+  -webkit-mask:
+    radial-gradient(circle at calc(100% - var(--stub)) 0, #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle at calc(100% - var(--stub)) 100%, #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 0 100% / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at calc(100% - var(--stub)) 0, #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle at calc(100% - var(--stub)) 100%, #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 0 100% / 100% 51% no-repeat;
+}
+
+.is-ticket .activity-picture {
+  order: 1;
+  height: 100%;
+  min-height: 290px;
+  border-left: 3px dashed #FBF1E2;
+}
+
+.is-ticket .activity-text {
+  padding: 40px 26px 30px;
+}
+
+/* A folded map */
+.is-map .activity-sheet {
+  background:
+    linear-gradient(90deg, #00000000 33.2%, #3B241612 33.3%, #00000000 37%, #00000000 66.5%, #3B241612 66.6%, #00000000 70%),
+    #F6EBD4;
+}
+
+.activities-end {
+  position: relative;
+  z-index: 2;
+  padding: 8px 0 96px;
+  text-align: center;
+}
+
+/* ---------- Movement ---------- */
+
+.back-link {
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+
+.activity {
+  transition: rotate .5s cubic-bezier(.3, 1.7, .5, 1), scale .3s;
+}
+
+.activity-sheet {
+  transition: box-shadow .3s;
+}
+
+/* Under the pointer, a card hangs straight and lifts off the wall. */
+@media (hover: hover) {
+  .activity:hover {
+    rotate: 0deg;
+    scale: 1.015;
+  }
+
+  .activity:hover .activity-sheet {
+    box-shadow: 0 34px 40px -20px #3B2416A0, 0 1px 2px #3B241640;
+  }
+
+  .is-ticket:hover .activity-sheet {
+    box-shadow: none;
+  }
+}
+
+/* The thread catches the card */
+.activity.is-tied .activity-sheet {
+  transform-origin: 50% 3px;
+  animation: activity-sway .9s ease-out;
+}
+
+@keyframes activity-sway {
+  25% {
+    transform: rotate(1.1deg);
+  }
+
+  55% {
+    transform: rotate(-.6deg);
+  }
+
+  80% {
+    transform: rotate(.25deg);
+  }
+}
+
+/* ---------- Tablets: two cards in a row ---------- */
+
+@media (max-width: 1199px) {
+  .wall {
+    gap: 64px 32px;
+  }
+
+  .activity:nth-child(n) {
+    grid-column: span 6;
+    margin-top: 0;
+  }
+
+  .activity:nth-child(2n + 3) {
+    margin-top: 20px;
+  }
+
+  /* The first card takes a row of its own */
+  .activity:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .activity:first-child .activity-sheet {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    padding: 14px;
+  }
+
+  .activity:first-child .activity-picture {
+    height: 270px;
+  }
+
+  .activity:first-child .activity-text {
+    padding: 0 16px 0 30px;
+  }
+
+  .cork-photo:not(.is-tall) {
+    display: none;
+  }
+
+  .cork-photo.is-tall {
+    right: var(--gutter);
+  }
+
+  .activity:nth-child(n) .activity-facts {
+    display: grid;
+  }
+
+  .activity:nth-child(n) dd + dt {
+    margin-top: 0;
+  }
+
+  .is-newspaper .activity-sheet {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 0 18px;
+    padding: 24px 22px 26px;
+  }
+
+  .is-newspaper .activity-title {
+    font-size: 30px;
+  }
+
+  .activity.is-newspaper:nth-child(n) .activity-facts {
+    display: block;
+  }
+
+  .activity.is-newspaper:nth-child(n) dd + dt {
+    margin-top: 6px;
+  }
+
+  .is-newspaper .activity-picture {
+    height: 150px;
+  }
+
+  .is-ticket {
+    --stub: 84px;
+    --notch: 11px;
+  }
+
+  .is-ticket .activity-text {
+    padding: 36px 20px 28px;
+  }
+}
+
+/* Less room: no paper notes, and the magnet moves up to its title */
+@media (max-width: 1279px) {
+  .cork-note {
+    display: none;
+  }
+
+  .is-index .activity-sheet {
+    min-height: 0;
+  }
+
+  .is-index .activity-title {
+    padding-right: 60px;
+    line-height: 1.05;
+  }
+
+  .is-index .activity-picture {
+    top: 12px;
+    right: 16px;
+    bottom: auto;
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* The menu needs the whole row, so the way back sits below it */
+@media (min-width: 700px) and (max-width: 939px) {
+  :root {
+    --gutter: 36px;
+  }
+
+  .back-link {
+    top: 82px;
+    right: 24px;
+    left: auto;
+  }
+
+  .cork {
+    height: 480px;
+  }
+
+  .cork-title {
+    width: 500px;
+  }
+
+  .cork-photo.is-tall {
+    bottom: 90px;
+  }
+}
+
+/* Narrow cards: the ticket is torn across, with its stub on top */
+@media (max-width: 939px) {
+  .is-ticket {
+    --stub: 150px;
+  }
+
+  .is-ticket .activity-sheet {
+    display: block;
+    border-left-width: 0;
+    border-bottom: 12px solid #4F827E;
+    -webkit-mask:
+      radial-gradient(circle at 0 var(--stub), #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle at 100% var(--stub), #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 100% 0 / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle at 0 var(--stub), #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle at 100% var(--stub), #00000000 var(--notch), #000000 calc(var(--notch) + .5px)) 100% 0 / 51% 100% no-repeat;
+  }
+
+  .is-ticket .activity-picture {
+    height: var(--stub);
+    min-height: 0;
+    border-left: 0;
+    border-bottom: 3px dashed #FBF1E2;
+  }
+
+  .is-ticket .activity-text {
+    padding: 24px 24px 26px;
+  }
+}
+
+/* ---------- Phones: one card in a row ---------- */
+
+@media (max-width: 699px) {
+  .back-link {
+    top: 12px;
+    left: 12px;
+    height: 48px;
+    padding: 0 15px 0 14px;
+  }
+
+  .cork {
+    height: auto;
+    padding: 92px 20px 34px;
+    border-bottom-width: 18px;
+  }
+
+  .cork-title {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    width: auto;
+    padding: 34px 22px 26px;
+  }
+
+  .cork-title h1 {
+    font-size: 56px;
+  }
+
+  .cork-title p {
+    font-size: 18px;
+  }
+
+  .cork-photo.is-tall {
+    display: none;
+  }
+
+  .wall {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    padding: 56px 20px 48px;
+  }
+
+  .activity:nth-child(n) {
+    grid-column: auto;
+    margin-top: 0;
+    --turn: .5deg;
+  }
+
+  .activity:nth-child(odd) {
+    --turn: -.6deg;
+  }
+
+  .activity-title,
+  .is-newspaper .activity-title {
+    font-size: 29px;
+  }
+
+  .activity-text,
+  .is-newspaper .activity-facts,
+  .is-newspaper .activity-text > p {
+    font-size: 18px;
+  }
+
+  .activity:first-child .activity-sheet {
+    display: block;
+    padding-bottom: 24px;
+  }
+
+  .activity:first-child .activity-picture {
+    height: 220px;
+  }
+
+  .activity:first-child .activity-text {
+    padding: 18px 6px 0;
+  }
+
+  /* A wide picture, then the headline and the facts */
+  .is-newspaper .activity-sheet,
+  .is-newspaper .activity-sheet::before,
+  .is-newspaper .activity-text {
+    display: block;
+  }
+
+  .is-newspaper .activity-picture {
+    height: 170px;
+    margin-bottom: 20px;
+  }
+
+  .activity.is-newspaper:nth-child(n) .activity-facts {
+    display: grid;
+    gap: 4px 16px;
+    margin: 14px 0 0;
+  }
+
+  .activity.is-newspaper:nth-child(n) dd + dt {
+    margin-top: 0;
+  }
+
+  .is-newspaper .activity-title {
+    margin-bottom: 0;
+    padding-bottom: 14px;
+  }
+
+  .is-lab .activity-sheet {
+    padding: 24px 20px 26px 56px;
+  }
+
+  .activities-end {
+    padding-bottom: 72px;
+  }
+}
+
+/* The smallest phones keep the arrow and "Digital Desk", and still read out the full name */
+@media (max-width: 359px) {
+  .back-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .activity-facts {
+    column-gap: 12px;
+  }
+
+  .is-index .activity-title {
+    font-size: 26px;
+  }
+
+  .is-lab .activity-sheet {
+    padding: 24px 14px 26px 56px;
+  }
+
+  .activity.is-newspaper:nth-child(n) .activity-facts {
+    display: block;
+  }
+
+  .activity.is-newspaper:nth-child(n) dd + dt {
+    margin-top: 8px;
+  }
+}
+
+/* Phones held sideways */
+@media (max-height: 499px) and (min-width: 700px) {
+  .cork {
+    height: 370px;
+  }
+
+  .cork-title {
+    bottom: 30px;
+    width: 440px;
+    padding: 30px 32px 24px;
+  }
+
+  .cork-title h1 {
+    font-size: 56px;
+  }
+
+  .cork-title p {
+    font-size: 18px;
+  }
+
+  .cork-photo.is-tall {
+    bottom: 36px;
+    height: 130px;
+    width: 110px;
+  }
+}

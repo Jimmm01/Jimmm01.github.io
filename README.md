@@ -14,11 +14,14 @@ There are no frameworks, packages or build steps. The files in this repository a
 
 The 3D desk in About me uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
 
+The Activities board on the desk opens `activities.html`, a page of its own that shares the menu, type and colours with the main page.
+
 ## Structure
 
 ```text
 Jimmm01.github.io/
 ├── index.html                  Page structure and section order
+├── activities.html             The Activities page, opened from the board on the desk
 ├── README.md
 ├── .gitignore
 ├── assets/
@@ -33,6 +36,7 @@ Jimmm01.github.io/
 ├── css/
 │   ├── style.css               Colours, type, spacing and desktop layout
 │   ├── responsive.css          Tablet and phone layouts
+│   ├── activities.css          The Activities page: corkboard, paper cards and thread
 │   └── animations.css          Transitions, glows and reduced-motion rules
 ├── js/
 │   ├── main.js                 Starts the page and fills sections from data/
@@ -40,9 +44,12 @@ Jimmm01.github.io/
 │   ├── scroll-animations.js    Hero squares and scroll dissolve
 │   ├── about-desk.js           About me: loads the desk, places labels, fills the panel
 │   ├── info-panel.js           The floating glass panel
+│   ├── activities.js           The Activities page: cards, thread and the way back
+│   ├── pictures.js             Drawings for the board and the activity cards
 │   ├── desk/                   The 3D desk
 │   │   ├── scene.js            Room, lights, camera and entrance
 │   │   ├── objects.js          Desk, chair, laptop and the other objects
+│   │   ├── board.js            The Activities board on the wall
 │   │   ├── character.js        The person at the desk
 │   │   └── shapes.js           Colours, materials and shared helpers
 │   ├── vendor/                 Three.js and its licence
@@ -55,6 +62,7 @@ Jimmm01.github.io/
     ├── education.js            Education milestones
     ├── awards.js               Awards and certificates
     ├── leadership.js           Leadership roles and contributions
+    ├── activities.js           One entry for each card on the Activities page
     └── projects.js             Project details
 ```
 
@@ -68,6 +76,8 @@ Code files for sections that aren't built yet hold only a short comment describi
 | Page structure or section order | `index.html` |
 | Colours, type or spacing | `css/style.css` |
 | Desk colours and materials | `js/desk/shapes.js` and `js/desk/objects.js` |
+| Activity cards | `data/activities.js` |
+| Paper styles of the cards | `css/activities.css` |
 | Phone or tablet layout | `css/responsive.css` |
 | Movement | `css/animations.css` and the matching file in `js/` |
 

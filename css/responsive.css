@@ -189,8 +189,8 @@
   }
 
   .desk {
-    height: clamp(600px, 92vh, 780px);
-    height: clamp(600px, 92svh, 780px);
+    height: clamp(660px, 100vh, 860px);
+    height: clamp(660px, 100svh, 860px);
   }
 
   .desk-intro {
@@ -281,5 +281,16 @@
     max-height: calc(100vh - 16px);
     max-height: calc(100svh - 16px);
     margin: auto 0;
+  }
+}
+
+@media (max-height: 499px) and (min-width: 560px) and (max-width: 699px) {
+  .desk-title {
+    font-size: 26px;
+  }
+
+  .desk-hint {
+    max-width: 112px;
+    font-size: 14px;
   }
 }

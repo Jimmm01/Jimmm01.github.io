@@ -67,8 +67,11 @@
 .desk-labels li:nth-child(4) .desk-label { transition-delay: .12s, .12s, 0s, 0s, 0s; }
 .desk-labels li:nth-child(5) .desk-label { transition-delay: .18s, .18s, 0s, 0s, 0s; }
 .desk-labels li:nth-child(6) .desk-label { transition-delay: .3s, .3s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(7) .desk-label { transition-delay: .36s, .36s, 0s, 0s, 0s; }
 
-/* While a panel is open, the camera moves and the labels step back */
+/* While a panel or the Activities page opens, the camera moves and the labels step back */
+.desk.is-ready.is-leaving .desk-label,
+.desk.is-leaving .desk-intro,
 .has-panel .desk.is-ready .desk-label,
 .has-panel .desk .desk-intro {
   opacity: 0;
@@ -93,6 +96,11 @@
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  /* A short fade between the main page and the Activities page */
+  @view-transition {
+    navigation: auto;
   }
 }
 

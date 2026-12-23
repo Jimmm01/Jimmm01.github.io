@@ -9,6 +9,7 @@ import {
 import {
   COLOURS, clamp, createMaterial, createMesh, createRandom, createTexture, createWood, ease, mix,
 } from './shapes.js';
+import { createBoard } from './board.js';
 import { createCharacter } from './character.js';
 import {
   DESK_HEIGHT, createBooks, createChair, createDesk, createFrame, createLamp, createLaptop, createMug, createNotebook,
@@ -24,17 +25,22 @@ const LAMP_ON = new Color('#FFE3B0');
 const VIEWS = {
   start: { target: [.35, .95, .5], turn: .74, tilt: .3, wide: 2, tall: 1.2 },
   screen: { target: [-.3, .92, .05], turn: .42, tilt: .32, wide: .74, tall: .52 },
-  desk: { target: [.13, .78, .2], turn: .42, tilt: .36, wide: 1.66, tall: .98 },
-  short: { target: [.1, 1, .2], turn: .42, tilt: .36, wide: 1.66, tall: 1.12 }, // phones held sideways
-  compact: { target: [.03, .95, .1], turn: .2, tilt: .6, wide: .94, tall: .8 },
+  desk: { target: [.13, 1.09, .2], turn: .42, tilt: .36, wide: 1.72, tall: 1.13 },
+  short: { target: [.78, 1.03, .2], turn: .42, tilt: .36, wide: 2.5, tall: 1.04 },
+  compact: { target: [.03, 1.3, .1], turn: .2, tilt: .58, wide: .94, tall: 1.2 },
 };
 
-// Where the objects stand, as [x, z]. Phones use the compact desk, so everything is larger.
+// Where things stand, as [x, z], and [x, z, y] for the board on the wall.
+// Phones and upright tablets use the compact desk, so everything is larger.
+// A phone held sideways has more width than height, so its board hangs beside the desk.
 const LAYOUTS = {
-  desk: { notebook: [.28, .13], books: [1.18, -.1], frame: [.47, -.3], organiser: [.86, -.27], phone: [.88, .23] },
-  compact: { notebook: [.15, .17], books: [.71, -.02], frame: [.09, -.3], organiser: [.43, -.31], phone: [.41, .2] },
+  desk: { notebook: [.28, .13], books: [1.18, -.1], frame: [.47, -.3], organiser: [.86, -.27], phone: [.88, .23], board: [-.2, -1.2, 1.33] },
+  short: { notebook: [.28, .13], books: [1.18, -.1], frame: [.47, -.3], organiser: [.86, -.27], phone: [.88, .23], board: [2.04, -1.2, 1.02] },
+  compact: { notebook: [.15, .17], books: [.71, -.02], frame: [.09, -.3], organiser: [.43, -.31], phone: [.41, .2], board: [-.2, -1.2, 1.33] },
 };
+const BOARD_VIEW = { turn: .02, tilt: .02, wide: .8, tall: .36 }; // just before the Activities page opens
 const COMPACT_ASPECT = .95;
+const SHORT_HEIGHT = 500; // pixels
 
 /* ---------- Room ---------- */
 
@@ -141,7 +147,7 @@ function createReflections(renderer) {
 
 /* ---------- Scene ---------- */
 
-export function createDeskScene(canvas, { message, reducedMotion, onFrame, onReady }) {
+export function createDeskScene(canvas, { message, reducedMotion, getHeadingBottom, onFrame, onReady }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -153,12 +159,13 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
   scene.environmentIntensity = .5;
   const camera = new PerspectiveCamera(28, 1, .1, 30);
 
+  const wood = createWood([.42, .85]);
   const laptop = createLaptop(message);
   const objects = {
     laptop, notebook: createNotebook(), books: createBooks(), frame: createFrame(), organiser: createOrganiser(), phone: createPhone(),
+    board: createBoard(wood),
   };
   const names = Object.keys(objects);
-  const wood = createWood([.42, .85]);
   const desks = { desk: createDesk(wood, -1.11, 1.55), compact: createDesk(wood, -1.11, 1.02) };
   const chair = createChair(wood);
   const lamp = createLamp();
@@ -167,7 +174,7 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
   const mug = createMug();
   const lampGlow = createGlow('#B85A00', 5.4, 3.6);
   lampGlow.position.set(-.3, 1.15, -1.24);
-  const marker = createGlow(COLOURS.accent, 1, 1); // under the object the pointer is on
+  const marker = createGlow(COLOURS.accent, 1, 1); // on the desk, under the object the pointer is on
   marker.rotation.x = -Math.PI / 2;
   marker.position.y = DESK_HEIGHT + .004;
   scene.add(createFloor(), createRug(), wall.object, lampGlow, desks.desk, desks.compact, marker);
@@ -280,6 +287,7 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
   let width = 1;
   let height = 1;
   let layout = 'desk';
+  let shiftY = 0; // as a share of the height
   const pointer = { x: 0, y: 0, shownX: 0, shownY: 0 };
   const focus = { name: null, amount: 0, target: new Vector3(), side: 0, up: 0 };
 
@@ -291,16 +299,16 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
     tall: mix(a.tall, b.tall, t),
   });
 
-  const getView = () => (layout === 'desk' && height < 500 ? 'short' : layout);
-
   function setCamera(time) {
     const aspect = width / height;
     let view = mixViews(VIEWS.start, VIEWS.screen, ease(.2, 4.25, time) * .82);
-    view = mixViews(view, VIEWS[getView()], ease(4.5, ENTRANCE, time));
+    view = mixViews(view, VIEWS[layout], ease(4.5, ENTRANCE, time));
 
     const zoom = focus.amount;
-    const target = new Vector3(...view.target).lerp(focus.target, zoom * .62);
-    const scale = 1 - zoom * .3;
+    const isBoard = focus.name === 'board';
+    if (isBoard) view = mixViews(view, { ...BOARD_VIEW, target: focus.target.toArray() }, zoom);
+    const target = new Vector3(...view.target).lerp(focus.target, isBoard ? 0 : zoom * .62);
+    const scale = isBoard ? 1 : 1 - zoom * .3;
     const slope = Math.tan((camera.fov * Math.PI) / 360);
     const distance = Math.max((view.wide * scale) / (slope * aspect), (view.tall * scale) / slope);
     const calm = 1 - zoom * .6;
@@ -314,7 +322,8 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
     camera.lookAt(target);
     camera.aspect = aspect;
     // Moves the picture aside, so the open panel does not cover the object.
-    camera.setViewOffset(width, height, focus.side * zoom * width, focus.up * zoom * height, width, height);
+    const shift = shiftY * ease(4.5, ENTRANCE, time) * (1 - zoom);
+    camera.setViewOffset(width, height, focus.side * zoom * width, (focus.up * zoom + shift) * height, width, height);
     camera.updateMatrixWorld();
   }
 
@@ -383,7 +392,7 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
     }
 
     const marked = names.reduce((best, name) => (state[name].hover > state[best].hover ? name : best));
-    marker.material.opacity = state[marked].hover * .75;
+    marker.material.opacity = marked === 'board' ? 0 : state[marked].hover * .75;
     marker.position.x = objects[marked].object.position.x;
     marker.position.z = objects[marked].object.position.z;
     marker.scale.setScalar(objects[marked].size.box[0] * 2.1);
@@ -439,18 +448,44 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
 
   function setLayout(name) {
     layout = name;
-    desks.desk.visible = name === 'desk';
+    desks.desk.visible = name !== 'compact';
     desks.compact.visible = name === 'compact';
-    mug.visible = name === 'desk';
-    for (const [object, [x, z]] of Object.entries(LAYOUTS[name])) {
-      objects[object].object.position.x = x;
-      objects[object].object.position.z = z;
+    mug.visible = name !== 'compact';
+    for (const [object, [x, z, y = objects[object].object.position.y]] of Object.entries(LAYOUTS[name])) {
+      objects[object].object.position.set(x, y, z);
     }
     for (const box of boxes) {
       box.position.copy(objects[box.name].object.position).add(objects[box.name].size.centre);
       box.updateMatrixWorld();
     }
     shadowsMoved = true;
+  }
+
+  const screenPoint = new Vector3();
+
+  // Where the label's line starts: the top of the object, or its front edge on the desk.
+  function getAnchor(name, isBelow) {
+    const { object, anchor, size } = objects[name];
+    screenPoint.copy(object.position).add(anchor);
+    if (isBelow) screenPoint.y = DESK_HEIGHT;
+    if (isBelow) screenPoint.z = Math.max(screenPoint.z, object.position.z + size.box[2] / 2);
+    screenPoint.project(camera);
+    return { x: ((screenPoint.x + 1) / 2) * width, y: ((1 - screenPoint.y) / 2) * height };
+  }
+
+  // Upright screens: moves the picture up or down, so the board hangs just below the heading.
+  function fitBelowHeading() {
+    shiftY = 0;
+    if (layout !== 'compact') return;
+    const { x, y, focusAmount } = { x: pointer.shownX, y: pointer.shownY, focusAmount: focus.amount };
+    pointer.shownX = 0;
+    pointer.shownY = 0;
+    focus.amount = 0;
+    setCamera(ENTRANCE);
+    shiftY = (getAnchor('board').y - getHeadingBottom() - 26) / height;
+    pointer.shownX = x;
+    pointer.shownY = y;
+    focus.amount = focusAmount;
   }
 
   function resize() {
@@ -461,7 +496,9 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
     ratio = movingRatio;
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
-    setLayout(width / height < COMPACT_ASPECT ? 'compact' : 'desk');
+    if (width / height < COMPACT_ASPECT) setLayout('compact');
+    else setLayout(height < SHORT_HEIGHT ? 'short' : 'desk');
+    fitBelowHeading();
     requestDraw();
   }
 
@@ -469,8 +506,6 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
   names.forEach((name) => objects[name].update(0, 0));
   setEntrance(0);
   resize();
-
-  const screenPoint = new Vector3();
 
   return {
     resize,
@@ -493,6 +528,13 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
       if (time < ENTRANCE) speed = 5;
       requestDraw();
     },
+    // Shows the finished desk at once.
+    finish() {
+      time = ENTRANCE;
+      setEntrance(time);
+      shadowsMoved = true;
+      requestDraw();
+    },
     isPlaying: () => time < READY,
     setVisible(value) {
       isVisible = value;
@@ -513,10 +555,23 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
     setOpened(name, side = 0, up = 0) {
       opened = name;
       if (name) {
+        focus.name = name;
         focus.target.copy(objects[name].object.position).add(objects[name].size.centre);
         focus.side = side;
         focus.up = up;
       }
+      requestDraw();
+    },
+    // Puts the camera and every object back at once.
+    reset() {
+      hovered = null;
+      opened = null;
+      focus.amount = 0;
+      for (const name of names) {
+        Object.assign(state[name], { hover: 0, open: 0 });
+        objects[name].update(0, 0);
+      }
+      shadowsMoved = true;
       requestDraw();
     },
     // The object under a point given in pixels from the top left of the canvas.
@@ -524,16 +579,8 @@ export function createDeskScene(canvas, { message, reducedMotion, onFrame, onRea
       raycaster.setFromCamera(new Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
       return raycaster.intersectObjects(boxes, false)[0]?.object.name ?? null;
     },
-    getView,
-    // Where the label's line starts: the top of the object, or its front edge on the desk.
-    getAnchor(name, isBelow) {
-      const { object, anchor, size } = objects[name];
-      screenPoint.copy(object.position).add(anchor);
-      if (isBelow) screenPoint.y = DESK_HEIGHT;
-      if (isBelow) screenPoint.z = Math.max(screenPoint.z, object.position.z + size.box[2] / 2);
-      screenPoint.project(camera);
-      return { x: ((screenPoint.x + 1) / 2) * width, y: ((1 - screenPoint.y) / 2) * height };
-    },
+    getLayout: () => layout,
+    getAnchor,
     // Fonts can arrive after the pictures were drawn.
     redrawText() {
       names.forEach((name) => objects[name].redraw());

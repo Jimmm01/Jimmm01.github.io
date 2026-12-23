@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activities | Irfan Hazim</title>
+  <meta name="description" content="A collection of Irfan Hazim’s leadership experiences, academic involvement, sports and extracurricular activities.">
+  <meta name="theme-color" content="#B98A56">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/activities.css">
+
+  <link rel="modulepreload" href="js/navigation.js">
+  <link rel="modulepreload" href="js/pictures.js">
+  <link rel="modulepreload" href="data/activities.js">
+  <script type="module" src="js/activities.js"></script>
+</head>
+<body class="activities-page">
+  <!-- The cards come from data/activities.js -->
+  <a class="back-link" data-back href="index.html#about"><span>Back to </span>Digital Desk</a>
+
+  <nav class="menu" aria-label="Main">
+    <div class="menu-bar">
+      <div class="menu-area">
+        <ul class="menu-list">
+          <li><a class="menu-box" href="index.html#home">Home</a></li>
+          <li><a class="menu-box is-selected" href="index.html#about" aria-current="true">About me</a></li>
+          <li><a class="menu-box" href="index.html#education">Education</a></li>
+          <li><a class="menu-box" href="index.html#skills">Skills</a></li>
+          <li><a class="menu-box" href="index.html#awards">Awards</a></li>
+          <li><a class="menu-box" href="index.html#leadership">Leadership</a></li>
+          <li><a class="menu-box" href="index.html#projects">Projects</a></li>
+          <li><a class="menu-box" href="index.html#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+  <main class="activities">
+    <header class="cork">
+      <canvas class="cork-grain" aria-hidden="true"></canvas>
+      <div class="cork-decoration" aria-hidden="true">
+        <i class="cork-note is-amber"></i>
+        <i class="cork-note"></i>
+        <canvas class="cork-photo is-tall" data-picture="flask"></canvas>
+        <canvas class="cork-photo" data-picture="court"></canvas>
+      </div>
+      <div class="cork-title">
+        <h1>Activities</h1>
+        <p>A collection of my leadership experiences, academic involvement, sports and extracurricular activities.</p>
+      </div>
+    </header>
+
+    <noscript><p class="activities-note">Turn on JavaScript to see the activities.</p></noscript>
+    <ul class="wall"></ul>
+
+    <!-- The blue thread: the parts behind the cards, then the parts and pins in front of them -->
+    <svg class="thread is-behind" aria-hidden="true"></svg>
+    <svg class="thread" aria-hidden="true"></svg>
+
+    <p class="activities-end"><a class="button" data-back href="index.html#about">Back to Digital Desk</a></p>
+  </main>
+</body>
+</html>

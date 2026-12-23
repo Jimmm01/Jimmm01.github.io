@@ -12,5 +12,6 @@ export const desk = {
     frame: { label: 'Awards', title: 'Awards' },
     organiser: { label: 'Leadership', title: 'Leadership' },
     phone: { label: 'Contact', title: 'Contact' },
+    board: { label: 'Activities', page: 'activities.html' }, // opens a page of its own
   },
 };
