@@ -183,9 +183,9 @@ function createPicture(milestone, node, isDestination, seed) {
   const size = cell - (cell < 9 ? 1.5 : 2.5);
 
   const left = Math.max(0, Math.min(box.x, node.x) - FLIGHT_ROOM);
-  const top = Math.max(0, Math.min(box.y, node.y) - FLIGHT_ROOM);
+  const top = Math.min(box.y, node.y) - FLIGHT_ROOM;
   const right = Math.min(milestone.offsetWidth, Math.max(box.x + box.width, node.x) + FLIGHT_ROOM);
-  const bottom = Math.min(milestone.offsetHeight, Math.max(box.y + box.height, node.y) + FLIGHT_ROOM);
+  const bottom = Math.max(box.y + box.height, node.y) + FLIGHT_ROOM;
   canvas.width = Math.round((right - left) * ratio);
   canvas.height = Math.round((bottom - top) * ratio);
   canvas.style.cssText = `left:${left}px;top:${top}px;width:${canvas.width / ratio}px;height:${canvas.height / ratio}px`;
