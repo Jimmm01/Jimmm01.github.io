@@ -294,7 +294,7 @@ function getSmoothPath(points) {
 // The liquid fills everything except a bubble of air around the label.
 // It first runs around the edge from the gate, so the bubble becomes a rounded pill.
 // The bubble then drifts away from the gate, gets rounder and closes.
-function getWrapPath(width, height, amount, gate, time) {
+export function getWrapPath(width, height, amount, gate, time) {
   const POINTS = 72;
   const close = clamp((amount - .5) / .5);
   const drift = [-Math.sin(gate * Math.PI * 2), Math.cos(gate * Math.PI * 2)];

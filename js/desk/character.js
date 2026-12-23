@@ -55,16 +55,19 @@ function solveJoint(start, end, first, second, towards) {
 // Short hair as one soft shape. It is tucked inside the head at the front and below the ears,
 // and faint waves run out from the crown.
 function createHair() {
-  const geometry = new SphereGeometry(.119, 56, 40);
+  const geometry = new SphereGeometry(.119, 96, 64);
   const position = geometry.attributes.position;
   const point = new Vector3();
   for (let i = 0; i < position.count; i++) {
     point.fromBufferAttribute(position, i).normalize();
     const { x, y, z } = point; // z points to the back of the head
-    const hairline = -.42 + ease(-.15, .75, -z) * 1.0 - ease(.2, .9, z) * .3;
-    const covered = ease(-.16, .1, y - hairline);
-    const wave = Math.sin(Math.atan2(x, z) * 11 + y * 3) * .0016 * (1 - y * y) + Math.sin(x * 9 + z * 4) * .002;
-    const radius = mix(.088, .119 + .007 * Math.max(0, y) + wave, covered);
+    const hairline = -.5 + ease(-.1, .8, -z) * 1.05 - ease(-.1, .8, z) * .42;
+    const covered = ease(-.3, .3, y - hairline);
+    // Locks fall from a crown that sits slightly off centre, and the neck is tapered.
+    const around = Math.atan2(x - .18, z - .12);
+    const lock = Math.abs(Math.sin(around * 7 + y * 2.4 + Math.sin(around * 3) * .8));
+    const wave = (lock ** .6 - .5) * .0085 * (1 - y ** 6) - .016 * ease(0, .8, -y);
+    const radius = mix(.094, .119 + .007 * Math.max(0, y) + wave, covered);
     position.setXYZ(i, x * radius * .91, y * radius * 1.06, z * radius * 1.01);
   }
   geometry.computeVertexNormals();
@@ -72,11 +75,11 @@ function createHair() {
 }
 
 export function createCharacter() {
-  const hoodie = createMaterial('#CBD8F5', { roughness: .85 });
-  const hoodieDark = createMaterial('#B3C5EE', { roughness: .88 });
-  const trousers = createMaterial('#1C3063', { roughness: .8 });
-  const skin = createMaterial('#A9BDEB', { roughness: .55 });
-  const hair = createMaterial('#13244D', { roughness: .62 });
+  const hoodie = createMaterial('#E3D6BF', { roughness: .95 });
+  const ribbing = createMaterial('#D3C3A7', { roughness: .95 });
+  const trousers = createMaterial('#3A4257', { roughness: .9 });
+  const skin = createMaterial('#C4946F', { roughness: .6 });
+  const hair = createMaterial('#1C1A22', { roughness: .7 });
   const shoes = createMaterial(COLOURS.white, { roughness: .5 });
 
   const person = createGroup();
@@ -88,16 +91,16 @@ export function createCharacter() {
   ];
   const torso = createMesh(new LatheGeometry(profile.map(([x, y]) => new Vector2(x, y)), 32), hoodie);
   torso.scale.set(1.14, 1, .76);
-  const hem = createMesh(new TorusGeometry(.146, .016, 10, 32), hoodieDark, 0, -.055, 0);
+  const hem = createMesh(new TorusGeometry(.146, .018, 12, 40), ribbing, 0, -.055, 0);
   hem.rotation.x = Math.PI / 2;
   hem.scale.set(1.14, .78, 1);
 
   // The hood rests on the back and wraps the neck.
-  const hood = createMesh(new SphereGeometry(.128, 28, 20), hoodieDark, 0, .425, .062);
-  hood.scale.set(1.08, .74, .66);
-  hood.rotation.x = -.42;
-  const collar = createMesh(new TorusGeometry(.076, .034, 14, 32), hoodieDark, 0, .488, .012);
-  collar.rotation.x = Math.PI / 2 + .3;
+  const hood = createMesh(new SphereGeometry(.128, 28, 20), hoodie, 0, .4, .062);
+  hood.scale.set(1.02, .82, .52);
+  hood.rotation.x = -.2;
+  const collar = createMesh(new TorusGeometry(.076, .036, 16, 36), hoodie, 0, .468, .012);
+  collar.rotation.x = Math.PI / 2 + .16;
   collar.scale.set(1.04, 1, 1.15);
 
   const head = createGroup(0, .5, 0);
@@ -119,18 +122,18 @@ export function createCharacter() {
   const sides = [-1, 1].map((side) => {
     const shoe = createGroup(0, 0, 0, createSlab(.092, .075, .25, .046, shoes, .022));
     shoe.children[0].position.set(0, -.045, -.055);
-    const sole = createSlab(.098, .02, .258, .049, createMaterial(COLOURS.sky, { roughness: .6 }), .005);
+    const sole = createSlab(.098, .02, .258, .049, createMaterial(COLOURS.ochre, { roughness: .7 }), .005);
     sole.position.set(0, -.077, -.055);
     shoe.add(sole);
     const hand = createMesh(new SphereGeometry(.042, 18, 14), skin);
     hand.scale.set(.92, .6, 1.25);
     const parts = {
       side,
-      thigh: createLimb(THIGH, .086, .062, trousers),
+      thigh: createLimb(THIGH, .078, .062, trousers),
       shin: createLimb(SHIN, .062, .045, trousers),
       upperArm: createLimb(UPPER_ARM, .066, .049, hoodie),
       forearm: createLimb(FOREARM, .052, .038, hoodie),
-      cuff: createMesh(new TorusGeometry(.036, .012, 8, 20), hoodieDark),
+      cuff: createMesh(new TorusGeometry(.036, .012, 8, 20), ribbing),
       shoe,
       hand,
     };
@@ -184,7 +187,7 @@ export function createCharacter() {
         tilt *= 1 - pose.planted;
       }
 
-      const hip = hips.clone().addScaledVector(right, side * .085).addScaledVector(UP, -.02);
+      const hip = hips.clone().addScaledVector(right, side * .076).addScaledVector(UP, -.025);
       const kneeSide = forward.clone().addScaledVector(right, side * .12).addScaledVector(UP, .2);
       const knee = solveJoint(hip, foot, THIGH, SHIN, kneeSide);
       connect(parts.thigh, hip, knee);

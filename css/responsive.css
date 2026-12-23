@@ -187,4 +187,99 @@
   .learning-title {
     margin-top: 24px;
   }
+
+  .desk {
+    height: clamp(600px, 92vh, 780px);
+    height: clamp(600px, 92svh, 780px);
+  }
+
+  .desk-intro {
+    padding-top: 64px;
+  }
+
+  /* The box stays 44px tall for fingers, while the text gets smaller */
+  .desk-label {
+    gap: 7px;
+    height: 44px;
+    padding: 0 11px 0 9px;
+    font-size: 15px;
+  }
+
+  .desk-skip {
+    right: 24px;
+    bottom: 24px;
+  }
+
+  /* The panel becomes a sheet at the bottom */
+  .panel {
+    inset: auto 8px max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 66vh;
+    max-height: 66svh;
+    margin: 0;
+  }
+
+  .panel-content {
+    padding: 20px 14px 14px;
+  }
+
+  .panel-heading {
+    font-size: 23px;
+  }
+
+  .panel-about {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .panel-lead {
+    font-size: 21px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 379px) {
+  .desk-label {
+    gap: 5px;
+    padding: 0 8px 0 7px;
+    font-size: 14px;
+  }
+}
+
+/* Fingers need a taller target */
+@media (pointer: coarse) {
+  .desk-label {
+    height: 44px;
+  }
+}
+
+/* Phones held sideways */
+@media (max-height: 499px) and (min-width: 560px) {
+  .desk {
+    height: max(360px, 100vh);
+    height: max(360px, 100svh);
+  }
+
+  .desk-intro {
+    padding-top: 68px;
+  }
+
+  .desk-title {
+    font-size: 32px;
+  }
+
+  .desk-hint {
+    max-width: 130px;
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .panel {
+    inset: 8px 12px 8px auto;
+    width: min(440px, 52vw);
+    max-height: calc(100vh - 16px);
+    max-height: calc(100svh - 16px);
+    margin: auto 0;
+  }
 }

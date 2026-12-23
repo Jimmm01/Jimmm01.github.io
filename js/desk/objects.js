@@ -1,8 +1,8 @@
 // The furniture and the six objects a visitor can choose.
 //
 // Every object is returned as { object, anchor, size, update }:
-//   anchor  the point its label is attached to
-//   size    a simple box used to notice the pointer
+//   anchor  the point its label is attached to, measured from the object
+//   size    a simple box used to notice the pointer, measured from the object
 //   update  moves it. `hover` and `open` run from 0 to 1
 
 import {
@@ -10,7 +10,7 @@ import {
   PlaneGeometry, SRGBColorSpace, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from '../vendor/three.min.js';
 import {
-  COLOURS, createGroup, createMaterial, createMesh, createSlab, place,
+  COLOURS, clamp, createGroup, createMaterial, createMesh, createSlab, createTexture, createWeave, createWood, place,
 } from './shapes.js';
 
 export const DESK_HEIGHT = .74;
@@ -49,29 +49,49 @@ function paintSquares(context, rows, x, y, cell, colour) {
 
 /* ---------- Furniture ---------- */
 
-export function createDesk() {
-  const top = createMaterial('#E9EEFA', { roughness: .3 });
-  const metal = createMaterial(COLOURS.navySoft, { roughness: .35, metalness: .6 });
+const createBrass = () => createMaterial(COLOURS.brass, { roughness: .3, metalness: .88 });
+
+// `left` and `right` are the ends of the desk. Phones get a shorter one.
+export function createDesk(wood, left, right) {
+  const width = right - left;
+  const middle = (left + right) / 2;
+  const brass = createBrass();
   const desk = createGroup();
-  desk.add(place(createSlab(2.66, .04, .84, .07, top, .012), .22, DESK_HEIGHT - .02, -.03));
-  const edge = createSlab(2.6, .016, .78, .06, createMaterial('#8FA9E6', { roughness: .4 }), .003);
-  desk.add(place(edge, .22, DESK_HEIGHT - .048, -.03));
-  for (const x of [-.98, 1.42]) {
-    desk.add(place(createSlab(.05, .03, .66, .02, metal), x, .015, -.03));
+  desk.add(place(createSlab(width, .04, .84, .07, createMaterial('#FFFFFF', { roughness: .4, map: wood }), .012), middle, DESK_HEIGHT - .02, -.03));
+  desk.add(place(createSlab(width - .06, .016, .78, .06, createMaterial('#3B2416'), .003), middle, DESK_HEIGHT - .048, -.03));
+  for (const x of [left + .13, right - .13]) {
+    desk.add(place(createSlab(.05, .03, .66, .02, brass), x, .015, -.03));
     for (const z of [-.28, .22]) {
-      const leg = createMesh(new CylinderGeometry(.018, .014, DESK_HEIGHT - .07, 16), metal, x, (DESK_HEIGHT - .05) / 2 + .01, z);
-      desk.add(leg);
+      desk.add(createMesh(new CylinderGeometry(.018, .014, DESK_HEIGHT - .07, 16), brass, x, (DESK_HEIGHT - .05) / 2 + .01, z));
     }
   }
-  const mat = createSlab(.92, .005, .42, .03, createMaterial('#AFC2EE', { roughness: .85 }), .002);
-  desk.add(place(mat, -.45, DESK_HEIGHT + .0025, .13));
+  const leather = createMaterial('#30394F', { roughness: .95, bumpMap: createWeave([9, 9]), bumpScale: .6 });
+  desk.add(place(createSlab(.92, .005, .42, .03, leather, .002), -.45, DESK_HEIGHT + .0025, .13));
   return desk;
 }
 
-export function createChair() {
-  const shell = createMaterial('#2A4483', { roughness: .5 });
-  const cushion = createMaterial('#38549A', { roughness: .9 });
-  const metal = createMaterial('#C4D2F3', { roughness: .25, metalness: .7 });
+export function createRug() {
+  const rings = createTexture(1024, 1024, (context, width) => {
+    const middle = width / 2;
+    for (const [radius, colour] of [[1, '#5E3D29'], [.94, '#94795A'], [.8, '#6E4C33'], [.775, '#A38A69'], [.5, '#6E4C33'], [.475, '#94795A']]) {
+      context.fillStyle = colour;
+      context.beginPath();
+      context.arc(middle, middle, middle * radius, 0, Math.PI * 2);
+      context.fill();
+    }
+  });
+  const cloth = createMaterial('#FFFFFF', { roughness: 1, map: rings, bumpMap: createWeave([14, 14]), bumpScale: 2 });
+  const rug = createMesh(new CylinderGeometry(1, 1, .008, 72), cloth, -.12, .003, .82);
+  rug.castShadow = false;
+  return rug;
+}
+
+export function createChair(wood) {
+  const grain = wood.clone();
+  grain.repeat.set(1.4, .5);
+  const shell = createMaterial('#FFFFFF', { roughness: .38, map: grain });
+  const cushion = createMaterial('#6F9A95', { roughness: .95 });
+  const brass = createBrass();
   const chair = createGroup();
 
   chair.add(place(createSlab(.5, .035, .48, .14, shell, .014), 0, .425, 0));
@@ -80,8 +100,8 @@ export function createChair() {
   // The back is one soft shape that curves around the person.
   const geometry = new SphereGeometry(1, 48, 32);
   const position = geometry.attributes.position;
+  const soften = (value) => Math.sign(value) * Math.abs(value) ** .62;
   for (let i = 0; i < position.count; i++) {
-    const soften = (value) => Math.sign(value) * Math.abs(value) ** .62;
     const x = soften(position.getX(i)) * .235;
     const y = soften(position.getY(i)) * .165;
     position.setXYZ(i, x, y, position.getZ(i) * .024 - x * x * 1.5);
@@ -89,30 +109,30 @@ export function createChair() {
   geometry.computeVertexNormals();
   const back = createMesh(geometry, shell, 0, .7, .27);
   back.rotation.x = .12;
-  const support = createSlab(.07, .014, .26, .02, metal, .004);
-  support.rotation.x = -1.3;
-  support.position.set(0, .54, .255);
+  const support = createSlab(.07, .014, .26, .02, brass, .004);
+  support.rotation.x = -1.42;
+  support.position.set(0, .52, .225);
   chair.add(back, support);
 
-  chair.add(createMesh(new CylinderGeometry(.026, .026, .3, 20), metal, 0, .27, 0));
+  chair.add(createMesh(new CylinderGeometry(.026, .026, .3, 20), brass, 0, .27, 0));
+  const rubber = createMaterial('#1B2233', { roughness: .4 });
   for (let i = 0; i < 5; i++) {
     const angle = (i / 5) * Math.PI * 2 + .3;
-    const spoke = createMesh(new CapsuleGeometry(.017, .25, 6, 12), metal, Math.sin(angle) * .14, .1, Math.cos(angle) * .14);
+    const spoke = createMesh(new CapsuleGeometry(.017, .25, 6, 12), brass, Math.sin(angle) * .14, .1, Math.cos(angle) * .14);
     spoke.rotation.set(Math.PI / 2 - .14, angle, 0, 'YXZ');
-    const wheel = createMesh(new SphereGeometry(.032, 16, 12), createMaterial(COLOURS.navy, { roughness: .4 }), Math.sin(angle) * .28, .034, Math.cos(angle) * .28);
-    chair.add(spoke, wheel);
+    chair.add(spoke, createMesh(new SphereGeometry(.032, 16, 12), rubber, Math.sin(angle) * .28, .039, Math.cos(angle) * .28));
   }
   return chair;
 }
 
 export function createLamp() {
-  const metal = createMaterial(COLOURS.white, { roughness: .35 });
+  const metal = createBrass();
   const lamp = createGroup(-1, DESK_HEIGHT, -.27);
   lamp.add(place(createSlab(.17, .02, .17, .085, metal, .006), 0, .01, 0));
   const arm = new CatmullRomCurve3([[0, .01, 0], [-.01, .3, 0], [.04, .5, .02], [.17, .57, .07], [.27, .53, .11]].map((point) => new Vector3(...point)));
   lamp.add(createMesh(new TubeGeometry(arm, 40, .0095, 10), metal));
   const shade = createGroup(.29, .5, .12);
-  shade.add(createMesh(new CylinderGeometry(.026, .078, .07, 36), metal, 0, .012, 0));
+  shade.add(createMesh(new CylinderGeometry(.026, .078, .07, 36), createMaterial('#4F827E', { roughness: .45 }), 0, .012, 0));
   const bulb = createMesh(new SphereGeometry(.045, 20, 12), new MeshBasicMaterial({ color: '#FFFFFF' }), 0, -.024, 0);
   bulb.scale.set(1.45, .22, 1.45);
   bulb.castShadow = false;
@@ -123,12 +143,12 @@ export function createLamp() {
 }
 
 export function createMug() {
-  const glaze = createMaterial(COLOURS.white, { roughness: .25 });
+  const glaze = createMaterial('#EFE6D6', { roughness: .35 });
   const mug = createGroup(.02, DESK_HEIGHT, -.24);
   mug.add(createMesh(new LatheGeometry([[0, .004], [.03, 0], [.036, .006], [.038, .088], [.034, .09], [.033, .012], [0, .01]].map(([x, y]) => new Vector2(x, y)), 32), glaze));
   const handle = createMesh(new TorusGeometry(.024, .006, 10, 24), glaze, .044, .047, 0);
   mug.add(handle);
-  const coffee = createMesh(new CylinderGeometry(.034, .034, .002, 24), createMaterial(COLOURS.navy, { roughness: .15 }), 0, .076, 0);
+  const coffee = createMesh(new CylinderGeometry(.034, .034, .002, 24), createMaterial('#2A1710', { roughness: .15 }), 0, .076, 0);
   mug.add(coffee);
   mug.rotation.y = -.5;
   return mug;
@@ -153,7 +173,7 @@ function paintScreen(context, width, height, power, message) {
   for (let i = 0; i < 26; i++) {
     const tall = 1.2 + 4.4 * Math.max(0, (i - 9) / 17) ** 1.6 + ((i * 7) % 3) * .5;
     for (let j = 0; j < 7; j++) {
-      const shown = Math.max(0, Math.min(1, power * 9 - j * .9 - i * .14));
+      const shown = clamp(power * 9 - j * .9 - i * .14);
       if (j > tall || !shown) continue;
       context.fillStyle = `rgba(216, 229, 253, ${shown * (1 - j / (tall + 1)) * .85})`;
       const size = cell * .78 * shown;
@@ -168,16 +188,16 @@ function paintScreen(context, width, height, power, message) {
 }
 
 export function createLaptop(message) {
-  const body = createMaterial('#B9CAF2', { roughness: .28, metalness: .75 });
+  const body = createMaterial(COLOURS.cream, { roughness: .38, metalness: .15 });
   const laptop = createGroup(LAPTOP.x, DESK_HEIGHT + .005, LAPTOP.z);
   const { width, depth } = LAPTOP;
 
   laptop.add(place(createSlab(width, .016, depth, .024, body, .004), 0, .008, 0));
   // The keyboard is one picture, which is much lighter than 60 separate keys.
   const keyboard = createPicture(width * .88, depth * .44, 768, (context, w, h) => {
-    context.fillStyle = '#142650';
+    context.fillStyle = '#7D6E58';
     context.fillRect(0, 0, w, h);
-    context.fillStyle = '#3F5B9E';
+    context.fillStyle = '#F7F0E3';
     for (let row = 0; row < 5; row++) {
       for (let i = 0; i < 14; i++) {
         const isSpace = row === 4 && i > 3 && i < 10;
@@ -192,7 +212,7 @@ export function createLaptop(message) {
   keyboard.mesh.rotation.x = -Math.PI / 2;
   keyboard.mesh.position.set(0, .0166, -.052);
   laptop.add(keyboard.mesh);
-  laptop.add(place(createSlab(.17, .001, .095, .012, createMaterial('#A5B9EA', { roughness: .3, metalness: .6 }), .0003), 0, .0166, .105));
+  laptop.add(place(createSlab(.17, .001, .095, .012, createMaterial('#DCCFB8', { roughness: .35 }), .0003), 0, .0166, .105));
 
   // The lid turns around its back edge.
   const lid = createGroup(0, .018, -depth / 2 + .006);
@@ -212,8 +232,8 @@ export function createLaptop(message) {
   const edge = new Vector3();
   return {
     object: laptop,
-    anchor: new Vector3(LAPTOP.x + .06, DESK_HEIGHT + .4, LAPTOP.z - .24),
-    size: { centre: new Vector3(LAPTOP.x, DESK_HEIGHT + .17, LAPTOP.z - .06), box: [.58, .36, .46] },
+    anchor: new Vector3(.06, .4, -.24),
+    size: { centre: new Vector3(0, .17, -.06), box: [.58, .36, .46] },
     // `lidOpen` and `power` run from 0 to 1 during the entrance.
     setState(lidOpen, power) {
       lid.rotation.x = -lidOpen * 1.92;
@@ -238,8 +258,8 @@ export function createLaptop(message) {
 /* ---------- Notebook ---------- */
 
 export function createNotebook() {
-  const cover = createMaterial('#17306B', { roughness: .6 });
-  const paper = createMaterial(COLOURS.white, { roughness: .85 });
+  const cover = createMaterial('#22346B', { roughness: .95, bumpMap: createWeave([7, 7], 3), bumpScale: 1.1 });
+  const paper = createMaterial(COLOURS.paper, { roughness: .9 });
   const width = .235;
   const depth = .315;
   const notebook = createGroup(.28, DESK_HEIGHT, .13);
@@ -249,9 +269,9 @@ export function createNotebook() {
   book.add(place(createSlab(width - .014, .018, depth - .014, .01, paper, .002), 0, .014, 0));
 
   const page = createPicture(width - .02, depth - .02, 384, (context, w, h) => {
-    context.fillStyle = COLOURS.white;
+    context.fillStyle = COLOURS.paper;
     context.fillRect(0, 0, w, h);
-    context.strokeStyle = '#84AAFD';
+    context.strokeStyle = COLOURS.ochre;
     context.lineWidth = 7;
     context.beginPath();
     context.moveTo(w * .2, h * .84);
@@ -269,11 +289,11 @@ export function createNotebook() {
 
   const front = createGroup(-width / 2, .0245, 0);
   front.add(place(createSlab(width, .005, depth, .014, cover, .0015), width / 2, .0025, 0));
-  const label = createPicture(.12, .07, 256, (context, w, h) => {
-    context.fillStyle = COLOURS.pale;
+  const label = createPicture(.15, .07, 256, (context, w, h) => {
+    context.fillStyle = COLOURS.paper;
     context.fillRect(0, 0, w, h);
     context.fillStyle = COLOURS.navy;
-    context.font = `400 ${h * .46}px ${SERIF}`;
+    context.font = `600 ${h * .44}px ${SANS}`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillText('Education', w / 2, h * .54);
@@ -287,9 +307,9 @@ export function createNotebook() {
   notebook.add(book);
 
   const pen = createGroup(.158, .008, .01);
-  const barrel = createMesh(new CapsuleGeometry(.0065, .15, 6, 14), createMaterial(COLOURS.accent, { roughness: .3 }));
+  const barrel = createMesh(new CapsuleGeometry(.0065, .15, 6, 14), createBrass());
   barrel.rotation.x = Math.PI / 2;
-  const tip = createMesh(new CylinderGeometry(.0065, .0015, .02, 14), createMaterial('#B9CAF2', { roughness: .3, metalness: .7 }), 0, 0, -.092);
+  const tip = createMesh(new CylinderGeometry(.0065, .0015, .02, 14), createBrass(), 0, 0, -.092);
   tip.rotation.x = Math.PI / 2;
   pen.add(barrel, tip);
   pen.rotation.y = .1;
@@ -297,8 +317,8 @@ export function createNotebook() {
 
   return {
     object: notebook,
-    anchor: new Vector3(.28, DESK_HEIGHT + .05, .1),
-    size: { centre: new Vector3(.3, DESK_HEIGHT + .03, .13), box: [.38, .08, .38] },
+    anchor: new Vector3(.02, 0, .17),
+    size: { centre: new Vector3(.02, .03, 0), box: [.38, .08, .38] },
     update(hover, open) {
       book.position.y = hover * .012 + open * .012;
       front.rotation.z = hover * .16 + open * 2.62;
@@ -312,12 +332,12 @@ export function createNotebook() {
 export function createBooks() {
   const stack = createGroup(1.18, DESK_HEIGHT, -.1);
   stack.rotation.y = .2;
-  const paper = createMaterial('#EAF0FC', { roughness: .9 });
+  const paper = createMaterial(COLOURS.paper, { roughness: .95 });
   const redraws = [];
   const books = [
-    { title: 'Data Engineering', colour: '#17306B', ink: COLOURS.pale, size: [.35, .05, .25], turn: 0 },
-    { title: 'Artificial Intelligence', colour: COLOURS.accent, ink: '#FFFFFF', size: [.33, .043, .235], turn: -.09 },
-    { title: 'Machine Learning', colour: '#A9C3FC', ink: COLOURS.navy, size: [.31, .04, .22], turn: .1 },
+    { title: 'Data Engineering', colour: '#3C6A69', ink: COLOURS.paper, size: [.35, .05, .25], turn: 0 },
+    { title: 'Artificial Intelligence', colour: COLOURS.ochre, ink: '#1F1408', size: [.33, .043, .235], turn: -.09 },
+    { title: 'Machine Learning', colour: COLOURS.cream, ink: COLOURS.navy, size: [.31, .04, .22], turn: .1 },
   ];
   let height = 0;
   const groups = books.map(({ title, colour, ink, size: [w, h, d], turn }) => {
@@ -351,8 +371,8 @@ export function createBooks() {
 
   return {
     object: stack,
-    anchor: new Vector3(1.18, DESK_HEIGHT + .17, -.1),
-    size: { centre: new Vector3(1.18, DESK_HEIGHT + .08, -.1), box: [.4, .18, .32] },
+    anchor: new Vector3(0, .17, 0),
+    size: { centre: new Vector3(0, .08, 0), box: [.4, .18, .32] },
     update(hover, open) {
       topBook.position.set(0, rest + hover * .014 + open * .085, open * .07);
       topBook.rotation.set(open * .42, .1 - hover * .1 - open * .3, 0);
@@ -369,14 +389,14 @@ export function createFrame() {
   const frame = createGroup(.5, DESK_HEIGHT, -.3);
   frame.rotation.y = .14;
   const leaning = createGroup();
-  const border = createSlab(width, .022, height, .014, createMaterial(COLOURS.accent, { roughness: .35 }), .005);
+  const border = createSlab(width, .022, height, .014, createBrass(), .005);
   border.rotation.x = Math.PI / 2;
   border.position.set(0, height / 2, 0);
   leaning.add(border);
   const picture = createPicture(width - .04, height - .04, 640, (context, w, h) => {
-    context.fillStyle = COLOURS.white;
+    context.fillStyle = '#F7F0E3';
     context.fillRect(0, 0, w, h);
-    context.strokeStyle = '#B2CBFE';
+    context.strokeStyle = COLOURS.brass;
     context.lineWidth = 5;
     context.strokeRect(26, 26, w - 52, h - 52);
     context.fillStyle = COLOURS.navy;
@@ -386,12 +406,12 @@ export function createFrame() {
     context.fillStyle = COLOURS.accent;
     context.fillRect(w / 2 - 34, h * .37, 68, 5);
     // A medal made of squares.
-    paintSquares(context, ['AA.....AA', '.AA...AA.', '..AA.AA..', '...AAA...', '..AAAAA..', '..AA.AA..', '..AAAAA..', '...AAA...'], w / 2 - 81, h * .46, 18, COLOURS.accent);
+    paintSquares(context, ['AA.....AA', '.AA...AA.', '..AA.AA..', '...AAA...', '..AAAAA..', '..AA.AA..', '..AAAAA..', '...AAA...'], w / 2 - 81, h * .46, 18, COLOURS.ochre);
   });
   picture.redraw();
   picture.mesh.position.set(0, height / 2, .0118);
   leaning.add(picture.mesh);
-  const leg = createSlab(.05, .008, .24, .008, createMaterial(COLOURS.navySoft), .002);
+  const leg = createSlab(.05, .008, .24, .008, createMaterial('#3B2416'), .002);
   leg.rotation.x = 1.15;
   leg.position.set(0, .115, -.055);
   leaning.add(leg);
@@ -400,8 +420,8 @@ export function createFrame() {
 
   return {
     object: frame,
-    anchor: new Vector3(.5, DESK_HEIGHT + .31, -.33),
-    size: { centre: new Vector3(.5, DESK_HEIGHT + .15, -.32), box: [.42, .32, .12] },
+    anchor: new Vector3(0, .31, -.03),
+    size: { centre: new Vector3(0, .15, -.02), box: [.42, .32, .12] },
     update(hover, open) {
       leaning.position.set(0, hover * .012 + open * .05, open * .1);
       leaning.rotation.x = -.14 + hover * .05 + open * .1;
@@ -414,21 +434,21 @@ export function createFrame() {
 /* ---------- Desk organiser ---------- */
 
 export function createOrganiser() {
-  const shell = createMaterial('#F1F5FD', { roughness: .4 });
+  const shell = createMaterial(COLOURS.teal, { roughness: .25 });
   const organiser = createGroup(.86, DESK_HEIGHT, -.27);
   const cup = [[0, .004], [.05, 0], [.054, .006], [.056, .118], [.054, .122], [.05, .118], [.048, .012], [0, .01]];
   organiser.add(createMesh(new LatheGeometry(cup.map(([x, y]) => new Vector2(x, y)), 36), shell));
-  const band = createMesh(new CylinderGeometry(.0562, .0555, .014, 36, 1, true), createMaterial(COLOURS.accent, { roughness: .4 }), 0, .035, 0);
+  const band = createMesh(new CylinderGeometry(.0562, .0555, .014, 36, 1, true), createBrass(), 0, .035, 0);
   organiser.add(band);
 
   const tools = [
     [-.022, .012, .17, .2, COLOURS.accent],
-    [.016, -.022, .2, -.1, COLOURS.navySoft],
-    [.026, .016, .16, -.26, COLOURS.sky],
+    [.016, -.022, .2, -.1, COLOURS.cream],
+    [.026, .016, .16, -.26, COLOURS.amber],
   ].map(([x, z, length, lean, colour]) => {
     const tool = createGroup(x, .012, z);
     tool.add(createMesh(new CylinderGeometry(.0068, .0068, length, 14), createMaterial(colour, { roughness: .4 }), 0, length / 2, 0));
-    tool.add(createMesh(new CylinderGeometry(.0012, .0068, .024, 14), createMaterial(COLOURS.pale), 0, length + .012, 0));
+    tool.add(createMesh(new CylinderGeometry(.0012, .0068, .024, 14), createMaterial(COLOURS.paper), 0, length + .012, 0));
     tool.rotation.set(z * 5, 0, lean);
     organiser.add(tool);
     return tool;
@@ -436,7 +456,7 @@ export function createOrganiser() {
 
   // A small pennant, for the teams.
   const flag = createGroup(-.004, .012, -.004);
-  flag.add(createMesh(new CylinderGeometry(.0035, .0035, .27, 10), createMaterial('#B9CAF2', { roughness: .3, metalness: .7 }), 0, .135, 0));
+  flag.add(createMesh(new CylinderGeometry(.0035, .0035, .27, 10), createBrass(), 0, .135, 0));
   const cloth = createMesh(new CylinderGeometry(.052, .052, .004, 3), createMaterial(COLOURS.accent, { roughness: .7 }), .032, .232, 0);
   cloth.rotation.set(Math.PI / 2, Math.PI / 2, 0);
   cloth.scale.set(.72, 1, 1);
@@ -445,8 +465,8 @@ export function createOrganiser() {
 
   return {
     object: organiser,
-    anchor: new Vector3(.86, DESK_HEIGHT + .3, -.28),
-    size: { centre: new Vector3(.86, DESK_HEIGHT + .14, -.27), box: [.17, .3, .16] },
+    anchor: new Vector3(0, .3, -.01),
+    size: { centre: new Vector3(0, .14, 0), box: [.17, .3, .16] },
     update(hover, open) {
       tools.forEach((tool, i) => { tool.position.y = .012 + hover * (.012 + i * .006) + open * (.04 + i * .018); });
       flag.position.y = .012 + hover * .02 + open * .075;
@@ -459,9 +479,9 @@ export function createOrganiser() {
 /* ---------- Phone ---------- */
 
 export function createPhone() {
-  const phone = createGroup(.74, DESK_HEIGHT, .15);
+  const phone = createGroup(.8, DESK_HEIGHT, .22);
   phone.rotation.y = .3;
-  const stand = createMaterial('#B9CAF2', { roughness: .3, metalness: .7 });
+  const stand = createBrass();
   phone.add(place(createSlab(.1, .01, .09, .03, stand, .003), 0, .005, -.01));
   const support = createSlab(.05, .008, .12, .01, stand, .002);
   support.rotation.x = 1.2;
@@ -469,7 +489,7 @@ export function createPhone() {
   phone.add(support);
 
   const device = createGroup(0, .012, .012);
-  const body = createSlab(.092, .009, .19, .016, createMaterial('#142650', { roughness: .3, metalness: .4 }), .003);
+  const body = createSlab(.092, .009, .19, .016, createMaterial('#12161F', { roughness: .2, metalness: .5 }), .003);
   body.rotation.x = Math.PI / 2;
   body.position.y = .095;
   device.add(body);
@@ -503,8 +523,8 @@ export function createPhone() {
 
   return {
     object: phone,
-    anchor: new Vector3(.75, DESK_HEIGHT + .2, .1),
-    size: { centre: new Vector3(.74, DESK_HEIGHT + .1, .12), box: [.15, .22, .16] },
+    anchor: new Vector3(.01, 0, .055),
+    size: { centre: new Vector3(0, .1, -.02), box: [.15, .22, .16] },
     update(hover, open) {
       device.position.y = .012 + hover * .012 + open * .07;
       device.rotation.set(-.3 + open * .12, open * .25, 0);

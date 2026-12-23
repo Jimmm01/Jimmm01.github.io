@@ -47,6 +47,49 @@
   }
 }
 
+/* Digital desk */
+
+.desk-scene {
+  transition: opacity .8s;
+}
+
+.desk-hint,
+.desk-intro {
+  transition: opacity .5s;
+}
+
+.desk-label {
+  transition: opacity .4s, visibility .4s, background-color .2s, border-color .2s, color .2s;
+}
+
+.desk-labels li:nth-child(2) .desk-label { transition-delay: .06s, .06s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(3) .desk-label { transition-delay: .24s, .24s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(4) .desk-label { transition-delay: .12s, .12s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(5) .desk-label { transition-delay: .18s, .18s, 0s, 0s, 0s; }
+.desk-labels li:nth-child(6) .desk-label { transition-delay: .3s, .3s, 0s, 0s, 0s; }
+
+/* While a panel is open, the camera moves and the labels step back */
+.has-panel .desk.is-ready .desk-label,
+.has-panel .desk .desk-intro {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.panel::backdrop {
+  animation: panel-dim .4s;
+}
+
+.panel.is-closing::backdrop {
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+@keyframes panel-dim {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -57,7 +100,8 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  *::backdrop {
     animation: none !important;
     transition: none !important;
   }

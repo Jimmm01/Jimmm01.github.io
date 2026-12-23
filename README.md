@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** the hero, navigation, interests and learning sections are built. The website is built one section at a time, and each section is reviewed before the next one starts.
+**Status:** the hero, navigation, interests, learning and About me sections are built. The website is built one section at a time, and each section is reviewed before the next one starts.
 
 ## Technology
 
@@ -11,6 +11,8 @@ The source for my personal portfolio website. I'm a first-year Data Engineering 
 - GitHub Pages for hosting
 
 There are no frameworks, packages or build steps. The files in this repository are the files the browser loads.
+
+The 3D desk in About me uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
 
 ## Structure
 
@@ -36,11 +38,20 @@ Jimmm01.github.io/
 │   ├── main.js                 Starts the page and fills sections from data/
 │   ├── navigation.js           Boxed menu, liquid selection and floating version
 │   ├── scroll-animations.js    Hero squares and scroll dissolve
+│   ├── about-desk.js           About me: loads the desk, places labels, fills the panel
+│   ├── info-panel.js           The floating glass panel
+│   ├── desk/                   The 3D desk
+│   │   ├── scene.js            Room, lights, camera and entrance
+│   │   ├── objects.js          Desk, chair, laptop and the other objects
+│   │   ├── character.js        The person at the desk
+│   │   └── shapes.js           Colours, materials and shared helpers
+│   ├── vendor/                 Three.js and its licence
 │   ├── education-timeline.js   Curved, scroll-drawn Education timeline
 │   ├── certificates.js         Awards and certificates display
 │   └── projects.js             Projects display
 └── data/
     ├── profile.js              Introduction, interests, skills and links
+    ├── desk.js                 Laptop message, object labels and panel titles
     ├── education.js            Education milestones
     ├── awards.js               Awards and certificates
     ├── leadership.js           Leadership roles and contributions
@@ -56,6 +67,7 @@ Code files for sections that aren't built yet hold only a short comment describi
 | Text, dates, results or links | `data/` |
 | Page structure or section order | `index.html` |
 | Colours, type or spacing | `css/style.css` |
+| Desk colours and materials | `js/desk/shapes.js` and `js/desk/objects.js` |
 | Phone or tablet layout | `css/responsive.css` |
 | Movement | `css/animations.css` and the matching file in `js/` |
 

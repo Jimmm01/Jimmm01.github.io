@@ -1,6 +1,7 @@
 // Starts the page and fills each section from the files in data/.
 
 import { profile } from '../data/profile.js';
+import { startAboutDesk } from './about-desk.js';
 import { startNavigation } from './navigation.js';
 import { startHeroSquares } from './scroll-animations.js';
 
@@ -63,3 +64,4 @@ fillList('interests', profile.interests, createInterest);
 fillList('learning', profile.learning, createLearningTile);
 startHeroSquares(document.querySelector('.hero'));
 startNavigation(document.querySelector('.menu'));
+startAboutDesk(document.querySelector('.desk'));

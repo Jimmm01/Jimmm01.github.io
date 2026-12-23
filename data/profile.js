@@ -7,6 +7,21 @@ export const profile = {
   university: 'First year at Universiti Teknologi Malaysia (UTM)',
   interestsSummary: 'I’m interested in data engineering, artificial intelligence, machine learning, big data and technology.',
 
+  // The laptop on the desk. Set `portrait` to an image path once there is a photo,
+  // such as 'assets/images/profile/portrait.webp' (4:5, at least 1000 by 1250 pixels).
+  portrait: null,
+  introduction: [
+    'I like turning scattered information into something people can use.',
+    'That is what drew me to data engineering. I’m a first-year student at Universiti Teknologi Malaysia, learning how data is collected, prepared and put to work.',
+  ],
+
+  // A contact without a link is shown as coming soon.
+  contacts: [
+    { name: 'LinkedIn', text: 'Irfan Hazim', link: 'https://linkedin.com/in/irfan-hazim-734a3b431' },
+    { name: 'GitHub', text: 'Jimmm01', link: 'https://github.com/Jimmm01' },
+    { name: 'Email', text: 'Coming soon', link: null },
+  ],
+
   interests: [
     { title: 'Data Engineering', description: 'Collecting, moving and preparing data so that people can use it.' },
     { title: 'Artificial Intelligence', description: 'Building systems that can reason, understand language and support decisions.' },
