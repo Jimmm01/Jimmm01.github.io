@@ -1,4 +1,7 @@
-// Boxed menu: travelling squares, hover squares, liquid selection and the floating version.
+// Boxed menu: travelling squares, hover squares and the floating version. The selection itself is
+// drawn in liquid-glass.js.
+
+import { createLiquid } from './liquid-glass.js';
 
 const CELL = 8; // spacing of the hover squares, in pixels
 const LIGHT_BOX_COLOURS = ['#D8E5FD', '#B2CBFE', '#84AAFD', '#5486FA', '#2C66F5'];
@@ -9,10 +12,10 @@ const REPEAT_DELAY = 13000;
 const TRIPS = 2;
 const TRAVELLER_SIZES = [10, 7, 5]; // the square and its short trail
 
-const FILL_TIME = 720;
-const DRAIN_TIME = 480;
-const STREAM_TIME = 260;
-const STREAM_STEP = 55; // delay between one box and the next when the liquid passes through
+// The glass sets off at once, and the page follows a moment later, so its movement can be seen.
+const SCROLL_DELAY = 320;
+const LEAVE_DELAY = 440;
+const CLOSE_DELAY = 640;
 
 const MOVE_TIME = 720; // between the original and floating menus
 const MOVE_EASING = 'cubic-bezier(.45, .05, .15, 1)';
@@ -22,10 +25,6 @@ const phone = matchMedia('(max-width: 699px)');
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const easeOut = (t) => 1 - (1 - t) ** 4;
-const smoothstep = (from, to, value) => {
-  const t = clamp((value - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};
 const easeInOut = (t) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -238,212 +237,6 @@ function createTraveller(area, boxes, isReady) {
   return { start, stop, interrupt };
 }
 
-/* ---------- Liquid selection ---------- */
-
-// A point on the edge of a rounded box centred on 0, 0. `half` is half its width, half its
-// height and its corner radius. `position` runs clockwise from 0 to 1, from the middle of the top.
-function getEdgePoint(position, [halfWidth, halfHeight, radius]) {
-  const x = halfWidth - radius;
-  const y = halfHeight - radius;
-  const corner = (Math.PI / 2) * radius;
-  // Straight pieces have a length and a direction, corners also have a centre and a start angle.
-  const pieces = [
-    { length: x, from: [0, -halfHeight], step: [1, 0] },
-    { length: corner, centre: [x, -y], angle: -Math.PI / 2 },
-    { length: 2 * y, from: [halfWidth, -y], step: [0, 1] },
-    { length: corner, centre: [x, y], angle: 0 },
-    { length: 2 * x, from: [x, halfHeight], step: [-1, 0] },
-    { length: corner, centre: [-x, y], angle: Math.PI / 2 },
-    { length: 2 * y, from: [-halfWidth, y], step: [0, -1] },
-    { length: corner, centre: [-x, -y], angle: Math.PI },
-    { length: x, from: [-x, -halfHeight], step: [1, 0] },
-  ];
-  let distance = position * (4 * x + 4 * y + 4 * corner);
-  let piece = pieces[0];
-  for (piece of pieces) {
-    if (distance <= piece.length) break;
-    distance -= piece.length;
-  }
-  if (piece.from) return [piece.from[0] + piece.step[0] * distance, piece.from[1] + piece.step[1] * distance];
-  const angle = piece.angle + distance / (radius || 1);
-  return [piece.centre[0] + Math.cos(angle) * radius, piece.centre[1] + Math.sin(angle) * radius];
-}
-
-// The edge position of `box` that faces `other`, where the liquid enters or leaves.
-function getGate(box, other) {
-  const { left, top, width, height } = box;
-  const x = other.left + other.width / 2 - (left + width / 2);
-  const y = other.top + other.height / 2 - (top + height / 2);
-  if (Math.abs(x) * height < Math.abs(y) * width) return y > 0 ? .5 : 0;
-  // Through a side, a little below the middle, as if the liquid runs along the bottom.
-  const side = (width / 2 + height * .68) / (2 * (width + height));
-  return x > 0 ? side : 1 - side;
-}
-
-// Joins points with one smooth, closed curve.
-function getSmoothPath(points) {
-  const middle = (a, b) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
-  const last = points.at(-1);
-  let path = `M${middle(last, points[0])}`;
-  points.forEach((point, i) => {
-    path += `Q${point[0].toFixed(1)} ${point[1].toFixed(1)} ${middle(point, points[(i + 1) % points.length])}`;
-  });
-  return `${path}Z`;
-}
-
-// The liquid fills everything except a bubble of air around the label.
-// It first runs around the edge from the gate, so the bubble becomes a rounded pill.
-// The bubble then drifts away from the gate, gets rounder and closes.
-export function getWrapPath(width, height, amount, gate, time) {
-  const POINTS = 72;
-  const close = clamp((amount - .5) / .5);
-  const drift = [-Math.sin(gate * Math.PI * 2), Math.cos(gate * Math.PI * 2)];
-  const middleX = width / 2 + drift[0] * width * .16 * smoothstep(0, 1, close);
-  const middleY = height / 2 + drift[1] * height * .06 * smoothstep(0, 1, close);
-
-  const box = [width / 2 + 4, height / 2 + 4, 12]; // just outside, so an empty box is completely clear
-  const pillHeight = height * .36 * (1 - close ** 2.4);
-  const pillLength = (width / 2 - height * .5) * (1 - smoothstep(0, .92, close));
-  const pill = [pillHeight + Math.max(0, pillLength), pillHeight, pillHeight];
-
-  const bubble = Array.from({ length: POINTS }, (_, i) => {
-    const position = i / POINTS;
-    const gap = Math.abs(position - gate);
-    const distance = Math.min(gap, 1 - gap) * 2; // 0 at the gate, 1 on the far side
-    const wrapped = smoothstep(0, .3, amount - .32 * distance);
-    const wobble = 1 + .07 * Math.sin(position * Math.PI * 4 + time / 120) * wrapped;
-    const outer = getEdgePoint(position, box);
-    const inner = getEdgePoint(position, pill);
-    return [
-      width / 2 + outer[0] + (middleX - width / 2 + inner[0] - outer[0]) * wrapped,
-      height / 2 + outer[1] + (middleY - height / 2 + inner[1] * wobble - outer[1]) * wrapped,
-    ];
-  });
-  return `M-9 -9H${width + 9}V${height + 9}H-9Z${getSmoothPath(bubble)}`;
-}
-
-// A low wave that runs along the bottom of a box the liquid only passes through.
-function getStreamPath(width, height, progress, direction) {
-  const centre = width * (direction > 0 ? -.6 + 2.2 * progress : 1.6 - 2.2 * progress);
-  let path = `M-9 ${height + 9}`;
-  for (let i = 0; i <= 20; i++) {
-    const x = (width * i) / 20;
-    const wave = Math.exp(-(((x - centre) / (width * .34)) ** 2));
-    path += `L${x.toFixed(1)} ${(height + 2 - height * .26 * wave).toFixed(1)}`;
-  }
-  return `${path}L${width + 9} ${height + 9}Z`;
-}
-
-function createLiquid(boxes, onFilled) {
-  const items = boxes.map((box) => {
-    const layer = document.createElement('span');
-    layer.className = 'menu-liquid';
-    layer.dataset.label = box.textContent;
-    layer.setAttribute('aria-hidden', 'true');
-    box.append(layer);
-    const isSelected = box.classList.contains('is-selected');
-    // amount: 0 is empty and 1 is full. stream: a wave passing through, or null.
-    return { box, layer, amount: isSelected ? 1 : 0, target: isSelected ? 1 : 0, gate: 0, startsAt: 0, stream: null };
-  });
-  let selected = items.findIndex((item) => item.target === 1);
-  let frame = 0;
-  let lastTime = 0;
-
-  function show(item, path) {
-    const isFull = item.amount === 1;
-    item.box.classList.toggle('is-selected', isFull);
-    item.box.classList.toggle('is-flowing', Boolean(path));
-    item.layer.style.clipPath = path ? `path(evenodd, "${path}")` : '';
-  }
-
-  function draw(now) {
-    frame = 0;
-    const elapsed = clamp(now - lastTime, 0, 50);
-    lastTime = now;
-    let isMoving = false;
-
-    items.forEach((item, index) => {
-      const { box } = item;
-      const isChanging = item.amount !== item.target;
-      if (!isChanging && !item.stream) return;
-
-      const { clientWidth: width, clientHeight: height } = box;
-      let path = '';
-
-      if (isChanging) {
-        if (now >= item.startsAt) {
-          item.amount = clamp(item.amount + (item.target ? elapsed / FILL_TIME : -elapsed / DRAIN_TIME));
-        }
-        if (item.amount > 0 && item.amount < 1) path = getWrapPath(width, height, item.amount, item.gate, now);
-        if (item.amount === 1 && item.target) onFilled(index);
-      } else {
-        const progress = (now - item.stream.startsAt) / STREAM_TIME;
-        if (progress >= 1) item.stream = null;
-        else if (progress > 0) path = getStreamPath(width, height, progress, item.stream.direction);
-      }
-
-      show(item, path);
-      if (item.amount !== item.target || item.stream) isMoving = true;
-    });
-
-    if (isMoving) frame = requestAnimationFrame(draw);
-  }
-
-  function select(index, { animate = true } = {}) {
-    if (index === selected) return;
-    const previous = selected;
-    selected = index;
-    boxes.forEach((box, i) => {
-      if (i === index) box.setAttribute('aria-current', box.hash ? 'true' : 'page');
-      else box.removeAttribute('aria-current');
-    });
-
-    if (!animate || reducedMotion.matches) {
-      items.forEach((item, i) => {
-        item.target = i === index ? 1 : 0;
-        item.amount = item.target;
-        item.stream = null;
-        show(item, '');
-      });
-      onFilled(index);
-      return;
-    }
-
-    const now = performance.now();
-    const from = boxes[previous].getBoundingClientRect();
-    const to = boxes[index].getBoundingClientRect();
-    const direction = Math.sign(index - previous);
-    const isSameRow = Math.abs(from.top - to.top) < 4;
-    const boxesBetween = isSameRow ? Math.abs(index - previous) - 1 : 0;
-
-    items.forEach((item, i) => {
-      item.target = i === index ? 1 : 0;
-
-      // A box that is part way keeps its gate, so its liquid turns back without a jump.
-      const isAtRest = item.amount === 0 || item.amount === 1;
-      if (i === index) {
-        if (isAtRest) item.gate = getGate(to, from);
-        item.startsAt = item.amount ? 0 : now + 120 + boxesBetween * STREAM_STEP;
-      } else {
-        if (isAtRest && i === previous) item.gate = getGate(from, to);
-        item.startsAt = 0;
-      }
-
-      const step = (i - previous) * direction;
-      if (isSameRow && item.amount === 0 && step > 0 && step <= boxesBetween) {
-        item.stream = { startsAt: now + 90 + (step - 1) * STREAM_STEP, direction };
-      }
-    });
-
-    if (!frame) {
-      lastTime = now;
-      frame = requestAnimationFrame(draw);
-    }
-  }
-
-  return { select, getSelected: () => selected };
-}
-
 /* ---------- Floating menu ---------- */
 
 function createFloatingMenu(menu, area, boxes, onChange, isAlwaysFloating) {
@@ -596,6 +389,7 @@ function createFloatingMenu(menu, area, boxes, onChange, isAlwaysFloating) {
       const middle = top + height * .46;
       if (isFloating ? middle > 48 : middle < 36) setFloating(!isFloating);
     },
+    isFloating: () => isFloating,
     isSettled: () => !isFloating && !isMoving,
     isHidden,
     isOpen: () => isOpen,
@@ -611,8 +405,14 @@ export function startNavigation(menu, { current = null } = {}) {
   const boxes = [...menu.querySelectorAll('.menu-box')];
   const labels = boxes.map((box) => box.textContent);
 
-  const liquid = createLiquid(boxes, (index) => restartHover[index]?.());
-  const floating = createFloatingMenu(menu, area, boxes, () => traveller.interrupt(), isOwnPage);
+  const liquid = createLiquid(area, menu.querySelector('.menu-list'), boxes, reducedMotion, (index) => {
+    restartHover[index]?.();
+    floating.update();
+  });
+  const floating = createFloatingMenu(menu, area, boxes, () => {
+    liquid.settle();
+    traveller.interrupt();
+  }, isOwnPage);
   const traveller = createTraveller(area, boxes, floating.isSettled);
   const restartHover = boxes.map((box, index) => addHoverSquares(box, index, traveller.stop));
 
@@ -646,27 +446,49 @@ export function startNavigation(menu, { current = null } = {}) {
     }, 200);
   }
 
+  let followTimer = 0;
+  let isFollowing = false; // true while a link is followed for the second time, after the glass
+
   boxes.forEach((box, index) => {
     const isLinkToPage = !box.getAttribute('href').startsWith('#');
     box.addEventListener('click', (event) => {
-      if (index === current && !event.ctrlKey && !event.metaKey && !event.shiftKey) { // already on this page
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // a new tab or window
+      if (index === current) { // already on this page
         event.preventDefault();
         floating.setOpen(false);
         scrollTo({ top: 0 });
         return;
       }
-      if (isLinkToPage) return; // the browser opens the other page
+      clearTimeout(followTimer);
       isFollowingClick = true;
-      waitForScrollEnd();
-      select(index);
-      if (floating.isOpen()) {
-        setTimeout(() => floating.setOpen(false), reducedMotion.matches ? 0 : FILL_TIME + 260); // let the liquid finish
+      if (isFollowing) {
+        waitForScrollEnd();
+        return; // the browser follows the link
       }
+
+      select(index);
+      let delay = 0;
+      if (liquid.isMoving()) {
+        if (isLinkToPage) delay = LEAVE_DELAY;
+        else if (!floating.isFloating()) delay = SCROLL_DELAY;
+      }
+      if (floating.isOpen() && !isLinkToPage) setTimeout(() => floating.setOpen(false), reducedMotion.matches ? 0 : CLOSE_DELAY);
+      if (!delay) {
+        waitForScrollEnd();
+        return;
+      }
+      event.preventDefault();
+      clearTimeout(clickTimer);
+      followTimer = setTimeout(() => {
+        isFollowing = true;
+        box.click();
+        isFollowing = false;
+      }, delay);
     });
   });
 
   function onScroll() {
-    floating.update();
+    if (!liquid.isMoving()) floating.update(); // otherwise once the glass has landed
     if (isFollowingClick) {
       waitForScrollEnd();
       return;
@@ -680,13 +502,23 @@ export function startNavigation(menu, { current = null } = {}) {
   // Moving boxes would leave a travelling square behind, so a width change ends the trip.
   let pageWidth = innerWidth;
   addEventListener('resize', () => {
-    if (innerWidth !== pageWidth) traveller.stop();
+    if (innerWidth !== pageWidth) {
+      traveller.stop();
+      liquid.settle();
+    }
     pageWidth = innerWidth;
     onScroll();
   });
 
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('pagehide', () => floating.setOpen(false)); // so it is closed after a return
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    isFollowingClick = false;
+    section = getCurrentSection();
+    liquid.select(section, { animate: false }); // not the page the visitor has just been to
+    floating.setLabel(labels[section]);
+  });
   reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) traveller.stop(); });
 
   floating.setLabel(labels[section]);

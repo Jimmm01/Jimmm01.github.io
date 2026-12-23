@@ -8,4 +8,5 @@ export const leadership = [
     place: 'Kolej Matrikulasi Selangor',
   },
   { role: 'STEM Club President', group: '', place: 'SHAH PEKAN' },
+  { role: 'MATLAB Hackathon Team Leader', group: '', place: 'Organisation to be added' },
 ];

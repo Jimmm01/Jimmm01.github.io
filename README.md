@@ -40,7 +40,8 @@ Jimmm01.github.io/
 │   └── animations.css          Transitions, glows and reduced-motion rules
 ├── js/
 │   ├── main.js                 Starts the page and fills sections from data/
-│   ├── navigation.js           Boxed menu, liquid selection and floating version
+│   ├── liquid-glass.js         The menu's selection: a drop of glass that flows between items
+│   ├── navigation.js           Boxed menu, hover squares and floating version
 │   ├── scroll-animations.js    Hero squares and scroll dissolve
 │   ├── about-desk.js           About me: loads the desk, places labels, fills the panel
 │   ├── info-panel.js           The floating glass panel

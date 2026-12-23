@@ -7,9 +7,9 @@ export const profile = {
   university: 'First year at Universiti Teknologi Malaysia (UTM)',
   interestsSummary: 'I’m interested in data engineering, data science, artificial intelligence, machine learning and big data.',
 
-  // The laptop on the desk. Set `portrait` to an image path once there is a photo,
-  // such as 'assets/images/profile/portrait.webp' (4:5, at least 1000 by 1250 pixels).
-  portrait: null,
+  // The laptop on the desk. `portrait` is the path of a 4:5 photo,
+  // or null to show "Portrait coming soon".
+  portrait: 'assets/images/profile/portrait.webp',
   introduction: [
     'I like turning scattered information into something people can use.',
     'That is what drew me to data engineering. I’m a first-year student at Universiti Teknologi Malaysia, learning how data is collected, prepared and put to work.',

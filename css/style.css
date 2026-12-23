@@ -159,6 +159,7 @@ html {
 .menu {
   position: relative;
   z-index: 5;
+  overflow-x: clip; /* the glass may swell past the edge of a narrow screen */
   height: var(--menu-height); /* stays the same when the bar floats, so the page never jumps */
 }
 
@@ -211,23 +212,20 @@ html {
   color: var(--page);
 }
 
-/* The liquid: a blue layer with a white copy of the label, seen through a moving outline */
-.menu-liquid {
+/* The moving glass, drawn by js/liquid-glass.js. It is larger than the menu, so it can swell. */
+.menu-lens {
   position: absolute;
-  inset: 0;
-  display: none;
-  align-items: center;
-  padding: inherit;
-  background: var(--liquid);
-  color: var(--page);
+  top: -72px;
+  left: -72px;
+  z-index: 2;
+  width: calc(100% + 144px);
+  height: calc(100% + 144px);
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.menu-liquid::before {
-  content: attr(data-label);
-}
-
-.menu-box.is-flowing .menu-liquid {
-  display: flex;
+.menu-lens.is-moving {
+  visibility: visible;
 }
 
 /* Squares that settle inside a box on hover */
@@ -787,6 +785,7 @@ html {
 }
 
 .panel-portrait {
+  align-self: start; /* level with the first line when the text is taller */
   width: 100%;
   aspect-ratio: 4 / 5;
   border-radius: 10px;
