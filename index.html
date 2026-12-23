@@ -17,6 +17,7 @@
   <link rel="modulepreload" href="js/scroll-animations.js">
   <link rel="modulepreload" href="js/navigation.js">
   <link rel="modulepreload" href="js/about-desk.js">
+  <link rel="modulepreload" href="js/education-timeline.js">
   <link rel="modulepreload" href="data/profile.js">
   <link rel="prefetch" href="activities.html">
   <script type="module" src="js/main.js"></script>
@@ -87,6 +88,15 @@
         </div>
         <div class="panel-content"></div>
       </dialog>
+    </section>
+
+    <!-- js/education-timeline.js adds the milestones from data/education.js and draws the line -->
+    <section class="education" id="education" aria-labelledby="education-title">
+      <div class="education-intro">
+        <h2 class="education-title" id="education-title">Education</h2>
+        <p class="education-text">Every step of my journey has shaped the person and aspiring data engineer I am today.</p>
+      </div>
+      <ol class="milestones"></ol>
     </section>
   </main>
 </body>

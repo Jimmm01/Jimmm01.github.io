@@ -294,3 +294,112 @@
     font-size: 14px;
   }
 }
+
+/* Education on tablets */
+@media (min-width: 700px) and (max-width: 999px) {
+  .education-text {
+    max-width: 440px;
+  }
+
+  .milestone-details {
+    grid-column: 1 / 7;
+  }
+
+  .milestone-node {
+    --across: .564;
+  }
+
+  .milestone:nth-child(even) .milestone-picture {
+    grid-column: 1 / 6;
+  }
+
+  .milestone:nth-child(even) .milestone-node {
+    --across: .532;
+  }
+
+  .milestone:nth-child(even) .milestone-details {
+    grid-column: 8 / 13;
+  }
+}
+
+/* Education on phones: the line runs down the left edge, beside one column */
+@media (max-width: 699px) {
+  .education {
+    scroll-margin-top: -160px;
+  }
+
+  .education-intro {
+    padding-top: 150px;
+  }
+
+  .education-text {
+    max-width: min(280px, 72vw);
+    font-size: 18px;
+  }
+
+  .milestone,
+  .milestone:nth-child(even),
+  .milestone:last-child {
+    display: block;
+    height: auto;
+    margin-top: 90px;
+    padding: 0 24px 0 72px;
+  }
+
+  .milestone:first-child {
+    margin-top: 120px;
+  }
+
+  .milestone .milestone-node {
+    --size: 15px;
+
+    top: 14px;
+    left: 42px;
+  }
+
+  .milestone:nth-child(even) .milestone-node {
+    top: 76px;
+    left: 20px;
+  }
+
+  .milestone-picture,
+  .milestone:nth-child(even) .milestone-picture {
+    max-width: 380px;
+    margin-bottom: 26px;
+    aspect-ratio: 2 / 1;
+  }
+
+  .milestone-name {
+    font-size: 32px;
+  }
+
+  .milestone:last-child {
+    margin-top: 60px;
+    padding-block: 230px 110px;
+  }
+
+  .milestone:last-child .milestone-node {
+    --size: 22px;
+
+    top: 260px;
+    left: 38px;
+  }
+
+  .milestone:last-child .milestone-picture {
+    max-width: none;
+    aspect-ratio: 3.05;
+  }
+
+  .milestone:last-child .milestone-details {
+    display: block;
+  }
+
+  .milestone:last-child .milestone-name {
+    font-size: clamp(38px, 11.8vw, 56px);
+  }
+
+  .milestone:last-child .milestone-study {
+    margin-top: 18px;
+    font-size: 20px;
+  }
+}

@@ -2,6 +2,7 @@
 
 import { profile } from '../data/profile.js';
 import { startAboutDesk } from './about-desk.js';
+import { startEducationTimeline } from './education-timeline.js';
 import { startNavigation } from './navigation.js';
 import { startHeroSquares } from './scroll-animations.js';
 
@@ -65,3 +66,4 @@ fillList('learning', profile.learning, createLearningTile);
 startHeroSquares(document.querySelector('.hero'));
 startNavigation(document.querySelector('.menu'));
 startAboutDesk(document.querySelector('.desk'));
+startEducationTimeline(document.querySelector('.education'));

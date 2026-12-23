@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** the hero, navigation, interests, learning and About me sections are built. The website is built one section at a time, and each section is reviewed before the next one starts.
+**Status:** the hero, navigation, interests, learning, About me and Education sections are built. The website is built one section at a time, and each section is reviewed before the next one starts.
 
 ## Technology
 
@@ -53,7 +53,7 @@ Jimmm01.github.io/
 │   │   ├── character.js        The person at the desk
 │   │   └── shapes.js           Colours, materials and shared helpers
 │   ├── vendor/                 Three.js and its licence
-│   ├── education-timeline.js   Curved, scroll-drawn Education timeline
+│   ├── education-timeline.js   Curved Education line, its data-square pictures and milestones
 │   ├── certificates.js         Awards and certificates display
 │   └── projects.js             Projects display
 └── data/
@@ -76,6 +76,7 @@ Code files for sections that aren't built yet hold only a short comment describi
 | Page structure or section order | `index.html` |
 | Colours, type or spacing | `css/style.css` |
 | Desk colours and materials | `js/desk/shapes.js` and `js/desk/objects.js` |
+| Education milestones and their pictures | `data/education.js` |
 | Activity cards | `data/activities.js` |
 | Paper styles of the cards | `css/activities.css` |
 | Phone or tablet layout | `css/responsive.css` |
