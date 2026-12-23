@@ -86,9 +86,9 @@ function getWrapPath(width, height, amount, gate, time) {
 
 /* ---------- The panel ---------- */
 
-// Holds the page still behind the panel. Where the scrollbar takes up space, that space is
+// Holds the page still behind the panel, or behind an open project. Where the scrollbar takes up space, that space is
 // kept, so nothing on the page moves.
-function holdPage(isHeld) {
+export function holdPage(isHeld) {
   const page = document.documentElement;
   page.classList.toggle('has-scrollbar', isHeld && innerWidth > page.clientWidth);
   page.classList.toggle('has-panel', isHeld);

@@ -130,7 +130,8 @@ function createProjects() {
   const [first] = getSelected(projects, 1);
   const others = projects.filter((project) => project !== first);
   const parts = [];
-  if (first.picture) parts.push(createElement('div', 'panel-feature', createImage('', first.picture)));
+  const picture = first.deskPicture ?? first.picture;
+  if (picture) parts.push(createElement('div', 'panel-feature', createImage('', picture)));
   parts.push(createElement('h4', 'panel-heading', first.title));
   if (first.role) parts.push(createText('panel-strong panel-role', first.role));
   if (first.description) parts.push(createText('panel-line', first.description));

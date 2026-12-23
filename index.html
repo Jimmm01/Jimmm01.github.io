@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&family=Newsreader:opsz,wght@6..72,400&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/projects.css">
   <link rel="stylesheet" href="css/animations.css">
 
   <link rel="modulepreload" href="js/scroll-animations.js">
@@ -22,8 +23,10 @@
   <link rel="modulepreload" href="js/interests.js">
   <link rel="modulepreload" href="js/skills.js">
   <link rel="modulepreload" href="js/skill-ring.js">
+  <link rel="modulepreload" href="js/projects.js">
   <link rel="modulepreload" href="data/profile.js">
   <link rel="modulepreload" href="data/skills.js">
+  <link rel="modulepreload" href="data/projects.js">
   <link rel="prefetch" href="experience.html">
   <script type="module" src="js/main.js"></script>
 </head>
@@ -122,6 +125,16 @@
         </div>
         <ul class="scenes"></ul>
       </div>
+    </section>
+
+    <!-- js/projects.js adds a folder for each project in data/projects.js, and fills the view of the open one -->
+    <section class="projects" id="projects" aria-labelledby="projects-title">
+      <div class="projects-intro">
+        <h2 class="projects-title" id="projects-title">Projects</h2>
+        <p class="projects-hint">Choose a folder to open it.</p>
+      </div>
+      <ul class="folders"></ul>
+      <dialog class="project" aria-labelledby="project-title"></dialog>
     </section>
   </main>
 </body>

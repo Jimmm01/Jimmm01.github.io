@@ -5,6 +5,7 @@ import { startAboutDesk } from './about-desk.js';
 import { startEducationTimeline } from './education-timeline.js';
 import { startInterests } from './interests.js';
 import { startNavigation } from './navigation.js';
+import { startProjects } from './projects.js';
 import { startHeroSquares } from './scroll-animations.js';
 import { startSkills } from './skills.js';
 
@@ -21,3 +22,4 @@ const navigation = startNavigation(document.querySelector('.menu'));
 startAboutDesk(document.querySelector('.desk'), navigation);
 startEducationTimeline(document.querySelector('.education'));
 startSkills(document.querySelector('.skills'));
+startProjects(document.querySelector('.projects'));
