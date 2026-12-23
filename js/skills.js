@@ -1,8 +1,8 @@
-// The Skills section: the Technical Toolkit telephone with its details card, and the Soft Skills
+// The Skills section: the Technical Toolkit ring with its details panel, and the Soft Skills
 // gallery. Everything is built from data/skills.js, for any number of entries.
 
 import { softSkills, toolkit } from '../data/skills.js';
-import { createRotaryPhone } from './rotary-phone.js';
+import { createSkillRing } from './skill-ring.js';
 
 const LEARNING = 'Currently Learning';
 const FIGURE = 'assets/images/skills/figure.webp'; // for a soft skill without a picture of its own
@@ -63,31 +63,40 @@ function createUse({ title, role, text, link, linkText = 'Find out more' }) {
   return use;
 }
 
-function createDetails(entry) {
+function createDetails(entry, index) {
   const isLearning = entry.category === LEARNING;
   const { uses = [] } = entry;
-  return [
-    createToolkitPicture(entry, 'toolkit-picture'),
+  return createElement('div', 'toolkit-detail',
     createElement('h4', 'toolkit-skill', entry.name),
-    createElement('p', `toolkit-category${isLearning ? ' is-learning' : ''}`, entry.category),
+    createElement('div', 'toolkit-facts',
+      createElement('p', `toolkit-category${isLearning ? ' is-learning' : ''}`, entry.category),
+      createElement('p', 'toolkit-count', `${index + 1} of ${toolkit.length}`)),
     createElement('p', 'toolkit-description', entry.description ?? ''),
     createElement('h5', 'toolkit-heading', isLearning ? 'Where I’m learning it' : 'Where I learned and used it'),
     uses.length
       ? createElement('ul', 'toolkit-uses', ...uses.map(createUse))
-      : createElement('p', 'toolkit-line', 'Details to be added'),
-  ];
+      : createElement('p', 'toolkit-line', 'Details to be added'));
 }
 
+// All details lie on top of each other and one is visible, so the panel is always as tall as the
+// longest one and the page does not move.
 function startToolkit(section) {
-  const details = section.querySelector('.toolkit-details');
-  createRotaryPhone(section.querySelector('.phone'), toolkit, (entry) => {
-    section.classList.add('has-details');
-    details.replaceChildren(...createDetails(entry));
-    if (!reducedMotion.matches) {
-      details.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: 'ease-out' });
-    }
-    // Under the telephone, the card can be below the edge of the screen.
-    if (details.getBoundingClientRect().top > innerHeight - 180) details.scrollIntoView({ block: 'nearest' });
+  if (!toolkit.length) return;
+  const panel = section.querySelector('.toolkit-details');
+  const hint = section.querySelector('.toolkit-hint');
+  const details = toolkit.map(createDetails);
+  panel.append(...details);
+  const entries = toolkit.map(({ name, category }) => ({ name, isLearning: category === LEARNING }));
+
+  createSkillRing(section.querySelector('.ring'), panel, entries, {
+    createPicture: (index) => createToolkitPicture(toolkit[index], 'ring-picture'),
+    onShow: (current, amount) => details.forEach((detail, index) => {
+      detail.classList.toggle('is-shown', index === current);
+      detail.style.opacity = Math.max(.32, amount * 2 - 1);
+    }),
+    onFit: (places) => {
+      hint.textContent = places < toolkit.length ? `Turn the ring to see all ${toolkit.length}, or choose a name.` : 'Turn the ring, or choose a name.';
+    },
   });
 }
 

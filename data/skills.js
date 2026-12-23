@@ -1,11 +1,12 @@
-// The Skills section: the Technical Toolkit on the telephone and the Soft Skills gallery.
+// The Skills section: the ring of the Technical Toolkit and the Soft Skills gallery.
 // Content only. Everything in this file is public.
 //
 // To add a skill, copy one entry, paste it where it should appear and change its text.
 // The page makes room for it by itself: nothing else has to be edited.
 
-// The Technical Toolkit. The first entry gets number 1 on the dial, the second number 2, and so on.
-//   name         shown on the dial and in the details
+// The Technical Toolkit. Each entry is a circle on the ring, in this order.
+// The first one is open at the start.
+//   name         shown in the circle and in the details
 //   category     'Programming', 'Tools & Platforms' or a new one of your own. With 'Currently Learning'
 //                the entry is marked as something you are still learning.
 //   description  one short sentence about what it is

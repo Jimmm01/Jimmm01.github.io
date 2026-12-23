@@ -474,26 +474,21 @@
     padding-top: 120px;
   }
 
-  .toolkit-picture {
-    width: 132px;
-    height: 132px;
-  }
-
-  .toolkit-letter {
-    font-size: 78px;
+  .toolkit-details {
+    padding: 30px 28px 32px;
   }
 
   .toolkit-skill {
-    max-width: calc(100% - 120px);
     font-size: 40px;
   }
 }
 
-/* Skills on tablets: the telephone under the text, and the details under the telephone */
+/* Skills on tablets: the details under the ring */
 @media (max-width: 1099px) {
   .toolkit {
+    --ring: min(100%, clamp(330px, 100svh - 40px, 620px));
+
     display: block;
-    min-height: 0;
     padding: 112px 24px 64px;
   }
 
@@ -503,42 +498,22 @@
 
   .toolkit-title {
     margin-top: 62px;
-    font-size: 66px;
+    font-size: 62px;
   }
 
-  .toolkit-hint,
-  .toolkit.has-details .toolkit-hint {
-    display: block;
-    max-width: 33em;
-    margin-top: 18px;
-    font-size: 19px;
+  .toolkit-hint {
+    margin-top: 14px;
   }
 
-  .phone {
-    justify-self: auto;
-    width: min(700px, 100%);
-    margin: 6px auto 0;
+  .ring {
+    margin: 30px auto 0;
   }
 
   .toolkit-details {
     max-width: 700px;
-    margin: 16px auto 0;
-    padding: 34px 40px 38px;
-  }
-
-  .toolkit-picture {
-    top: 26px;
-    width: 176px;
-    height: 176px;
-  }
-
-  .toolkit-letter {
-    font-size: 104px;
-  }
-
-  .toolkit-skill,
-  .toolkit-description {
-    max-width: calc(100% - 200px);
+    min-height: 0;
+    margin: 0 auto;
+    padding: 34px 38px 38px;
   }
 
   .toolkit-skill {
@@ -596,7 +571,7 @@
   }
 }
 
-/* Skills on phones: the telephone is wider than the screen, so its dial stays large */
+/* Skills on phones */
 @media (max-width: 599px) {
   .toolkit {
     padding: 60px 16px 44px;
@@ -615,28 +590,23 @@
     font-size: min(11.5vw, 52px);
   }
 
-  .toolkit-hint,
-  .toolkit.has-details .toolkit-hint {
+  .toolkit-hint {
     font-size: 17px;
   }
 
-  .phone {
-    left: calc(50% - 77vw); /* the dial is not quite in the middle of the picture */
-    width: 149vw;
-    margin: 18px 0 0;
+  .ring {
+    width: auto;
+    margin: 26px -9px 0;
+  }
+
+  .ring-arrow {
+    width: 48px;
+    height: 48px;
   }
 
   .toolkit-details {
-    padding: 26px 24px 30px;
+    padding: 28px 24px 30px;
     border-radius: 26px;
-  }
-
-  .toolkit-picture {
-    top: 20px;
-    right: 20px;
-    width: 112px;
-    height: 112px;
-    box-shadow: none;
   }
 
   .toolkit-letter {
@@ -644,17 +614,10 @@
   }
 
   .toolkit-skill {
-    max-width: calc(100% - 116px);
-    font-size: 35px;
-  }
-
-  .toolkit-category {
-    font-size: 15px;
+    font-size: 36px;
   }
 
   .toolkit-description {
-    max-width: none;
-    margin-top: 26px;
     font-size: 17px;
   }
 
@@ -718,27 +681,5 @@
   .soft-experience,
   .soft-role {
     font-size: 17px;
-  }
-}
-
-/* Skills on small phones */
-@media (max-width: 379px) {
-  .toolkit-picture {
-    width: 84px;
-    height: 84px;
-  }
-
-  .toolkit-letter {
-    font-size: 52px;
-  }
-
-  .toolkit-skill {
-    max-width: calc(100% - 88px);
-    font-size: 31px;
-  }
-
-  .toolkit-category {
-    padding-inline: 12px;
-    font-size: 14px;
   }
 }

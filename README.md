@@ -14,8 +14,6 @@ There are no frameworks, packages or build steps. The files in this repository a
 
 The 3D desk in About me uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
 
-The telephone in Skills is a picture with a dial that is drawn on top of it, so it works without 3D graphics.
-
 The Experience board on the desk and the Experience item in the menu open `experience.html`, a page of its own that shares the menu, type and colours with the main page. `activities.html` is its old address and forwards visitors to the new one.
 
 ## Structure
@@ -33,7 +31,7 @@ Jimmm01.github.io/
 │   │   ├── education/          School, college and university images
 │   │   ├── awards/             Award photos
 │   │   ├── interests/          Sculptures on the plinths
-│   │   ├── skills/             Telephone, toolkit sculptures and wooden figures
+│   │   ├── skills/             Toolkit sculptures and wooden figures
 │   │   └── experience/         Leadership and experience photos
 │   ├── certificates/           Certificate images, with private details covered
 │   ├── icons/                  Favicon and interface icons
@@ -54,7 +52,7 @@ Jimmm01.github.io/
 │   ├── pictures.js             Drawings for the board and the experience cards
 │   ├── interests.js            Plinths of the areas of interest
 │   ├── skills.js               Technical Toolkit details and Soft Skills gallery
-│   ├── rotary-phone.js         The dial of the telephone: holes, turning and pages
+│   ├── skill-ring.js           The ring of the Technical Toolkit: sizes, turning and swiping
 │   ├── desk/                   The 3D desk
 │   │   ├── scene.js            Room, lights, camera and entrance
 │   │   ├── objects.js          Desk, chair, laptop and the other objects
@@ -98,7 +96,7 @@ Code files for sections that aren't built yet hold only a short comment describi
 
 Copy an entry in `data/skills.js`, paste it and change its text. That is all:
 
-- **Technical Toolkit:** the entry gets the next hole on the dial. The holes move closer together as entries are added, and when there are too many for one dial, page buttons appear on the telephone. A dial holds up to ten entries, and fewer on small screens, so that every name can be read.
+- **Technical Toolkit:** the entry gets its own circle on the ring, and the other circles make room. The ring always fits on the screen, and circles never get too small to read. When there are more entries than fit, the names appear and disappear on the far side while the ring turns.
 - **Soft Skills:** the skill gets the next place in the gallery.
 - **Pictures are optional.** Without one, a technical entry shows its first letter and a soft skill shows a wooden figure.
 

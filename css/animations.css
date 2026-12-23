@@ -47,10 +47,13 @@
   }
 }
 
-/* Skills */
+/* Skills. js/skill-ring.js moves the ring itself. */
 
-.phone-hole,
-.phone-page,
+.ring-picture {
+  transition: opacity .3s;
+}
+
+.ring-arrow,
 .scene-disc,
 .scene-sign {
   transition: background-color .3s, box-shadow .2s, color .3s;

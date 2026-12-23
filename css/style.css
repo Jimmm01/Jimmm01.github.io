@@ -1126,18 +1126,20 @@ a.panel-contact:hover {
   content: "";
 }
 
-/* Skills: the Technical Toolkit telephone. js/rotary-phone.js places the dial. */
+/* Skills: the Technical Toolkit. js/skill-ring.js sets the sizes inside the ring. */
 
 .skills {
   scroll-margin-top: -88px; /* fills the screen, behind the floating menu */
 }
 
 .toolkit {
+  --ring: clamp(480px, 100svh - 90px, min(760px, 52.8vw)); /* never taller than the screen */
+
   display: grid;
-  grid-template: "intro phone" auto "details phone" 1fr / min(500px, 34.7vw) minmax(0, 1fr);
-  column-gap: 28px;
-  min-height: 1040px; /* so opening a skill does not move the page */
-  padding: 92px var(--gutter) 0;
+  grid-template: "intro ." auto "details ring" auto / min(478px, 33.2vw) var(--ring);
+  column-gap: min(48px, 3.3vw);
+  justify-content: start;
+  padding: 92px var(--gutter) 52px;
   overflow: hidden;
   overflow: clip;
   background: var(--navy);
@@ -1159,202 +1161,109 @@ a.panel-contact:hover {
 }
 
 .toolkit-title {
-  margin-top: 64px;
-  font: 400 clamp(54px, 5.55vw, 80px)/1 var(--serif);
+  margin-top: 56px;
+  font: 400 min(4.6vw, 66px)/1 var(--serif);
   letter-spacing: -.025em;
+  white-space: nowrap;
 }
 
 .toolkit-hint {
-  max-width: 23em;
-  margin-top: 26px;
+  margin-top: 16px;
   color: var(--data-4);
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.5;
   text-wrap: pretty;
 }
 
-.toolkit-hint strong {
-  color: #FFFFFF;
-  font-weight: 600;
-}
-
-.phone {
-  --unit: calc(100cqw / 6.9); /* the size of everything on the dial, see js/rotary-phone.js */
-
+/* A sideways swipe turns the ring. Up and down still scrolls the page. */
+.ring {
   position: relative;
-  grid-area: phone;
-  align-self: end;
-  justify-self: end;
-  width: min(830px, 57.6vw);
-  aspect-ratio: 1760 / 1600;
-  margin-right: calc(-1 * min(var(--gutter), 96px));
-  background: url("../assets/images/skills/telephone.webp") 0 0 / 100% 100% no-repeat;
-  container-type: inline-size;
+  grid-area: ring;
+  align-self: start;
+  width: var(--ring);
+  aspect-ratio: 1;
+  margin-top: calc(34px + var(--ring) * -.28); /* its middle is beside the top half of the panel */
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.phone.has-pages {
-  aspect-ratio: 1760 / 1786;
-  background-image: url("../assets/images/skills/telephone-pages.webp");
+.ring.is-turning,
+.ring.is-turning .ring-circle {
+  cursor: grabbing;
 }
 
-.phone-dial {
-  position: absolute;
-  top: 60.16%;
-  left: 51.74%;
-  width: calc(var(--unit) * 4.2);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-}
-
-.phone.has-pages .phone-dial {
-  top: 54%;
-}
-
-.phone-holes {
+.ring-drawing {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.phone-numbers {
+.ring-circle {
   position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  rotate: var(--turn);
-}
-
-/* The real buttons lie over the drawn holes. Touching one never scrolls the page. */
-.phone-hole {
-  position: absolute;
-  top: calc(50% + var(--unit) * var(--y));
-  left: calc(50% + var(--unit) * var(--x));
-  width: calc(var(--unit) * var(--hole) * 2);
-  aspect-ratio: 1;
+  top: calc(50% - var(--circle) / 2);
+  left: calc(50% - var(--circle) / 2);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: var(--circle);
+  height: var(--circle);
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: none;
-  cursor: grab;
-  touch-action: none;
-  translate: -50% -50%;
-  -webkit-tap-highlight-color: transparent;
+  background: #24427F;
+  color: #FFFFFF;
+  font: 600 20px/1.12 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: inherit;
 }
 
-.phone-hole:hover {
-  box-shadow: 0 0 0 3px #FFFFFFB3;
+/* An outline for what is still being learned. It fades while the circle turns blue. */
+.ring-circle.is-learning {
+  box-shadow: inset 0 0 0 2px rgb(132 170 253 / calc(1 - var(--growth)));
 }
 
-.phone-hole:focus-visible {
-  outline: 4px solid #FFFFFF;
+.ring-circle:focus-visible {
+  outline: 3px solid #FFFFFF;
   outline-offset: 3px;
 }
 
-.phone.is-turning .phone-hole {
-  box-shadow: none;
-  cursor: grabbing;
-}
-
-.phone-middle {
-  position: absolute;
-  inset: 34%;
-  display: grid;
-  align-content: center;
-  color: var(--navy);
-  font: 400 calc(var(--unit) * 2.3 / var(--letters))/1.08 var(--serif);
-  letter-spacing: -.015em;
-  text-align: center;
+/* Out of sight on the far side, because the ring has more entries than places */
+.ring-circle.is-away {
   pointer-events: none;
 }
 
-.phone-stop {
+.ring-middle {
   position: absolute;
-  top: calc(50% + var(--unit) * .798);
-  left: calc(50% + var(--unit) * .825);
-  width: calc(var(--unit) * .847);
-  pointer-events: none;
-}
-
-.phone-pages {
-  position: absolute;
-  top: 93%;
-  left: 51.74%;
-  display: flex;
-  gap: 10px;
-  max-width: min(calc(var(--unit) * 5), calc(100vw - 32px));
-  padding: 4px;
-  overflow-x: auto;
+  left: 50%;
+  width: var(--size);
+  height: var(--size);
+  overflow: hidden;
+  border-radius: 50%;
   translate: -50% -50%;
 }
 
-.phone-page {
-  flex: none;
-  min-width: 74px;
-  height: 46px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 12px;
-  background: #F7F1E3;
-  box-shadow: inset 0 -4px 0 #D9CBAA;
-  color: var(--navy);
-  font: 600 17px/1 var(--sans);
-  cursor: pointer;
-}
-
-.phone-page:hover {
-  background: #FFFFFF;
-}
-
-.phone-page[aria-pressed="true"] {
-  background: var(--navy);
-  box-shadow: none;
-  color: #FFFFFF;
-}
-
-.phone-page:focus-visible {
-  outline-color: var(--navy);
-  outline-offset: 1px;
-}
-
-/* The chosen skill. On wide screens the card takes the place of the instructions. */
-
-.toolkit-details:empty,
-.toolkit.has-details .toolkit-hint {
-  display: none;
-}
-
-.toolkit-details {
-  position: relative;
-  grid-area: details;
-  align-self: start;
-  margin: 34px 0 72px;
-  padding: 34px 36px 36px;
-  border-radius: 30px;
-  background: var(--page);
-  color: var(--navy);
-  scroll-margin-bottom: 16px;
-}
-
-.toolkit-picture {
+.ring-picture {
   position: absolute;
-  top: -46px;
-  right: 26px;
-  width: 176px;
-  height: 176px;
-  overflow: hidden;
-  border-radius: 50%;
-  box-shadow: 0 0 0 8px var(--page);
+  inset: 0;
+  opacity: 0;
 }
 
-.toolkit-picture img {
+.ring-picture.is-shown {
+  opacity: 1;
+}
+
+.ring-picture img {
   display: block;
-  width: 116%;
+  width: 112%;
   height: auto;
-  margin: -3% 0 0 -8%;
+  margin: -1% 0 0 -6%;
 }
 
 .toolkit-letter {
@@ -1365,20 +1274,89 @@ a.panel-contact:hover {
   font: 400 104px/1 var(--serif);
 }
 
+.ring-arrow {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #5F79B0;
+  color: #FFFFFF;
+  cursor: pointer;
+  touch-action: manipulation;
+  translate: -50% -50%;
+}
+
+.ring-arrow[hidden] {
+  display: none;
+}
+
+.ring-arrow:focus-visible {
+  outline: 3px solid #FFFFFF;
+  outline-offset: 3px;
+}
+
+.ring-arrow svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ring-arrow.is-clockwise svg {
+  scale: -1 1;
+}
+
+/* The details of every entry share one place, so the panel never changes its height */
+.toolkit-details {
+  display: grid;
+  grid-area: details;
+  align-self: start;
+  min-height: 434px;
+  margin-top: 34px;
+  padding: 34px 38px 38px;
+  border-radius: 32px;
+  background: linear-gradient(#3169F6, var(--accent) 40%, #2259E4);
+  color: #FFFFFF;
+}
+
+.toolkit-detail {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+
+.toolkit-detail.is-shown {
+  visibility: visible;
+}
+
 .toolkit-skill {
-  max-width: 262px;
   margin: 0;
   font: 400 48px/1 var(--serif);
-  letter-spacing: -.018em;
+  letter-spacing: -.02em;
+}
+
+.toolkit-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 16px;
 }
 
 .toolkit-category {
-  width: fit-content;
-  margin-top: 16px;
-  padding: 7px 15px 8px;
+  padding: 6px 15px 7px;
   border-radius: 99px;
   background: var(--navy);
-  color: #FFFFFF;
   font-weight: 600;
   font-size: 16px;
   line-height: 1.5;
@@ -1386,19 +1364,23 @@ a.panel-contact:hover {
 
 .toolkit-category.is-learning {
   background: none;
-  box-shadow: inset 0 0 0 2px var(--accent);
-  color: #1F52D2;
+  box-shadow: inset 0 0 0 2px #FFFFFF;
+}
+
+.toolkit-count {
+  font-weight: 500;
+  font-size: 16px;
 }
 
 .toolkit-description {
-  margin-top: 20px;
-  color: #2B3B5C;
+  margin-top: 18px;
   font-size: 19px;
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .toolkit-heading {
-  margin: 24px 0 10px;
+  margin: 24px 0 8px;
   font: 400 25px/1.1 var(--serif);
   letter-spacing: -.015em;
 }
@@ -1419,7 +1401,6 @@ a.panel-contact:hover {
 }
 
 .toolkit-line {
-  color: var(--text-soft);
   font-size: 17px;
   line-height: 1.5;
 }
@@ -1428,11 +1409,14 @@ a.panel-contact:hover {
   display: inline-block;
   margin-top: 8px;
   padding: 4px 0;
-  color: var(--accent-hover);
   font-weight: 600;
   font-size: 17px;
   text-decoration: underline;
   text-underline-offset: .28em;
+}
+
+.toolkit-link:focus-visible {
+  outline-color: #FFFFFF;
 }
 
 /* Skills: the Soft Skills gallery */
