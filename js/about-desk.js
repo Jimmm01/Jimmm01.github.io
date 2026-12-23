@@ -7,12 +7,14 @@ import { education } from '../data/education.js';
 import { leadership } from '../data/leadership.js';
 import { profile } from '../data/profile.js';
 import { projects } from '../data/projects.js';
+import { softSkills, toolkit } from '../data/skills.js';
 import { createInfoPanel } from './info-panel.js';
-import { createSquarePicture } from './square-picture.js';
+import { createToolkitPicture } from './skills.js';
 
 const FINGER = 16; // how far beside an object a tap still counts, in pixels
 const LEAVE_TIME = 620; // milliseconds the camera has to reach the board
 const PATIENCE = 2500; // milliseconds a link waits for the 3D desk before its panel opens without it
+const JUMP_TIME = 3000; // milliseconds after a link in which the page may still be on its way
 const STEM = 14; // the shortest line between a label and its object
 // `below` hangs the label under its object and `on` puts it right on it, without a line.
 // `align` is where the line meets the label, from 0 (left) to 1 (right).
@@ -81,6 +83,13 @@ function createContact({ name, text, link }) {
   return createElement('li', '', row);
 }
 
+// A button at the end of a panel that leads to the full section.
+function createSectionLink(id, text) {
+  const link = createElement('a', 'button panel-more', text);
+  link.href = `#${id}`;
+  return link;
+}
+
 const createPanelParts = {
   laptop: () => {
     const [first, ...rest] = profile.introduction;
@@ -95,12 +104,14 @@ const createPanelParts = {
   books: () => [createElement('ul', 'panel-tags', ...profile.interests.map(({ title }) => createElement('li', '', title)))],
   frame: () => [createEntries(awards.map(({ title, place, year }) => ({ heading: title, lines: [place], date: year })))],
   organiser: () => [
-    createElement('h4', 'panel-heading', 'What I’m learning now'),
-    createElement('ul', 'panel-skills', ...profile.learning.map(({ title, description, picture }) => createElement('li', '',
-      createSquarePicture(picture, 'panel-picture'),
-      createElement('div', '', createText('panel-strong', title), createText('panel-line', description)),
+    createElement('h4', 'panel-heading', 'Technical Toolkit'),
+    createElement('ul', 'panel-skills', ...toolkit.map((entry) => createElement('li', '',
+      createToolkitPicture(entry, 'panel-picture'),
+      createElement('div', '', createText('panel-strong', entry.name), createText('panel-line', entry.category)),
     ))),
-    createText('panel-note', 'My technical skills, tools and soft skills will be added here.'),
+    createElement('h4', 'panel-heading panel-next', 'Soft Skills'),
+    createElement('ul', 'panel-tags', ...softSkills.map(({ name }) => createElement('li', '', name))),
+    createSectionLink('skills', 'See the Skills section'),
   ],
   clipboard: () => [createEntries(leadership.map(({ role, group, place }) => ({ heading: role, lines: [group, place] })))],
   files: () => [createEntries(projects.map(({ title, description }) => ({ heading: title, lines: [description || 'Details to be added'] })))],
@@ -230,6 +241,7 @@ export function startAboutDesk(section, navigation) {
   let returnTimer = 0;
   let opened = null; // the object whose panel is open
   let requested = null; // the object that a link has asked for
+  let lastJump = location.hash ? 0 : -Infinity; // when a link last sent the page to a section
   const isReturning = takeReturn();
   let isAskedFor = takeRequest();
   if (isAskedFor) history.scrollRestoration = 'manual'; // the browser would go back to the other section
@@ -324,10 +336,24 @@ export function startAboutDesk(section, navigation) {
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    lastJump = performance.now();
     const name = findStandIn(link.hash);
     if (!name) return;
     event.preventDefault();
     openFromLink(name);
+  });
+
+  // A link inside the panel closes the panel first, because the page cannot scroll behind it.
+  dialog.addEventListener('click', async (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    const target = link && document.getElementById(link.hash.slice(1));
+    if (!target || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    await panel.close();
+    const heading = target.querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    target.scrollIntoView();
   });
 
   // A link from another page, or an address that was typed in. The address then becomes the desk's,
@@ -393,6 +419,8 @@ export function startAboutDesk(section, navigation) {
   function showList() {
     section.classList.add('is-list', 'is-ready');
     skip.hidden = true;
+    // The list is shorter than the desk, so a link that is still scrolling has to aim again.
+    if (performance.now() - lastJump < JUMP_TIME) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
 
   function startEntrance() {

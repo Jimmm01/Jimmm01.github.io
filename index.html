@@ -18,12 +18,16 @@
   <link rel="modulepreload" href="js/navigation.js">
   <link rel="modulepreload" href="js/about-desk.js">
   <link rel="modulepreload" href="js/education-timeline.js">
+  <link rel="modulepreload" href="js/interests.js">
+  <link rel="modulepreload" href="js/skills.js">
+  <link rel="modulepreload" href="js/rotary-phone.js">
   <link rel="modulepreload" href="data/profile.js">
+  <link rel="modulepreload" href="data/skills.js">
   <link rel="prefetch" href="experience.html">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <!-- Text marked with data-profile and lists marked with data-list come from data/profile.js -->
+  <!-- Text marked with data-profile comes from data/profile.js -->
   <header class="hero" id="home">
     <div class="hero-fade"></div>
     <canvas class="hero-squares" aria-hidden="true"></canvas>
@@ -60,9 +64,10 @@
   </nav>
 
   <main>
-    <section class="section interests" id="interests">
-      <h2>What I’m interested in</h2>
-      <ul class="interest-list" data-list="interests"></ul>
+    <!-- js/interests.js adds a plinth for each interest -->
+    <section class="interests" id="interests" aria-labelledby="interests-title">
+      <h2 class="interests-title" id="interests-title">What I’m <br>interested in</h2>
+      <ul class="interest-list"></ul>
     </section>
 
     <!-- js/about-desk.js loads the 3D desk, places the labels and fills the panel -->
@@ -93,6 +98,28 @@
         <p class="education-text">Every step of my journey has shaped the person and aspiring data engineer I am today.</p>
       </div>
       <ol class="milestones"></ol>
+    </section>
+
+    <!-- js/skills.js fills this section from data/skills.js -->
+    <section class="skills" id="skills" aria-labelledby="skills-title">
+      <!-- js/rotary-phone.js adds the dial -->
+      <div class="toolkit">
+        <div class="toolkit-intro">
+          <h2 class="skills-title" id="skills-title">Skills</h2>
+          <h3 class="toolkit-title" id="toolkit-title">Technical Toolkit</h3>
+          <p class="toolkit-hint"><strong>Put your finger in a hole and turn it to the metal stop,</strong> then let go. Or just tap a hole and the phone dials for you.</p>
+        </div>
+        <div class="phone" role="group" aria-labelledby="toolkit-title"></div>
+        <div class="toolkit-details" aria-live="polite"></div>
+      </div>
+
+      <div class="soft">
+        <div class="soft-aside">
+          <h3 class="soft-title">Soft Skills</h3>
+          <p class="soft-hint">Choose a scene to see where I’ve used that skill.</p>
+        </div>
+        <ul class="scenes"></ul>
+      </div>
     </section>
   </main>
 </body>

@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** the hero, navigation, interests, About me and Education sections and the Experience page are built. Skills, Awards, Leadership, Projects and Contact are panels on the desk until their own sections are ready, and the menu opens those panels. The website is built one section at a time, and each section is reviewed before the next one starts.
+**Status:** the hero, navigation, interests, About me, Education and Skills sections and the Experience page are built. Awards, Leadership, Projects and Contact are panels on the desk until their own sections are ready, and the menu opens those panels. The website is built one section at a time, and each section is reviewed before the next one starts.
 
 ## Technology
 
@@ -13,6 +13,8 @@ The source for my personal portfolio website. I'm a first-year Data Engineering 
 There are no frameworks, packages or build steps. The files in this repository are the files the browser loads.
 
 The 3D desk in About me uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
+
+The telephone in Skills is a picture with a dial that is drawn on top of it, so it works without 3D graphics.
 
 The Experience board on the desk and the Experience item in the menu open `experience.html`, a page of its own that shares the menu, type and colours with the main page. `activities.html` is its old address and forwards visitors to the new one.
 
@@ -30,6 +32,8 @@ Jimmm01.github.io/
 │   │   ├── profile/            Portrait
 │   │   ├── education/          School, college and university images
 │   │   ├── awards/             Award photos
+│   │   ├── interests/          Sculptures on the plinths
+│   │   ├── skills/             Telephone, toolkit sculptures and wooden figures
 │   │   └── experience/         Leadership and experience photos
 │   ├── certificates/           Certificate images, with private details covered
 │   ├── icons/                  Favicon and interface icons
@@ -48,7 +52,9 @@ Jimmm01.github.io/
 │   ├── info-panel.js           The floating glass panel
 │   ├── experience.js           The Experience page: cards, thread and the way back
 │   ├── pictures.js             Drawings for the board and the experience cards
-│   ├── square-picture.js       Small pictures made of data squares
+│   ├── interests.js            Plinths of the areas of interest
+│   ├── skills.js               Technical Toolkit details and Soft Skills gallery
+│   ├── rotary-phone.js         The dial of the telephone: holes, turning and pages
 │   ├── desk/                   The 3D desk
 │   │   ├── scene.js            Room, lights, camera and entrance
 │   │   ├── objects.js          Desk, chair, laptop and the other objects
@@ -60,7 +66,8 @@ Jimmm01.github.io/
 │   ├── certificates.js         Awards and certificates display
 │   └── projects.js             Projects display
 └── data/
-    ├── profile.js              Introduction, interests, skills and links
+    ├── profile.js              Introduction, interests and links
+    ├── skills.js               Technical Toolkit and soft skills
     ├── desk.js                 Laptop message, object labels and panel titles
     ├── education.js            Education milestones
     ├── awards.js               Awards and certificates
@@ -81,10 +88,21 @@ Code files for sections that aren't built yet hold only a short comment describi
 | Desk colours and materials | `js/desk/shapes.js` and `js/desk/objects.js` |
 | Education milestones and their pictures | `data/education.js` |
 | Experience cards | `data/experience.js` |
+| Technical skills, tools and soft skills | `data/skills.js` |
 | Project names and details | `data/projects.js` |
 | Paper styles of the cards | `css/experience.css` |
 | Phone or tablet layout | `css/responsive.css` |
 | Movement | `css/animations.css` and the matching file in `js/` |
+
+## Adding a skill or tool
+
+Copy an entry in `data/skills.js`, paste it and change its text. That is all:
+
+- **Technical Toolkit:** the entry gets the next hole on the dial. The holes move closer together as entries are added, and when there are too many for one dial, page buttons appear on the telephone. A dial holds up to ten entries, and fewer on small screens, so that every name can be read.
+- **Soft Skills:** the skill gets the next place in the gallery.
+- **Pictures are optional.** Without one, a technical entry shows its first letter and a soft skill shows a wooden figure.
+
+The Skills object on the desk uses the same file, so it changes as well.
 
 ## Conventions
 
