@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experience | Irfan Hazim</title>
+  <meta name="description" content="Irfan Hazim’s experience in leadership, academic involvement, sports and extracurricular roles.">
+  <meta name="theme-color" content="#B98A56">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/experience.css">
+
+  <link rel="modulepreload" href="js/navigation.js">
+  <link rel="modulepreload" href="js/pictures.js">
+  <link rel="modulepreload" href="data/experience.js">
+  <script type="module" src="js/experience.js"></script>
+</head>
+<body class="experience-page">
+  <!-- The cards come from data/experience.js -->
+  <a class="back-link" data-back href="index.html#about"><span>Back to </span>Digital Desk</a>
+
+  <nav class="menu" aria-label="Main">
+    <div class="menu-bar">
+      <div class="menu-area">
+        <ul class="menu-list">
+          <li><a class="menu-box" href="index.html#home">Home</a></li>
+          <li><a class="menu-box" href="index.html#about">About me</a></li>
+          <li><a class="menu-box" href="index.html#education">Education</a></li>
+          <li><a class="menu-box" href="index.html#skills">Skills</a></li>
+          <li><a class="menu-box" href="index.html#awards">Awards</a></li>
+          <li><a class="menu-box" href="index.html#leadership">Leadership</a></li>
+          <li><a class="menu-box is-selected" href="experience.html" aria-current="page">Experience</a></li>
+          <li><a class="menu-box" href="index.html#projects">Projects</a></li>
+          <li><a class="menu-box" href="index.html#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+  <main class="experience">
+    <header class="cork">
+      <canvas class="cork-grain" aria-hidden="true"></canvas>
+      <div class="cork-decoration" aria-hidden="true">
+        <i class="cork-note is-amber"></i>
+        <i class="cork-note"></i>
+        <canvas class="cork-photo is-tall" data-picture="flask"></canvas>
+        <canvas class="cork-photo" data-picture="court"></canvas>
+      </div>
+      <div class="cork-title">
+        <h1>Experience</h1>
+        <p>A collection of my experience in leadership, academic involvement, sports and extracurricular roles.</p>
+      </div>
+    </header>
+
+    <noscript><p class="experience-note">Turn on JavaScript to see my experience.</p></noscript>
+    <ul class="wall"></ul>
+
+    <!-- The blue thread: the parts behind the cards, then the parts and pins in front of them -->
+    <svg class="thread is-behind" aria-hidden="true"></svg>
+    <svg class="thread" aria-hidden="true"></svg>
+
+    <p class="experience-end"><a class="button" data-back href="index.html#about">Back to Digital Desk</a></p>
+  </main>
+</body>
+</html>

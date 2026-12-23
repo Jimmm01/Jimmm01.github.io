@@ -8,10 +8,12 @@ export const desk = {
   objects: {
     laptop: { label: 'About me', title: 'About me' },
     notebook: { label: 'Education', title: 'Education' },
-    books: { label: 'Interests', title: 'Interests and learning' },
+    books: { label: 'Interests', title: 'Interests' },
     frame: { label: 'Awards', title: 'Awards' },
-    organiser: { label: 'Leadership', title: 'Leadership' },
+    organiser: { label: 'Skills', title: 'Skills' },
+    clipboard: { label: 'Leadership', title: 'Leadership' },
+    files: { label: 'Projects', title: 'Projects' },
     phone: { label: 'Contact', title: 'Contact' },
-    board: { label: 'Activities', page: 'activities.html' }, // opens a page of its own
+    board: { label: 'Experience', page: 'experience.html' }, // opens a page of its own
   },
 };

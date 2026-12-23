@@ -371,7 +371,7 @@ export function createBooks() {
 
   return {
     object: stack,
-    anchor: new Vector3(0, .17, 0),
+    anchor: new Vector3(.05, .17, 0),
     size: { centre: new Vector3(0, .08, 0), box: [.4, .18, .32] },
     update(hover, open) {
       topBook.position.set(0, rest + hover * .014 + open * .085, open * .07);
@@ -454,14 +454,26 @@ export function createOrganiser() {
     return tool;
   });
 
-  // A small pennant, for the teams.
-  const flag = createGroup(-.004, .012, -.004);
-  flag.add(createMesh(new CylinderGeometry(.0035, .0035, .27, 10), createBrass(), 0, .135, 0));
-  const cloth = createMesh(new CylinderGeometry(.052, .052, .004, 3), createMaterial(COLOURS.accent, { roughness: .7 }), .032, .232, 0);
-  cloth.rotation.set(Math.PI / 2, Math.PI / 2, 0);
-  cloth.scale.set(.72, 1, 1);
-  flag.add(cloth);
-  organiser.add(flag);
+  // A wooden ruler and a brush, a little taller than the pencils.
+  const ruler = createGroup(-.012, .012, -.03);
+  const scale = createPicture(.03, .25, 96, (context, w, h) => {
+    context.fillStyle = '#E8CFA0';
+    context.fillRect(0, 0, w, h);
+    context.fillStyle = '#5B3A22';
+    for (let i = 1; i < 25; i++) context.fillRect(0, (h * i) / 25, w * (i % 5 ? .3 : .52), 4);
+  });
+  scale.redraw();
+  scale.mesh.position.set(0, .125, .0022);
+  ruler.add(place(createSlab(.03, .004, .25, .002, createMaterial('#D9B27A', { roughness: .5 }), .001), 0, .125, 0), scale.mesh);
+  ruler.children[0].rotation.x = Math.PI / 2;
+  ruler.rotation.set(-.06, .25, .1);
+  const brush = createGroup(.004, .012, .024);
+  brush.add(createMesh(new CylinderGeometry(.0045, .006, .19, 12), createMaterial('#8E3F24', { roughness: .35 }), 0, .095, 0));
+  brush.add(createMesh(new CylinderGeometry(.0085, .0062, .022, 14), createBrass(), 0, .2, 0));
+  brush.add(createMesh(new CylinderGeometry(.002, .0092, .036, 14), createMaterial('#3A2A20', { roughness: 1 }), 0, .228, 0));
+  brush.rotation.set(.1, 0, -.04);
+  organiser.add(ruler, brush);
+  tools.push(brush, ruler);
 
   return {
     object: organiser,
@@ -469,8 +481,6 @@ export function createOrganiser() {
     size: { centre: new Vector3(0, .14, 0), box: [.17, .3, .16] },
     update(hover, open) {
       tools.forEach((tool, i) => { tool.position.y = .012 + hover * (.012 + i * .006) + open * (.04 + i * .018); });
-      flag.position.y = .012 + hover * .02 + open * .075;
-      flag.rotation.y = -hover * .3 - open * .8;
     },
     redraw() {},
   };
@@ -531,5 +541,186 @@ export function createPhone() {
       screen.mesh.material.color.setScalar(.5 + hover * .3 + open * .5);
     },
     redraw: screen.redraw,
+  };
+}
+
+/* ---------- Clipboard: Leadership ---------- */
+
+// A plan drawn as bars, with a small team beside it. It has no words, because the panel has them.
+function paintPlan(context, w, h) {
+  context.fillStyle = '#FBF7EE';
+  context.fillRect(0, 0, w, h);
+  context.fillStyle = COLOURS.navy;
+  context.fillRect(w * .1, h * .15, w * .42, h * .022);
+  context.fillStyle = '#B9A98C';
+  context.fillRect(w * .1, h * .19, w * .28, h * .012);
+  // The team: one person leads three
+  const person = (x, y, size, colour) => {
+    context.fillStyle = colour;
+    context.beginPath();
+    context.arc(x, y, size * .42, 0, Math.PI * 2);
+    context.fill();
+    context.beginPath();
+    context.roundRect(x - size * .72, y + size * .55, size * 1.44, size * .95, [size * .7, size * .7, 0, 0]);
+    context.fill();
+  };
+  const size = w * .062;
+  context.strokeStyle = '#B9A98C';
+  context.lineWidth = 4;
+  context.beginPath();
+  context.moveTo(w * .5, h * .335);
+  context.lineTo(w * .5, h * .375);
+  context.moveTo(w * .2, h * .405);
+  context.lineTo(w * .2, h * .375);
+  context.lineTo(w * .8, h * .375);
+  context.lineTo(w * .8, h * .405);
+  context.moveTo(w * .5, h * .375);
+  context.lineTo(w * .5, h * .405);
+  context.stroke();
+  person(w * .5, h * .262, size * 1.1, COLOURS.accent);
+  for (const [x, colour] of [[.2, COLOURS.teal], [.5, COLOURS.ochre], [.8, COLOURS.teal]]) person(w * x, h * .44, size, colour);
+  // The plan: bars that follow one another
+  context.fillStyle = '#E4DAC6';
+  for (let i = 0; i <= 6; i++) context.fillRect(w * (.1 + i * .1333), h * .57, 2, h * .36);
+  [[.1, .3, COLOURS.teal], [.24, .34, COLOURS.ochre], [.42, .28, COLOURS.accent], [.55, .35, COLOURS.teal]].forEach(([x, length, colour], i) => {
+    context.fillStyle = colour;
+    context.beginPath();
+    context.roundRect(w * x, h * (.59 + i * .085), w * length, h * .05, 5);
+    context.fill();
+  });
+}
+
+export function createClipboard() {
+  const width = .235;
+  const depth = .325;
+  const clipboard = createGroup(.64, DESK_HEIGHT, .15);
+  clipboard.rotation.y = .16;
+  const board = createGroup();
+  board.add(place(createSlab(width, .007, depth, .014, createMaterial('#B97A45', { roughness: .5 }), .002), 0, .0035, 0));
+  const paper = createMaterial('#F1E7D3', { roughness: .95 });
+  for (const [turn, y] of [[.035, .008], [-.022, .0092]]) {
+    const sheet = createSlab(width - .03, .001, depth - .04, .001, paper, .0003);
+    sheet.position.set(0, y, .008);
+    sheet.rotation.y = turn;
+    board.add(sheet);
+  }
+  // The top sheet is held by the clip, so it turns around that edge.
+  const hinge = createGroup(0, .0104, -depth / 2 + .03);
+  const plan = createPicture(width - .032, depth - .045, 512, paintPlan);
+  plan.redraw();
+  plan.mesh.rotation.x = -Math.PI / 2;
+  plan.mesh.position.set(0, 0, (depth - .045) / 2 - .008);
+  hinge.add(plan.mesh);
+  const second = createPicture(width - .032, depth - .045, 256, (context, w, h) => {
+    context.fillStyle = '#FBF7EE';
+    context.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6; i++) {
+      context.fillStyle = i < 3 ? COLOURS.accent : '#D8C9AC';
+      context.fillRect(w * .1, h * (.16 + i * .13), w * .075, w * .075);
+      context.fillStyle = '#CDBB97';
+      context.fillRect(w * .24, h * (.172 + i * .13), w * (.6 - (i % 3) * .1), 7);
+    }
+  });
+  second.redraw();
+  second.mesh.rotation.x = -Math.PI / 2;
+  second.mesh.position.set(0, .0099, .0095);
+  board.add(second.mesh, hinge);
+
+  const brass = createBrass();
+  board.add(place(createSlab(.105, .012, .034, .006, brass, .003), 0, .015, -depth / 2 + .022));
+  const lever = createMesh(new CylinderGeometry(.0085, .0085, .07, 18), brass, 0, .0215, -depth / 2 + .012);
+  lever.rotation.z = Math.PI / 2;
+  board.add(lever);
+  clipboard.add(board);
+
+  return {
+    object: clipboard,
+    anchor: new Vector3(0, 0, .17),
+    size: { centre: new Vector3(0, .02, 0), box: [.28, .06, .36] },
+    update(hover, open) {
+      board.position.y = hover * .012 + open * .05;
+      board.rotation.x = open * .3;
+      hinge.rotation.x = -hover * .1 - open * .5;
+    },
+    redraw() {},
+  };
+}
+
+/* ---------- File holder: Projects ---------- */
+
+export function createFiles() {
+  const width = .27;
+  const files = createGroup(1.02, DESK_HEIGHT, -.27);
+  files.rotation.y = .16;
+  const leather = createMaterial('#9A4E2A', { roughness: .62, bumpMap: createWeave([5, 5], 6), bumpScale: .35 });
+  const wall = (w, h, d, x, y, z) => files.add(place(createSlab(w, h, d, .004, leather, .0025), x, y, z));
+  wall(width, .008, .115, 0, .004, 0);
+  wall(width, .15, .007, 0, .075, .054);
+  wall(width, .2, .007, 0, .1, -.054);
+  // The sides slope from the back to the front.
+  for (const x of [-width / 2 + .0035, width / 2 - .0035]) {
+    wall(.007, .15, .11, x, .075, 0);
+    const slope = createSlab(.007, .007, .122, .003, leather, .002);
+    slope.rotation.x = .43;
+    slope.position.set(x, .174, -.0005);
+    files.add(slope);
+  }
+  const brass = createBrass();
+  const holder = createSlab(.128, .004, .05, .005, brass, .0015);
+  holder.rotation.x = Math.PI / 2;
+  holder.position.set(0, .082, .0585);
+  const label = createPicture(.114, .036, 320, (context, w, h) => {
+    context.fillStyle = COLOURS.paper;
+    context.fillRect(0, 0, w, h);
+    context.fillStyle = COLOURS.navy;
+    context.font = `600 ${h * .56}px ${SANS}`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText('Projects', w / 2, h * .54);
+  });
+  label.redraw();
+  label.mesh.position.set(0, .082, .0608);
+  files.add(holder, label.mesh);
+
+  // Three folders, each with its own tab.
+  const folders = [
+    { colour: '#E3C795', tab: .078, z: -.032, height: .235 },
+    { colour: COLOURS.accent, tab: 0, z: -.004, height: .222 },
+    { colour: '#F0E4CC', tab: -.078, z: .024, height: .205 },
+  ].map(({ colour, tab, z, height }) => {
+    const card = createMaterial(colour, { roughness: .8 });
+    const folder = createGroup(0, .01, z);
+    const back = createSlab(width - .026, .0025, height, .006, card, .0008);
+    back.rotation.x = Math.PI / 2;
+    back.position.y = height / 2;
+    const ear = createSlab(.07, .0025, .034, .008, card, .0008);
+    ear.rotation.x = Math.PI / 2;
+    ear.position.set(tab, height + .006, 0);
+    const paper = createSlab(width - .04, .006, height - .012, .002, createMaterial('#FBF7EE', { roughness: .95 }), .001);
+    paper.rotation.x = Math.PI / 2;
+    paper.position.set(0, height / 2 - .004, .005);
+    const cover = createGroup(0, 0, .0095); // turns around the lower edge
+    const front = createSlab(width - .026, .0025, height - .022, .006, card, .0008);
+    front.rotation.x = Math.PI / 2;
+    front.position.y = (height - .022) / 2;
+    cover.add(front);
+    folder.add(back, ear, paper, cover);
+    files.add(folder);
+    return { folder, cover, z };
+  });
+
+  return {
+    object: files,
+    anchor: new Vector3(0, .26, -.02),
+    size: { centre: new Vector3(0, .13, 0), box: [.3, .27, .15] },
+    update(hover, open) {
+      folders.forEach(({ folder, cover, z }, i) => {
+        const chosen = i === 1 ? 1 : 0; // the blue one comes out and opens
+        folder.position.set(0, .01 + hover * (.008 + chosen * .02) + open * chosen * .15, z);
+        folder.rotation.x = -open * (1 - chosen) * .02;
+        cover.rotation.x = open * chosen * .62;
+      });
+    },
+    redraw: label.redraw,
   };
 }

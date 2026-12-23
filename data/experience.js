@@ -1,4 +1,4 @@
-// The cards on the Activities page, in order. One entry is one card.
+// The cards on the Experience page, in order. One entry is one card.
 // Content only. Everything in this file is public.
 //
 // A role, organisation, date or description that is left empty is shown as "To be added".
@@ -6,10 +6,10 @@
 //   paper    the kind of card: polaroid, newspaper, graph, index, lab, note, ticket or map
 //   picture  the drawing used until there is a photo: bulb, newspaper, court, graph, magnet,
 //            flask, ball, shuttlecock or map
-//   photo    a path such as 'assets/images/activities/stem-club.webp', with `photoText`
+//   photo    a path such as 'assets/images/experience/stem-club.webp', with `photoText`
 //            describing it for people who cannot see it
 
-export const activities = [
+export const experience = [
   {
     title: 'STEM Club President',
     role: 'President',

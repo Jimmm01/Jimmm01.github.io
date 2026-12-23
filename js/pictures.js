@@ -1,4 +1,4 @@
-// Flat drawings for the Activities board on the desk and for the Activities page.
+// Flat drawings for the Experience board on the desk and for the Experience page.
 // Each one fills a canvas of any size: pictures.court(context, width, height).
 
 const CREAM = '#F5EBD9';
