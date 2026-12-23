@@ -98,6 +98,7 @@ export function createInfoPanel(panel, onClose) {
   const bar = panel.querySelector('.panel-bar');
   const title = panel.querySelector('.panel-title');
   const content = panel.querySelector('.panel-content');
+  const foot = panel.querySelector('.panel-foot');
   const liquid = document.createElement('span');
   liquid.className = 'panel-liquid';
   liquid.setAttribute('aria-hidden', 'true');
@@ -139,11 +140,13 @@ export function createInfoPanel(panel, onClose) {
     return movement.finished;
   };
 
-  function open({ heading, parts, getLabelElement }) {
+  // `more` is the button below the content, which stays in sight while the content scrolls.
+  function open({ heading, parts, more = null, getLabelElement }) {
     getLabel = getLabelElement;
     title.textContent = heading;
     liquid.dataset.label = heading;
     content.replaceChildren(...parts);
+    foot.replaceChildren(...(more ? [more] : []));
     panel.classList.remove('is-closing');
     holdPage(true);
     panel.showModal();
@@ -157,17 +160,20 @@ export function createInfoPanel(panel, onClose) {
     move([getLabelShape(), { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], {
       duration: 520, easing: 'cubic-bezier(.2, 1.1, .3, 1)',
     }).then(() => movement.cancel(), () => {});
-    content.animate([{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }], 520);
+    for (const part of [content, foot]) part.animate([{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }], 520);
   }
 
-  async function close() {
-    if (!panel.open || panel.classList.contains('is-closing')) return;
+  // At once, for example when the browser's Back button leads to another section.
+  async function close({ isInstant = false } = {}) {
+    const isClosing = panel.classList.contains('is-closing');
+    if (!panel.open || (isClosing && !isInstant)) return;
     panel.classList.add('is-closing');
-    onClose();
-    if (!reducedMotion.matches) {
+    if (!isClosing) onClose();
+    if (!reducedMotion.matches && !isInstant) {
       await move([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .5 }, getLabelShape()], {
         duration: 300, easing: 'cubic-bezier(.5, 0, .8, .4)',
       }).catch(() => {});
+      if (!panel.open) return;
     }
     cancelAnimationFrame(frame);
     panel.close();
@@ -175,7 +181,7 @@ export function createInfoPanel(panel, onClose) {
     holdPage(false);
   }
 
-  panel.querySelector('.panel-close').addEventListener('click', close);
+  panel.querySelector('.panel-close').addEventListener('click', () => close());
   panel.addEventListener('cancel', (event) => {
     event.preventDefault();
     close();

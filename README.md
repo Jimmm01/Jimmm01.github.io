@@ -14,7 +14,9 @@ There are no frameworks, packages or build steps. The files in this repository a
 
 The 3D desk in About me uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
 
-The Experience board on the desk and the Experience item in the menu open `experience.html`, a page of its own that shares the menu, type and colours with the main page. `activities.html` is its old address and forwards visitors to the new one.
+Each object on the desk opens a short overview. Its button leads to the full section, and the browser’s Back button returns to the same overview. Awards, Leadership, Projects and Contact get their button by themselves once a section with that `id` is in `index.html`.
+
+The Experience item in the menu and the button in the Experience overview open `experience.html`, a page of its own that shares the menu, type and colours with the main page. `activities.html` is its old address and forwards visitors to the new one.
 
 ## Structure
 
@@ -88,6 +90,8 @@ Code files for sections that aren't built yet hold only a short comment describi
 | Experience cards | `data/experience.js` |
 | Technical skills, tools and soft skills | `data/skills.js` |
 | Project names and details | `data/projects.js` |
+| What the desk overviews show | `featured: true` in `data/experience.js`, `awards.js`, `leadership.js` and `projects.js` |
+| Text of the buttons in the overviews | `data/desk.js` |
 | Paper styles of the cards | `css/experience.css` |
 | Phone or tablet layout | `css/responsive.css` |
 | Movement | `css/animations.css` and the matching file in `js/` |
@@ -100,7 +104,7 @@ Copy an entry in `data/skills.js`, paste it and change its text. That is all:
 - **Soft Skills:** the skill gets the next place in the gallery.
 - **Pictures are optional.** Without one, a technical entry shows its first letter and a soft skill shows a wooden figure.
 
-The Skills object on the desk uses the same file, so it changes as well.
+The Skills object on the desk shows the first three of each from the same file.
 
 ## Conventions
 

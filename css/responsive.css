@@ -209,6 +209,53 @@
     padding: 20px 14px 14px;
   }
 
+  .panel-foot {
+    padding: 0 14px 14px;
+  }
+
+  .panel-path {
+    width: calc(100% + 28px);
+    margin-inline: -14px;
+  }
+
+  .panel-stops {
+    margin-inline: -14px;
+  }
+
+  .panel-picture {
+    width: min(84px, 100%);
+  }
+
+  .panel-award {
+    font-size: 32px;
+  }
+
+  .panel-content .panel-photos {
+    gap: 10px;
+  }
+
+  .panel-photos .panel-strong {
+    font-size: 15px;
+  }
+
+  .panel-feature {
+    height: 88px;
+    margin-bottom: 14px;
+  }
+
+  .panel-feature img {
+    width: 128px;
+  }
+
+  .panel-part {
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  .panel-names li {
+    font-size: 19px;
+  }
+
   .panel-heading {
     font-size: 23px;
   }
@@ -225,6 +272,20 @@
 
 /* Small phones */
 @media (max-width: 379px) {
+  .panel-content .panel-discs,
+  .panel-content .panel-photos {
+    gap: 6px;
+  }
+
+  .panel-discs .panel-strong {
+    font-size: 14px;
+  }
+
+  .panel-photos .panel-strong,
+  .panel-photos .panel-line {
+    font-size: 12.5px;
+  }
+
   .menu-box,
   .menu.is-floating .menu-box {
     padding: 0 8px;

@@ -63,6 +63,10 @@ a {
   outline-offset: 3px;
 }
 
+h2:focus {
+  outline: 0; /* a heading only receives the focus from a link */
+}
+
 /* Buttons */
 
 .button {
@@ -726,8 +730,7 @@ html {
 }
 
 .panel-line,
-.panel-text,
-.panel-results {
+.panel-text {
   color: var(--text-soft);
   font-size: 17px;
   line-height: 1.5;
@@ -735,34 +738,6 @@ html {
 
 .panel-heading + .panel-line {
   margin-top: 6px;
-}
-
-.panel-date {
-  margin-top: 6px;
-  color: var(--amber);
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.panel-entry + .panel-entry {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid #E4D7BF;
-}
-
-.panel-results li {
-  position: relative;
-  padding-left: 18px;
-}
-
-.panel-results li::before {
-  content: "";
-  position: absolute;
-  top: .62em;
-  left: 0;
-  width: 7px;
-  height: 7px;
-  background: #D99A4E;
 }
 
 .panel-about {
@@ -801,60 +776,262 @@ html {
   margin-top: 20px;
 }
 
-.panel-content .panel-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+/* The button to the full section stays below the content, also while the content scrolls */
+.panel-foot {
+  flex: none;
+  padding: 0 18px 18px;
 }
 
-.panel-tags li {
-  padding: 5px 12px;
-  border-radius: 7px;
-  background: #EADFCB;
-  font-weight: 500;
+.panel-foot:empty {
+  display: none;
+}
+
+.panel-more {
+  display: block;
+  text-align: center;
+}
+
+.panel-label {
+  margin: 0 0 16px;
+  color: var(--text-soft);
+  font: 600 16px/1.5 var(--sans);
+}
+
+.panel-strong {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* A second part, or the next entry, below a thin line */
+.panel-part,
+.panel-entries li + li {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #E4D7BF;
+}
+
+.panel-status {
+  width: fit-content;
+  margin-top: 12px;
+  padding: 5px 13px 6px;
+  border-radius: 99px;
+  background: var(--navy);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* Education: a path as wide as the panel, with a stop for each school */
+.panel-path {
+  display: block;
+  width: calc(100% + 36px);
+  margin: -14px -18px 0;
+  fill: #24427F;
+}
+
+.panel-path path {
+  fill: none;
+  stroke: #D99A4E;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.panel-path .panel-path-ahead {
+  stroke-dasharray: 1 10;
+}
+
+.panel-path .is-now {
+  fill: var(--accent);
+}
+
+.panel-stops {
+  display: flex;
+  margin: 8px -18px 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.panel-stops li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.panel-stops .panel-line {
+  font-size: 15px;
+}
+
+.panel-stops .is-now .panel-strong {
+  color: var(--accent-hover);
+}
+
+/* Interests: the sculptures on small plinths */
+.panel-plinths {
+  display: flex;
+  align-items: flex-end;
+  margin: -18px -6px 20px;
+}
+
+.panel-plinths div {
+  flex: 1 1 0;
+}
+
+.panel-plinths div::after {
+  display: block;
+  height: 16px;
+  margin: -1px 1.6% 0;
+  background: var(--navy);
+  content: "";
+}
+
+.panel-plinths div:nth-child(5n + 2)::after { height: 26px; }
+.panel-plinths div:nth-child(5n + 3)::after { height: 36px; }
+.panel-plinths div:nth-child(5n + 4)::after { height: 46px; }
+.panel-plinths div:nth-child(5n)::after { height: 56px; }
+
+.panel-plinths img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+}
+
+.panel-content > .panel-lead {
+  margin-bottom: 0;
+}
+
+/* Skills: three of each kind */
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.panel-discs + .panel-head {
+  margin-top: 22px;
+}
+
+.panel-head .panel-line {
+  margin: 0;
+}
+
+.panel-content .panel-discs,
+.panel-content .panel-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.panel-content .panel-discs {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.panel-discs .panel-strong,
+.panel-photos .panel-strong {
   font-size: 16px;
 }
 
-.panel-skills li {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-  margin-top: 14px;
-}
-
 .panel-picture {
-  width: 54px;
-  height: 54px;
+  width: min(104px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto 7px;
   overflow: hidden;
   border-radius: 50%;
 }
 
 .panel-picture img {
   display: block;
-  width: 116%;
+  width: 112%;
   height: auto;
-  margin: -3% 0 0 -8%;
+  margin: -1% 0 0 -6%;
 }
 
 .panel-picture .toolkit-letter {
-  font-size: 32px;
+  font-size: 56px;
 }
 
-.panel-next {
-  margin: 26px 0 14px;
-  padding-top: 24px;
-  border-top: 1px solid #E4D7BF;
+/* Experience: photos on pins, as on the board */
+.panel-photo {
+  position: relative;
+  margin-bottom: 14px;
+  padding: 7px 7px 18px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 18px -8px #5B4A3399;
+  rotate: -3deg;
 }
 
-.panel-more {
+.panel-photos li:nth-child(2) .panel-photo {
+  rotate: 2deg;
+  translate: 0 6px;
+}
+
+.panel-photos li:nth-child(3) .panel-photo {
+  rotate: -1.5deg;
+}
+
+.panel-photo::before {
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #C9512A;
+  box-shadow: inset -2px -3px 4px #00000033, 0 4px 4px -1px #00000044;
+  content: "";
+}
+
+.panel-photo canvas,
+.panel-photo img {
+  display: block;
   width: 100%;
-  margin-top: 26px;
-  text-align: center;
+  aspect-ratio: 13 / 11;
+  object-fit: cover;
 }
 
-.panel-strong {
-  font-weight: 600;
+.panel-photos .panel-line {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* Awards and projects */
+.panel-award {
+  margin-bottom: 6px;
+  font: 400 38px/1.05 var(--serif);
+  letter-spacing: -.02em;
+}
+
+.panel-feature {
+  display: grid;
+  place-items: center;
+  height: 160px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(#EBA23A 62%, #D68D25 62%);
+}
+
+.panel-feature img {
+  width: 220px;
+  height: auto;
+}
+
+.panel-role {
+  margin: 8px 0 2px;
+}
+
+.panel-part .panel-label {
+  margin-bottom: 8px;
+}
+
+.panel-names li {
+  font: 400 21px/1.25 var(--serif);
+}
+
+.panel-names li + li {
+  margin-top: 8px;
 }
 
 .panel-contact {
@@ -1154,10 +1331,6 @@ a.panel-contact:hover {
   margin-left: -.026em;
   font: 400 clamp(150px, 15.8vw, 228px)/.8 var(--serif);
   letter-spacing: -.045em;
-}
-
-.skills-title:focus {
-  outline: 0; /* it only receives the focus from a link */
 }
 
 .toolkit-title {

@@ -56,6 +56,15 @@ export function createToolkitPicture(entry, className) {
   return picture;
 }
 
+// The same for a soft skill, with its wooden figures. Only the desk uses this one.
+export function createSoftSkillPicture(entry, className) {
+  const [wall, table] = CIRCLES[(softSkills.indexOf(entry) + 3) % 5];
+  const picture = createElement('div', className, createImage('', entry.picture || FIGURE, 820));
+  picture.setAttribute('aria-hidden', 'true');
+  picture.style.background = `linear-gradient(${wall} 60%, ${table} 60%)`;
+  return picture;
+}
+
 function createUse({ title, role, text, link, linkText = 'Find out more' }) {
   const use = createElement('li', '', createElement('p', 'toolkit-use', title));
   use.append(...[role, text].filter(Boolean).map((line) => createElement('p', 'toolkit-line', line)));
