@@ -1,4 +1,4 @@
-// Name, introduction, interests and public links. Skills are in skills.js.
+// Name, introduction, interests, skills, current learning and public links.
 // Content only. Everything in this file is public.
 
 export const profile = {
@@ -23,32 +23,37 @@ export const profile = {
     { name: 'Email', text: 'Coming soon', link: null },
   ],
 
-  // One plinth each on the main page, in this order. The picture is optional.
   interests: [
+    { title: 'Data Engineering', description: 'Collecting, moving and preparing data so that people can use it.' },
+    { title: 'Data Science', description: 'Using statistics and code to explore data, answer questions and explain what it shows.' },
+    { title: 'Artificial Intelligence (AI)', description: 'Building systems that can reason, understand language and support decisions.' },
+    { title: 'Machine Learning (ML)', description: 'Training models to find patterns in data and improve from examples.' },
+    { title: 'Big Data', description: 'Storing and processing datasets too large for a single machine.' },
+  ],
+
+  // What I am learning now. Shown by the Skills object on the desk, and later in the Skills section.
+  // Each picture is drawn from its rows of squares:
+  // N navy, A accent blue, M mid blue, and a dot for pale blue.
+  learning: [
     {
-      title: 'Data Engineering',
-      description: 'Collecting, moving and preparing data so that people can use it.',
-      picture: 'assets/images/interests/data-engineering.webp',
+      title: 'Python',
+      description: 'A general-purpose language for scripts and data work.',
+      picture: ['NNNN....', '.AAAAA..', '.AAA....', '...MMMM.', '.AAAA...', 'NN......'],
     },
     {
-      title: 'Data Science',
-      description: 'Using statistics and code to explore data, answer questions and explain what it shows.',
-      picture: 'assets/images/interests/data-science.webp',
+      title: 'SQL',
+      description: 'The standard language for asking questions of a relational database.',
+      picture: ['NNNNNNNN', 'M.......', 'M.......', 'AAAAAAAA', 'M.......', 'M.......'],
     },
     {
-      title: 'Artificial Intelligence (AI)',
-      description: 'Building systems that can reason, understand language and support decisions.',
-      picture: 'assets/images/interests/artificial-intelligence.webp',
+      title: 'Git and GitHub',
+      description: 'Tracking changes to code and sharing work with other people.',
+      picture: ['...AAA..', '..A...A.', 'NNNNNNNN', '...M....', '....MMM.', '........'],
     },
     {
-      title: 'Machine Learning (ML)',
-      description: 'Training models to find patterns in data and improve from examples.',
-      picture: 'assets/images/interests/machine-learning.webp',
-    },
-    {
-      title: 'Big Data',
-      description: 'Storing and processing datasets too large for a single machine.',
-      picture: 'assets/images/interests/big-data.webp',
+      title: 'Cloud Computing',
+      description: 'Running storage and computing on servers over the internet.',
+      picture: ['...AA...', '..AAAAA.', '.AAAAAAA', 'AAAAAAAA', 'MMMMMMMM', '........'],
     },
   ],
 };

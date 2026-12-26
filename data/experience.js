@@ -3,7 +3,6 @@
 //
 // A role, organisation, date or description that is left empty is shown as "To be added".
 // `group` is optional and is left out when it is not there.
-// Up to three entries with `featured: true` are also in the overview on the desk.
 //   paper    the kind of card: polaroid, newspaper, graph, index, lab, note, ticket or map
 //   picture  the drawing used until there is a photo: bulb, newspaper, court, graph, magnet,
 //            flask, ball, shuttlecock or map
@@ -13,7 +12,6 @@
 export const experience = [
   {
     title: 'STEM Club President',
-    featured: true,
     role: 'President',
     organisation: 'SHAH PEKAN',
     date: '',
@@ -23,7 +21,6 @@ export const experience = [
   },
   {
     title: 'Secretary, Information & Publication Bureau',
-    featured: true,
     role: 'Secretary',
     group: 'Student Representative Committee',
     organisation: 'Kolej Matrikulasi Selangor',
@@ -70,7 +67,6 @@ export const experience = [
   },
   {
     title: 'KMS Open Badminton Championship',
-    featured: true,
     role: 'Project Leader',
     organisation: '',
     date: '',

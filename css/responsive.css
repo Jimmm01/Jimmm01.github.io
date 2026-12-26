@@ -38,6 +38,15 @@
   .menu-box {
     height: 64px;
   }
+
+  .section {
+    padding-block: 80px 96px;
+  }
+
+  .interests {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
 }
 
 @media (max-width: 899px) {
@@ -174,6 +183,16 @@
     visibility: visible;
   }
 
+  .interest {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 24px 0;
+  }
+
+  .interest-title {
+    font-size: 30px;
+  }
+
   .desk {
     height: clamp(660px, 100vh, 860px);
     height: clamp(660px, 100svh, 860px);
@@ -209,53 +228,6 @@
     padding: 20px 14px 14px;
   }
 
-  .panel-foot {
-    padding: 0 14px 14px;
-  }
-
-  .panel-path {
-    width: calc(100% + 28px);
-    margin-inline: -14px;
-  }
-
-  .panel-stops {
-    margin-inline: -14px;
-  }
-
-  .panel-picture {
-    width: min(84px, 100%);
-  }
-
-  .panel-award {
-    font-size: 32px;
-  }
-
-  .panel-content .panel-photos {
-    gap: 10px;
-  }
-
-  .panel-photos .panel-strong {
-    font-size: 15px;
-  }
-
-  .panel-feature {
-    height: 88px;
-    margin-bottom: 14px;
-  }
-
-  .panel-feature img {
-    width: 128px;
-  }
-
-  .panel-part {
-    margin-top: 16px;
-    padding-top: 16px;
-  }
-
-  .panel-names li {
-    font-size: 19px;
-  }
-
   .panel-heading {
     font-size: 23px;
   }
@@ -272,20 +244,6 @@
 
 /* Small phones */
 @media (max-width: 379px) {
-  .panel-content .panel-discs,
-  .panel-content .panel-photos {
-    gap: 6px;
-  }
-
-  .panel-discs .panel-strong {
-    font-size: 14px;
-  }
-
-  .panel-photos .panel-strong,
-  .panel-photos .panel-line {
-    font-size: 12.5px;
-  }
-
   .menu-box,
   .menu.is-floating .menu-box {
     padding: 0 8px;
@@ -469,278 +427,5 @@
   .milestone:last-child .milestone-study {
     margin-top: 18px;
     font-size: 20px;
-  }
-}
-
-/* Interests on tablets: a front row that overlaps the row behind it */
-@media (max-width: 999px) {
-  .interests {
-    padding-top: 84px;
-  }
-
-  .interests-title {
-    position: static;
-    font-size: 42px;
-  }
-
-  .interest-list {
-    gap: 0 4px;
-    padding-top: 8px;
-  }
-
-  .interest-front {
-    min-height: calc(96px + var(--step) * 34px);
-    padding-bottom: 20px;
-  }
-
-  .interest-title {
-    font-size: clamp(23px, 3.4vw, 28px);
-  }
-}
-
-/* Interests on phones: two columns, half a plinth apart */
-@media (max-width: 599px) {
-  .interests {
-    padding: 64px 20px 0;
-  }
-
-  .interests-title {
-    position: absolute;
-    left: 24px;
-    font-size: min(9.4vw, 37px);
-  }
-
-  .interest-list {
-    align-items: start;
-    padding-top: 28px; /* the first sculpture stays below the heading */
-  }
-
-  .interest-front {
-    min-height: 0;
-    padding: 9% 9% 26px;
-  }
-
-  .interest-title {
-    font-size: min(5.6vw, 24px);
-  }
-
-  .interest-description {
-    font-size: 14.5px;
-  }
-}
-
-/* The floating menu reaches the heading here, so the heading starts below it */
-@media (max-width: 1280px) {
-  .toolkit {
-    padding-top: 120px;
-  }
-
-  .toolkit-details {
-    padding: 30px 28px 32px;
-  }
-
-  .toolkit-skill {
-    font-size: 40px;
-  }
-}
-
-/* Skills on tablets: the details under the ring */
-@media (max-width: 1099px) {
-  .toolkit {
-    --ring: min(100%, clamp(330px, 100svh - 40px, 620px));
-
-    display: block;
-    padding: 112px 24px 64px;
-  }
-
-  .skills-title {
-    font-size: clamp(132px, 22vw, 180px);
-  }
-
-  .toolkit-title {
-    margin-top: 62px;
-    font-size: 62px;
-  }
-
-  .toolkit-hint {
-    margin-top: 14px;
-  }
-
-  .ring {
-    margin: 30px auto 0;
-  }
-
-  .toolkit-details {
-    max-width: 700px;
-    min-height: 0;
-    margin: 0 auto;
-    padding: 34px 38px 38px;
-  }
-
-  .toolkit-skill {
-    font-size: 48px;
-  }
-
-  .soft {
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: 30px;
-  }
-
-  .soft-aside {
-    padding-top: 76px;
-  }
-
-  .soft-title {
-    font-size: 66px;
-  }
-
-  .soft-hint {
-    font-size: 18px;
-  }
-
-  .soft-chosen {
-    font-size: 36px;
-  }
-
-  .soft-experience,
-  .soft-role {
-    font-size: 16.5px;
-  }
-
-  .scenes {
-    gap: 56px 22px;
-    padding: 76px 0 150px;
-  }
-
-  .scene:nth-child(even) {
-    top: 80px;
-  }
-
-  .scene-name {
-    margin-top: 32px;
-  }
-
-  .scene-button {
-    font-size: min(3.3vw, 25px);
-  }
-
-  .scene-sign {
-    bottom: -21px;
-    left: calc(50% - 21px);
-    width: 42px;
-    height: 42px;
-  }
-}
-
-/* Skills on phones */
-@media (max-width: 599px) {
-  .toolkit {
-    padding: 60px 16px 44px;
-  }
-
-  .toolkit-intro {
-    padding: 0 8px;
-  }
-
-  .skills-title {
-    font-size: min(33.8vw, 150px);
-  }
-
-  .toolkit-title {
-    margin-top: 52px;
-    font-size: min(11.5vw, 52px);
-  }
-
-  .toolkit-hint {
-    font-size: 17px;
-  }
-
-  .ring {
-    width: auto;
-    margin: 26px -9px 0;
-  }
-
-  .ring-arrow {
-    width: 48px;
-    height: 48px;
-  }
-
-  .toolkit-details {
-    padding: 28px 24px 30px;
-    border-radius: 26px;
-  }
-
-  .toolkit-letter {
-    font-size: 68px;
-  }
-
-  .toolkit-skill {
-    font-size: 36px;
-  }
-
-  .toolkit-description {
-    font-size: 17px;
-  }
-
-  .soft {
-    display: block;
-  }
-
-  .soft-aside {
-    position: static;
-    padding: 64px 0 30px;
-  }
-
-  .soft-title {
-    font-size: 58px;
-  }
-
-  .scenes {
-    display: block;
-    padding: 0 0 70px;
-  }
-
-  .scene + .scene {
-    margin-top: 44px;
-  }
-
-  .scene:nth-child(even) {
-    top: 0;
-  }
-
-  .scene-disc {
-    width: min(300px, 100%);
-    margin: 0 auto;
-  }
-
-  .scene-name {
-    margin-top: 34px;
-  }
-
-  .scene-button {
-    font-size: 34px;
-  }
-
-  /* Above the area that opens and closes the scene, so the links can be pressed */
-  .scene .soft-details {
-    position: relative;
-    z-index: 1;
-    margin: 20px 0 0;
-    padding: 24px;
-    border-radius: 24px;
-    background: #0F4A45;
-  }
-
-  .scene .soft-chosen {
-    display: none; /* the name is right above */
-  }
-
-  .scene .soft-heading {
-    margin-top: 0;
-  }
-
-  .soft-experience,
-  .soft-role {
-    font-size: 17px;
   }
 }
