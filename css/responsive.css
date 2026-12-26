@@ -23,6 +23,10 @@
     padding-bottom: 170px; /* keeps the settled squares below the buttons */
   }
 
+  .desk-intro {
+    padding-top: 150px;
+  }
+
   :root {
     --menu-height: 244px;
   }
@@ -180,7 +184,12 @@
   }
 
   .desk-intro {
-    padding-top: 64px;
+    padding-top: 104px;
+  }
+
+  .falling-squares,
+  .photo-wall .falling-squares {
+    height: 120px;
   }
 
   /* The box stays 44px tall for fingers, while the text gets smaller */
@@ -325,6 +334,10 @@
 
   .desk-intro {
     padding-top: 68px;
+  }
+
+  .desk .falling-squares {
+    height: 54px;
   }
 
   .desk-title {
@@ -483,6 +496,11 @@
     font-size: 42px;
   }
 
+  .interests .to-desk {
+    position: static;
+    margin: 20px 0 48px;
+  }
+
   .interest-list {
     gap: 0 4px;
     padding-top: 8px;
@@ -501,13 +519,24 @@
 /* Interests on phones: two columns, half a plinth apart */
 @media (max-width: 599px) {
   .interests {
-    padding: 64px 20px 0;
+    padding: 100px 20px 0;
   }
 
   .interests-title {
     position: absolute;
     left: 24px;
     font-size: min(9.4vw, 37px);
+  }
+
+  .interests .to-desk {
+    position: absolute;
+    left: 24px;
+    margin: 96px 0 0;
+  }
+
+  .interests .button {
+    padding: 10px 14px;
+    font-size: 14px;
   }
 
   .interest-list {
@@ -635,7 +664,7 @@
 /* Skills on phones */
 @media (max-width: 599px) {
   .toolkit {
-    padding: 60px 16px 44px;
+    padding: 92px 16px 44px;
   }
 
   .toolkit-intro {
@@ -742,5 +771,73 @@
   .soft-experience,
   .soft-role {
     font-size: 17px;
+  }
+}
+
+/* Back to Digital Desk: an arrow beside the menu on tablets, and the short name on phones */
+@media (max-width: 1099px) {
+  .back-link {
+    left: 16px;
+  }
+
+  .back-link span {
+    display: none;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1099px) {
+  .back-link {
+    justify-content: center;
+    width: 54px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .back-link::before {
+    margin: 0 -4px 0 0;
+  }
+}
+
+@media (max-width: 699px) {
+  .back-link {
+    top: 12px;
+    left: 12px;
+    height: 50px;
+    padding: 0 14px;
+  }
+
+  .to-desk {
+    padding: 0 20px 56px;
+  }
+
+  .about .to-desk {
+    padding-block: 52px 76px;
+  }
+
+  .awards .to-desk {
+    padding-block: 52px 0;
+  }
+
+  .viewer-close {
+    top: 14px;
+    right: 16px;
+  }
+
+  .contact {
+    padding-top: 100px;
+  }
+
+  .contact-title {
+    padding: 0 20px;
+  }
+
+  .contact-links {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 44px 0 52px;
+    padding: 0 20px;
+  }
+
+  .contact-link {
+    font-size: 30px;
   }
 }

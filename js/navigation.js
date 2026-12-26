@@ -427,7 +427,7 @@ export function startNavigation(menu, { current = null } = {}) {
     let index = 0;
     boxes.forEach((box, i) => {
       const link = box.getAttribute('href');
-      const section = link.startsWith('#') && document.querySelector(link); // Experience is a page, not a section
+      const section = link.startsWith('#') && document.querySelector(link);
       if (i && section && section.getBoundingClientRect().top < innerHeight * .4) index = i;
     });
     return index;

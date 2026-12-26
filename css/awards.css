@@ -1,0 +1,891 @@
+/* Awards & Certifications: a hall where each award stands under its own lamp, a row of glass stands
+   for the certificates, and the view of one exhibit close up. js/awards.js fills them in. */
+
+.awards {
+  --ivory: #FFF4DC;
+  --brass: #E0AE58;
+  --steel: #B9C7E6;
+  --night: #0A1632;
+  --rail: linear-gradient(#F0CB86, #A8752C 55%, #5E3F17);
+  --wall: linear-gradient(#050C1F, #0A1632 34px, #101F47 46%, #0C1838);
+  --ground: linear-gradient(#050B1C, #0E1B3E 24%, #0A1632);
+
+  position: relative;
+  scroll-margin-top: -88px; /* fills the screen, behind the floating menu */
+  padding-bottom: 96px;
+  overflow: hidden;
+  overflow: clip;
+  background:
+    radial-gradient(1000px 520px at 34% 230px, #F9C97A30, #F9C97A00 70%) no-repeat,
+    var(--night);
+  color: var(--ivory);
+  isolation: isolate; /* the lamps stay below the floating menu */
+}
+
+.awards-head {
+  padding: 164px var(--gutter) 0;
+}
+
+.awards-title {
+  margin-left: -.03em;
+  font: 400 min(8.6vw, 124px)/.95 var(--serif);
+  letter-spacing: -.038em;
+  white-space: nowrap;
+}
+
+.awards-hint {
+  margin-top: 26px;
+  color: var(--steel);
+  font-size: 20px;
+}
+
+.wing-title {
+  padding: 104px var(--gutter) 34px;
+  color: var(--brass);
+  font: 400 44px/1.1 var(--serif);
+  letter-spacing: -.015em;
+}
+
+/* ---------- A row of places: a brass rail for the lamps, a wall and a floor ---------- */
+
+.bays {
+  --floor: 150px;
+
+  position: relative;
+  display: grid;
+  gap: 0 36px;
+  margin: 0;
+  padding: 0 var(--gutter);
+  background:
+    var(--wall) 0 0 / 100% calc(100% - var(--floor)) no-repeat,
+    var(--ground) 0 100% / 100% var(--floor) no-repeat;
+  list-style: none;
+}
+
+.bays::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  background: var(--rail);
+  box-shadow: 0 10px 22px #02061480;
+  content: "";
+}
+
+/* Where the wall meets the floor */
+.bays::after {
+  position: absolute;
+  inset: auto 0 calc(var(--floor) - 1px);
+  height: 2px;
+  background: linear-gradient(90deg, #E0AE5800, #E0AE5899 20% 80%, #E0AE5800);
+  content: "";
+}
+
+.bays.is-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bays.is-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bays > li {
+  display: grid;
+}
+
+/* ---------- One place: the title on the wall and the exhibit below it ---------- */
+
+.bay {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  width: 100%;
+  padding: 128px 0 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bay:focus-visible {
+  outline: 3px solid #8FB2FF;
+  outline-offset: -14px;
+  border-radius: 10px;
+}
+
+.bay-words {
+  position: relative;
+  z-index: 2;
+  display: block;
+}
+
+.bay-title {
+  display: block;
+  font: 400 60px/1 var(--serif);
+  letter-spacing: -.025em;
+  text-shadow: 0 0 34px #FFC46A66;
+  text-wrap: balance;
+  transition: opacity .9s;
+}
+
+.bay-place {
+  display: block;
+  margin-top: 14px;
+  color: #D9E2F6;
+  font-size: 18px;
+  line-height: 1.4;
+  transition: opacity .9s;
+}
+
+.bay-stage {
+  position: relative;
+  display: block;
+  align-self: end;
+  margin-top: 26px;
+}
+
+/* The pictures of the objects have room around them for their light, so they are a little wider than their place */
+.exhibit {
+  position: relative;
+  display: block;
+  width: 120%;
+  height: auto;
+  margin-inline: -10%;
+  transform-origin: 50% 88%;
+  transition:
+    scale .5s cubic-bezier(.2, .8, .2, 1),
+    filter .9s;
+}
+
+/* A medal in a frame hangs on the wall instead */
+.is-framed .exhibit {
+  width: min(70%, 320px);
+  margin: 0 auto 96px;
+  border-radius: 4px;
+  box-shadow:
+    0 44px 54px -18px #01040CE0,
+    0 0 90px #FFC46A2E;
+}
+
+/* ---------- Light ---------- */
+
+.lamp {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 3;
+  width: 34px;
+  height: 58px;
+  margin-left: -17px;
+  border-radius: 5px 5px 13px 13px;
+  background: linear-gradient(90deg, #6B471A, #F4D190 38%, #C48B3A 62%, #5A3A14);
+}
+
+.lamp::before {
+  position: absolute;
+  right: 5px;
+  bottom: -4px;
+  left: 5px;
+  height: 11px;
+  border-radius: 50%;
+  background: #4A3416;
+  transition:
+    background .4s,
+    box-shadow .4s;
+  content: "";
+}
+
+.beam {
+  position: absolute;
+  top: 62px;
+  bottom: 20px;
+  left: 50%;
+  z-index: 0;
+  width: 128%;
+  margin-left: -64%;
+  opacity: 0;
+  filter: blur(13px);
+  transition: opacity .9s;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.beam::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#FFC76BD9, #D98E2E70 16%, #A8651C40 45%, #8A521A30 78%, #8A521A00);
+  clip-path: polygon(47.5% 0, 52.5% 0, 96% 100%, 4% 100%);
+  content: "";
+}
+
+.pool {
+  position: absolute;
+  bottom: -34px;
+  left: 50%;
+  width: 116%;
+  height: 150px;
+  margin-left: -58%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #FFD08A7A, #FFC46A2E 55%, #FFC46A00);
+  opacity: 0;
+  transition: opacity .9s;
+}
+
+.is-framed .pool {
+  display: none;
+}
+
+.is-lit .beam,
+.is-lit .pool {
+  opacity: 1;
+}
+
+.is-lit .beam {
+  animation: lamp-strike .7s steps(1);
+}
+
+.is-lit .lamp::before {
+  background: #FFF3D2;
+  box-shadow: 0 0 26px 9px #FFD58CB0;
+}
+
+@keyframes lamp-strike {
+  0% {
+    opacity: .7;
+  }
+
+  14% {
+    opacity: .1;
+  }
+
+  26% {
+    opacity: .9;
+  }
+
+  38% {
+    opacity: .4;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Before its lamp comes on */
+.bay:not(.is-lit, .is-empty) :is(.exhibit, .stand) {
+  filter: brightness(.32) saturate(.7);
+}
+
+.bay:not(.is-lit, .is-empty) .bay-title {
+  opacity: .42;
+}
+
+.bay:not(.is-lit, .is-empty) .bay-place {
+  opacity: .5;
+}
+
+@media (hover: hover) {
+  button.bay:hover :is(.exhibit, .certificate) {
+    scale: 1.035;
+  }
+
+  button.bay:hover .beam {
+    filter: blur(13px) brightness(1.45);
+  }
+
+  button.bay:hover .bay-title {
+    text-decoration: underline;
+    text-decoration-color: var(--brass);
+    text-decoration-thickness: 2px;
+    text-underline-offset: .14em;
+  }
+}
+
+/* ---------- The first award has the start of the hall to itself ---------- */
+
+.bays.is-lead {
+  background: radial-gradient(70% 90% at 78% 40%, #1B357A, #1B357A00), linear-gradient(#050C1F, #0A1632 34px, #0E1D44);
+}
+
+.bays.is-lead::after {
+  display: none;
+}
+
+.is-lead .bay {
+  --exhibit: 440px;
+
+  grid-template: auto / minmax(0, 1fr) var(--exhibit);
+  gap: 72px;
+  align-items: center;
+  padding: 104px 0 70px;
+  text-align: left;
+}
+
+.is-lead .bay-title {
+  font-size: min(9vw, 128px);
+  line-height: .92;
+  letter-spacing: -.04em;
+  text-wrap: initial;
+}
+
+.is-lead .bay-place {
+  margin-top: 30px;
+  font-size: 24px;
+}
+
+.is-lead .bay-stage {
+  margin: 0;
+}
+
+.is-lead .exhibit {
+  width: 100%;
+  margin: 0;
+}
+
+.is-lead :is(.lamp, .beam) {
+  left: calc(100% - var(--exhibit) / 2);
+}
+
+.is-lead .beam {
+  width: 780px;
+  margin-left: -390px;
+}
+
+/* ---------- Certificates stand in glass ---------- */
+
+.is-certificate .bay-title {
+  font-size: 40px;
+  line-height: 1.06;
+}
+
+.stand {
+  position: relative;
+  display: block;
+  width: min(100%, 380px);
+  margin: auto;
+  transition: filter .9s;
+}
+
+.stand-glass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.36;
+  padding: 18px;
+  border-radius: 5px;
+  background: linear-gradient(115deg, #BFD5FF42, #8FB2FF1C 40%, #BFD5FF38 58%, #8FB2FF1C);
+  box-shadow:
+    inset 0 0 0 1.5px #D5E3FF8C,
+    inset 0 0 34px #BFD5FF26;
+}
+
+.stand-foot {
+  display: block;
+  height: 14px;
+  margin: 0 9%;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(#F6D592, #A8752C);
+}
+
+.stand-plinth {
+  display: block;
+  height: 104px;
+  margin: 0 -1%;
+  background: linear-gradient(#3A4C80 0 11px, #D9A54A 11px 14px, #1C2E63 14px, #0A1330);
+  clip-path: polygon(3% 0, 97% 0, 100% 10px, 98.6% 13px, 98.6% 100%, 1.4% 100%, 1.4% 13px, 0 10px);
+}
+
+.certificate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.414;
+  padding: 8%;
+  container-type: inline-size;
+  background: #FFFDF7;
+  box-shadow: 0 10px 22px #01040C80;
+  color: var(--navy);
+  font-family: var(--serif);
+  line-height: 1.1;
+  text-align: center;
+  transition: scale .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.certificate span {
+  font-size: 9cqw;
+  text-wrap: balance;
+}
+
+.certificate.has-image {
+  padding: 0;
+}
+
+.certificate img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The stand that waits for the first certificate */
+.bay.is-empty {
+  padding-top: 72px;
+  cursor: default;
+}
+
+.is-empty .bay-title {
+  color: var(--steel);
+  font-size: 40px;
+  text-shadow: none;
+}
+
+.is-empty .stand {
+  filter: brightness(.62);
+}
+
+.bays:has(.is-empty)::before {
+  opacity: .5;
+}
+
+/* ---------- One exhibit close up ---------- */
+
+.exhibit-view {
+  --ivory: #FFF4DC;
+  --brass: #E0AE58;
+  --steel: #B9C7E6;
+
+  overflow: auto;
+  background: radial-gradient(60% 70% at 30% 46%, #1D3577, #0A1632 70%, #060E22);
+  color: var(--ivory);
+}
+
+.exhibit-view[open] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1.02fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+.exhibit-view .beam {
+  top: -50px;
+  bottom: 0;
+  left: 27%;
+  width: min(96vh, 150vw);
+  margin-left: calc(min(96vh, 150vw) / -2);
+  opacity: 1;
+  filter: blur(20px);
+}
+
+.view-stage {
+  position: relative;
+  justify-self: center;
+  width: min(43vw, 74vh);
+}
+
+.is-framed .view-stage {
+  width: min(36vw, 62vh);
+}
+
+.is-framed .view-stage .exhibit {
+  width: 100%;
+  margin: 0;
+}
+
+.is-certificate .view-stage {
+  width: min(44vw, 98vh);
+}
+
+.view-stage .pool {
+  bottom: 2%;
+  opacity: 1;
+}
+
+.is-certificate .pool {
+  display: none;
+}
+
+.view-words {
+  position: relative;
+  padding: 96px 72px 96px 24px;
+}
+
+.view-title {
+  font: 400 min(7.2vw, 13vh, 112px)/.94 var(--serif);
+  letter-spacing: -.038em;
+  text-shadow: 0 0 44px #FFC46A55;
+}
+
+.is-certificate .view-title {
+  font-size: min(5vw, 72px);
+}
+
+.view-description {
+  max-width: 32em;
+  margin-top: 28px;
+  font-size: 20px;
+}
+
+.view-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px 48px;
+  margin: 44px 0 0;
+}
+
+.view-facts dt {
+  color: var(--steel);
+  font-size: 16px;
+}
+
+.view-facts dd {
+  margin: 4px 0 0;
+  font: 400 25px/1.25 var(--serif);
+}
+
+.view-link {
+  display: inline-block;
+  margin-top: 40px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--brass);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.view-next {
+  position: absolute;
+  right: 40px;
+  bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 16px/1 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.view-next-hint {
+  color: var(--steel);
+}
+
+.view-next-name {
+  font: 400 22px/1.1 var(--serif);
+}
+
+.view-next svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* The exhibit moves from its place in the hall to the middle of the view */
+::view-transition-group(exhibit) {
+  z-index: 2;
+  animation-duration: .75s;
+  animation-timing-function: cubic-bezier(.3, .7, .1, 1);
+}
+
+/* ---------- Tablets ---------- */
+
+@media (max-width: 1099px) {
+  .awards {
+    --gutter: 32px;
+  }
+
+  .awards-head {
+    padding-top: 132px;
+  }
+
+  .awards-title {
+    font-size: min(8.9vw, 96px);
+  }
+
+  .bays {
+    gap: 0 20px;
+  }
+
+  .bay-title {
+    font-size: 42px;
+  }
+
+  .bay-place {
+    font-size: 16px;
+  }
+
+  .is-lead .bay {
+    --exhibit: 330px;
+    gap: 36px;
+  }
+
+  .is-lead .bay-title {
+    font-size: min(9.6vw, 92px);
+  }
+
+  .is-lead .beam {
+    width: 560px;
+    margin-left: -280px;
+  }
+
+  .is-certificate .bay-title {
+    font-size: 30px;
+  }
+
+  .stand-glass {
+    padding: 11px;
+  }
+
+  /* The exhibit above its words */
+  .exhibit-view {
+    background: radial-gradient(90% 50% at 50% 34%, #1D3577, #0A1632 70%, #060E22);
+  }
+
+  .exhibit-view[open] {
+    grid-template: minmax(min-content, 1fr) auto auto / minmax(0, 1fr);
+  }
+
+  .exhibit-view .beam {
+    left: 50%;
+  }
+
+  .view-stage {
+    width: min(78vw, 52vh);
+    margin-top: 70px;
+  }
+
+  .is-framed .view-stage {
+    width: min(60vw, 42vh);
+  }
+
+  .is-certificate .view-stage {
+    width: min(84vw, 70vh);
+  }
+
+  .view-words {
+    padding: 20px 40px 24px;
+  }
+
+  .view-next {
+    position: static;
+    justify-self: end;
+    margin: 0 40px 24px;
+  }
+
+  .view-title {
+    font-size: min(10.5vw, 84px);
+  }
+
+  .is-certificate .view-title {
+    font-size: min(9vw, 60px);
+  }
+
+  .view-facts,
+  .view-link {
+    margin-top: 28px;
+  }
+}
+
+/* ---------- Phones: one place in a row, each with its own wall and floor ---------- */
+
+@media (max-width: 699px) {
+  .awards {
+    --gutter: 20px;
+  }
+
+  .awards-head {
+    padding-top: 112px;
+  }
+
+  .awards-title {
+    font-size: min(15.2vw, 64px);
+    white-space: normal;
+  }
+
+  .awards-hint {
+    font-size: 18px;
+  }
+
+  .wing-title {
+    padding-block: 72px 26px;
+    font-size: 34px;
+  }
+
+  .bays.is-2,
+  .bays.is-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bays,
+  .bays.is-lead {
+    padding: 0;
+    background: none;
+  }
+
+  .bays::before,
+  .bays::after {
+    display: none;
+  }
+
+  .bays > li {
+    --floor: 96px;
+
+    position: relative;
+    padding: 0 20px;
+    background:
+      var(--wall) 0 0 / 100% calc(100% - var(--floor)) no-repeat,
+      var(--ground) 0 100% / 100% var(--floor) no-repeat;
+  }
+
+  .bays.is-lead > li {
+    --floor: 0px;
+  }
+
+  .bays > li::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 8px;
+    background: var(--rail);
+    content: "";
+  }
+
+  .bay {
+    padding: 104px 0 30px;
+  }
+
+  .bay-title {
+    font-size: 48px;
+  }
+
+  .bay-place {
+    font-size: 17px;
+  }
+
+  .is-certificate .bay-title {
+    font-size: 36px;
+  }
+
+  .bay .exhibit {
+    width: 112%;
+    margin-inline: -6%;
+  }
+
+  .bay.is-framed .exhibit {
+    width: 250px;
+    margin: 0 auto 60px;
+  }
+
+  .stand {
+    width: min(92%, 320px);
+  }
+
+  .stand-plinth {
+    height: 72px;
+  }
+
+  .is-lead .bay {
+    grid-template: auto auto / minmax(0, 1fr);
+    gap: 34px;
+    padding: 104px 0 64px;
+  }
+
+  .is-lead .bay-title {
+    font-size: min(16vw, 66px);
+  }
+
+  .is-lead .bay-place {
+    margin-top: 18px;
+    font-size: 19px;
+  }
+
+  .is-lead :is(.lamp, .beam) {
+    left: 50%;
+  }
+
+  .is-lead .beam {
+    width: 420px;
+    margin-left: -210px;
+  }
+
+  .is-lead .bay .exhibit {
+    width: 290px;
+    margin: 0 auto;
+  }
+
+  .view-stage {
+    width: min(78vw, 42vh);
+  }
+
+  .view-words {
+    padding: 12px 20px 16px;
+  }
+
+  .view-title {
+    font-size: min(13vw, 56px);
+  }
+
+  .is-certificate .view-title {
+    font-size: 42px;
+  }
+
+  .view-facts {
+    gap: 14px 30px;
+  }
+
+  .view-facts dd {
+    font-size: 21px;
+  }
+
+  .view-next {
+    margin: 0 20px 20px;
+  }
+}
+
+/* Phones held sideways */
+@media (max-height: 499px) and (min-width: 700px) {
+  .exhibit-view[open] {
+    grid-template: auto auto / minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+
+  .exhibit-view .beam {
+    left: 24%;
+  }
+
+  .view-stage,
+  .is-framed .view-stage,
+  .is-certificate .view-stage {
+    grid-row: 1 / 3;
+    width: min(38vw, 66vh);
+    margin-top: 0;
+  }
+
+  .view-words {
+    padding: 28px 24px 0 0;
+  }
+
+  .view-title,
+  .is-certificate .view-title {
+    padding-right: 110px; /* the Close button */
+    font-size: 40px;
+  }
+
+  .view-facts,
+  .view-link {
+    margin-top: 18px;
+  }
+
+  .view-next {
+    margin: 0 24px 16px 0;
+  }
+}

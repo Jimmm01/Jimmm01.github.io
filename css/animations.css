@@ -63,7 +63,16 @@
   transition: rotate .3s;
 }
 
+/* Back to Digital Desk */
+.back-link {
+  transition: opacity .25s, translate .25s, visibility .25s, background-color .2s, border-color .2s, color .2s;
+}
+
 /* Digital desk */
+
+.falling-squares {
+  transition: opacity .35s;
+}
 
 .desk-scene {
   transition: opacity .8s;
@@ -87,11 +96,10 @@
 .desk-labels li:nth-child(8) .desk-label { transition-delay: .42s, .42s, 0s, 0s, 0s; }
 .desk-labels li:nth-child(9) .desk-label { transition-delay: .48s, .48s, 0s, 0s, 0s; }
 
-/* While a panel or the Experience page opens, the camera moves and the labels step back */
-.desk.is-ready.is-leaving .desk-label,
-.desk.is-leaving .desk-intro,
+/* While a panel is open, the camera moves in and everything around the objects steps back */
 .has-panel .desk.is-ready .desk-label,
-.has-panel .desk .desk-intro {
+.has-panel .desk .desk-intro,
+.has-panel .desk .falling-squares {
   opacity: 0;
   transition-delay: 0s;
 }
@@ -114,11 +122,6 @@
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
-  }
-
-  /* A short fade between the main page and the Experience page */
-  @view-transition {
-    navigation: auto;
   }
 }
 

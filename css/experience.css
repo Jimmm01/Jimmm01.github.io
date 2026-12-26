@@ -1,73 +1,28 @@
-/* The Experience page: the corkboard at the top, then one paper card for each experience. */
+/* The Experience section: the corkboard at the top, one paper card for each experience, and the
+   Leadership part under its clipboard. */
 
-.experience-page {
+.experience {
   --wall: #FBF7EF;
   --walnut: #7A4E31;
   --sheet: #FCF8EF;
   --missing: #8A5312;
   --shade: #3B2416;
 
-  background: var(--wall);
-  overflow-x: clip;
-}
-
-.experience-page .menu {
-  height: 0; /* the menu always floats here */
-}
-
-.experience {
   position: relative;
-}
-
-/* Back to Digital Desk, always in view */
-
-.back-link {
-  position: fixed;
-  top: 16px;
-  left: 24px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  height: 54px;
-  padding: 0 20px 0 18px;
-  border: 1px solid #FFFFFFB3;
-  border-radius: 16px;
-  background: #F6F8FCD9;
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  backdrop-filter: blur(16px) saturate(1.6);
-  box-shadow: 0 0 0 1px #0B1B3A0F, 0 12px 32px -10px #0B1B3A40;
-  font: 500 16px/24px var(--sans);
-  white-space: pre;
-}
-
-.back-link::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  margin-right: 12px;
-  border: solid var(--accent);
-  border-width: 0 0 2px 2px;
-  rotate: 45deg;
-}
-
-.back-link:hover,
-.back-link:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #FFFFFF;
-}
-
-.back-link:hover::before,
-.back-link:focus-visible::before {
-  border-color: #FFFFFF;
+  scroll-margin-top: -88px; /* fills the screen, behind the floating menu */
+  overflow: hidden;
+  overflow: clip;
+  background: var(--wall);
+  isolation: isolate; /* the thread and its pins stay below the floating menu */
 }
 
 /* The corkboard */
 
 .cork {
   position: relative;
-  height: 440px;
-  border-bottom: 26px solid var(--walnut);
+  height: 466px;
+  border: solid var(--walnut);
+  border-width: 26px 0;
   border-image: linear-gradient(#8A5A39, #6A4128) 1;
   background: #B98A56;
   box-shadow: 0 16px 26px -14px #3B2416A0;
@@ -101,7 +56,7 @@
   rotate: -1.2deg;
 }
 
-.cork-title h1 {
+.cork-title h2 {
   font: 400 84px/1 var(--serif);
   letter-spacing: -.02em;
 }
@@ -264,17 +219,13 @@
   font-weight: 400;
 }
 
-/* Where each card hangs */
+/* Where each card hangs. Leadership has a wall of its own, so its cards count from 1 again. */
 .card:nth-child(1) { grid-column: span 4; --turn: -1.4deg; }
 .card:nth-child(2) { grid-column: span 5; --turn: .8deg; margin-top: 34px; }
 .card:nth-child(3) { grid-column: span 3; --turn: 1.6deg; margin-top: -10px; }
-.card:nth-child(4) { grid-column: span 4; --turn: 1deg; }
-.card:nth-child(5) { grid-column: span 4; --turn: -1.2deg; margin-top: 40px; }
-.card:nth-child(6) { grid-column: span 4; --turn: .9deg; margin-top: 8px; }
-.card:nth-child(7) { grid-column: span 7; --turn: -.8deg; margin-top: 20px; }
-.card:nth-child(8) { grid-column: span 5; --turn: .9deg; }
-.card:nth-child(9) { grid-column: span 4; --turn: -1deg; margin-top: 26px; }
-.card:nth-child(n + 10) { grid-column: span 4; --turn: .8deg; }
+.card:nth-child(4) { grid-column: span 7; --turn: -.8deg; margin-top: 20px; }
+.card:nth-child(5) { grid-column: span 5; --turn: .9deg; }
+.card:nth-child(n + 6) { grid-column: span 4; --turn: 1deg; }
 
 /* Narrow cards put each answer under its name */
 .card:nth-child(3) .card-facts {
@@ -283,6 +234,44 @@
 
 .card:nth-child(3) dd + dt {
   margin-top: 8px;
+}
+
+/* The first wall has four cards in one row */
+@media (min-width: 1200px) {
+  .wall:not(.is-leadership) .card:nth-child(-n + 4) {
+    grid-column: span 3;
+  }
+
+  .wall:not(.is-leadership) .card:nth-child(4) {
+    --turn: 1deg;
+    margin-top: 0;
+  }
+
+  .wall:not(.is-leadership) .card:not(.is-index) .card-facts {
+    display: block;
+  }
+
+  .wall:not(.is-leadership) .card:not(.is-index) dd + dt {
+    margin-top: 8px;
+  }
+
+  /* The magnet needs the space at the bottom of this one */
+  .wall:not(.is-leadership) .is-index .card-facts {
+    display: grid;
+  }
+
+  .wall:not(.is-leadership) .is-index dd + dt {
+    margin-top: 0;
+  }
+
+  .is-index .card-title {
+    font-size: 25px;
+    white-space: nowrap;
+  }
+
+  .wall:not(.is-leadership) .is-index .card-sheet {
+    min-height: 372px;
+  }
 }
 
 /* A photo with a white edge */
@@ -479,18 +468,76 @@
     #F6EBD4;
 }
 
-.experience-end {
+/* A link to more, such as a project */
+.card-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* The drawing on a note keeps its own background */
+.is-note .card-picture {
+  background: #E09A2F;
+  object-position: 50% 40%;
+}
+
+/* ---------- Leadership: a shelf, and the clipboard that the thread runs through ---------- */
+
+/* Not positioned, because the thread measures the clipboard from the section */
+.leadership {
+  padding: 134px var(--gutter) 0;
+  background:
+    linear-gradient(#8A5A39, #6A4128) top / 100% 26px no-repeat,
+    linear-gradient(#3B241650, #3B241600) 0 26px / 100% 18px no-repeat;
+}
+
+.clipboard {
   position: relative;
   z-index: 2;
-  padding: 8px 0 96px;
-  text-align: center;
+  width: min(620px, 100%);
+  padding: 20px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #C48A55, #A66C3B);
+  box-shadow: 0 26px 34px -16px #3B2416C0, inset 0 1px 0 #E3B589;
+  rotate: -1deg;
+}
+
+.clipboard::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  z-index: 1;
+  width: 156px;
+  height: 44px;
+  margin-left: -78px;
+  border-radius: 12px 12px 5px 5px;
+  background: linear-gradient(#F6D898, #C08632 60%, #9A6620);
+  box-shadow: 0 7px 10px -3px #3B241690;
+}
+
+.clipboard h3 {
+  padding: 52px 34px 0;
+  background: var(--sheet);
+  font: 400 84px/1 var(--serif);
+  letter-spacing: -.02em;
+}
+
+.clipboard p {
+  padding: 14px 34px 34px;
+  background: var(--sheet);
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.wall.is-leadership {
+  padding-top: 84px;
 }
 
 /* ---------- Movement ---------- */
-
-.back-link {
-  transition: background-color .2s, border-color .2s, color .2s;
-}
 
 .card {
   transition: rotate .5s cubic-bezier(.3, 1.7, .5, 1), scale .3s;
@@ -620,7 +667,6 @@
   }
 }
 
-/* Less room: no paper notes, and the magnet moves up to its title */
 /* With an even number of cards, the last one also takes a row of its own */
 @media (min-width: 700px) and (max-width: 1199px) {
   .card:last-child:nth-child(even) {
@@ -642,11 +688,21 @@
   }
 }
 
+/* Less room: no paper notes */
 @media (max-width: 1279px) {
   .cork-note {
     display: none;
   }
+}
 
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .wall:not(.is-leadership) .is-index .card-sheet {
+    min-height: 440px;
+  }
+}
+
+/* The magnet moves up to its title */
+@media (max-width: 1199px) {
   .is-index .card-sheet {
     min-height: 0;
   }
@@ -665,20 +721,14 @@
   }
 }
 
-/* The menu needs the whole row, so the way back sits below it */
+/* The title starts below the menu */
 @media (min-width: 700px) and (max-width: 1039px) {
-  :root {
+  .experience {
     --gutter: 36px;
   }
 
-  .back-link {
-    top: 82px;
-    right: 24px;
-    left: auto;
-  }
-
   .cork {
-    height: 480px;
+    height: 506px;
   }
 
   .cork-title {
@@ -723,17 +773,10 @@
 /* ---------- Phones: one card in a row ---------- */
 
 @media (max-width: 699px) {
-  .back-link {
-    top: 12px;
-    left: 12px;
-    height: 48px;
-    padding: 0 15px 0 14px;
-  }
-
   .cork {
     height: auto;
     padding: 92px 20px 34px;
-    border-bottom-width: 18px;
+    border-width: 18px 0;
   }
 
   .cork-title {
@@ -744,7 +787,7 @@
     padding: 34px 22px 26px;
   }
 
-  .cork-title h1 {
+  .cork-title h2 {
     font-size: 56px;
   }
 
@@ -827,21 +870,29 @@
     padding: 24px 20px 26px 56px;
   }
 
-  .experience-end {
-    padding-bottom: 72px;
+  .leadership {
+    padding: 112px 20px 0;
+    background-position: 0 0, 0 18px;
+    background-size: 100% 18px, 100% 14px;
+  }
+
+  .clipboard {
+    padding: 13px;
+  }
+
+  .clipboard h3 {
+    padding: 44px 20px 0;
+    font-size: 56px;
+  }
+
+  .clipboard p {
+    padding: 10px 20px 26px;
+    font-size: 18px;
   }
 }
 
-/* The smallest phones keep the arrow and "Digital Desk", and still read out the full name */
+/* The smallest phones */
 @media (max-width: 359px) {
-  .back-link span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
   .card-facts {
     column-gap: 12px;
   }
@@ -866,7 +917,7 @@
 /* Phones held sideways */
 @media (max-height: 499px) and (min-width: 700px) {
   .cork {
-    height: 370px;
+    height: 396px;
   }
 
   .cork-title {
@@ -875,7 +926,7 @@
     padding: 30px 32px 24px;
   }
 
-  .cork-title h1 {
+  .cork-title h2 {
     font-size: 56px;
   }
 

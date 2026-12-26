@@ -1,7 +1,7 @@
-// The Experience page: one paper card for each experience, joined by the blue thread.
+// The Experience section: one paper card for each experience, with Leadership on a wall of its own.
+// One blue thread runs through all of them, and through the clipboard between the two walls.
 
 import { experience } from '../data/experience.js';
-import { startNavigation } from './navigation.js';
 import { drawCork, pictures } from './pictures.js';
 
 const MISSING = 'To be added';
@@ -53,7 +53,7 @@ function createPicture({ photo, photoText = '', picture }) {
 }
 
 function createCard(entry) {
-  const { title, role, group, organisation, date, description, paper } = entry;
+  const { title, role, group, organisation, date, description, link, paper } = entry;
   const facts = createElement('dl', 'card-facts');
   const addFact = (term, value) => {
     facts.append(createElement('dt', '', term), createElement('dd', value ? '' : 'is-missing', value || MISSING));
@@ -66,10 +66,15 @@ function createCard(entry) {
   const text = createElement(
     'div',
     'card-text',
-    createElement('h2', 'card-title', title),
+    createElement('h3', 'card-title', title),
     facts,
     createElement('p', description ? '' : 'is-missing', description || 'Description to be added'),
   );
+  if (link) {
+    const more = createElement('a', 'card-link', link.text);
+    more.href = link.to;
+    text.append(more);
+  }
   const sheet = createElement('article', 'card-sheet', createPicture(entry), text);
   return createElement('li', `card is-${paper}`, sheet);
 }
@@ -173,48 +178,16 @@ function startThread(page, title, cards) {
   new ResizeObserver(draw).observe(page);
 }
 
-/* ---------- Going back ---------- */
-
-// The desk skips its entrance for a visitor who has just been here.
-function leaveNote() {
-  try {
-    sessionStorage.setItem('was-at-experience', 'yes');
-  } catch {
-    // Storage can be switched off. The entrance then plays again.
-  }
-}
-
-// Returns to the main page that is still in the browser's memory, exactly as it was. A second note
-// asks it to show the desk, because the visitor may have come from another section through the
-// menu. The link itself is used when the visitor came from somewhere else.
-function goBack(event) {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  const isDesk = document.referrer.split('#')[0] === new URL('index.html', location.href).href
-    || document.referrer.split('#')[0] === new URL('./', location.href).href;
-  if (!isDesk || history.length < 2) return;
-  event.preventDefault();
-  try {
-    sessionStorage.setItem('show-desk', 'yes');
-  } catch {
-    // Storage can be switched off. The page then opens where the visitor left it.
-  }
-  const { href } = event.currentTarget;
-  const fallback = setTimeout(() => { location.href = href; }, 1200);
-  addEventListener('pagehide', () => clearTimeout(fallback), { once: true });
-  history.back();
-}
-
 /* ---------- Start ---------- */
 
-const page = document.querySelector('.experience');
-const cards = experience.map(createCard);
-page.querySelector('.wall').append(...cards);
+export function startExperience(section) {
+  const isLeadership = (entry) => Boolean(entry.isLeadership);
+  const others = experience.filter((entry) => !isLeadership(entry)).map(createCard);
+  const roles = experience.filter(isLeadership).map(createCard);
+  section.querySelector('.wall:not(.is-leadership)').append(...others);
+  section.querySelector('.wall.is-leadership').append(...roles);
 
-drawOn(page.querySelector('.cork-grain'), (context, width, height) => drawCork(context, width, height, (width * height) / 90));
-page.querySelectorAll('[data-picture]').forEach((canvas) => drawOn(canvas, pictures[canvas.dataset.picture]));
-
-startThread(page, page.querySelector('.cork-title'), cards);
-startNavigation(document.querySelector('.menu'), { current: 6 });
-leaveNote();
-addEventListener('pageshow', (event) => { if (event.persisted) leaveNote(); });
-document.querySelectorAll('[data-back]').forEach((link) => link.addEventListener('click', goBack));
+  drawOn(section.querySelector('.cork-grain'), (context, width, height) => drawCork(context, width, height, (width * height) / 90));
+  section.querySelectorAll('[data-picture]').forEach((canvas) => drawOn(canvas, pictures[canvas.dataset.picture]));
+  startThread(section, section.querySelector('.cork-title'), [...others, section.querySelector('.clipboard'), ...roles]);
+}

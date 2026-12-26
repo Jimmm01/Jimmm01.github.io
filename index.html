@@ -12,22 +12,38 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&family=Newsreader:opsz,wght@6..72,400&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/experience.css">
   <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/awards.css">
   <link rel="stylesheet" href="css/animations.css">
 
   <link rel="modulepreload" href="js/scroll-animations.js">
   <link rel="modulepreload" href="js/navigation.js">
-  <link rel="modulepreload" href="js/about-desk.js">
+  <link rel="modulepreload" href="js/digital-desk.js">
   <link rel="modulepreload" href="js/desk-overviews.js">
+  <link rel="modulepreload" href="js/info-panel.js">
+  <link rel="modulepreload" href="js/falling-squares.js">
+  <link rel="modulepreload" href="js/about.js">
+  <link rel="modulepreload" href="js/viewer.js">
+  <link rel="modulepreload" href="js/pictures.js">
   <link rel="modulepreload" href="js/education-timeline.js">
-  <link rel="modulepreload" href="js/interests.js">
+  <link rel="modulepreload" href="js/experience.js">
   <link rel="modulepreload" href="js/skills.js">
   <link rel="modulepreload" href="js/skill-ring.js">
   <link rel="modulepreload" href="js/projects.js">
+  <link rel="modulepreload" href="js/awards.js">
+  <link rel="modulepreload" href="js/interests.js">
+  <link rel="modulepreload" href="js/contact.js">
   <link rel="modulepreload" href="data/profile.js">
+  <link rel="modulepreload" href="data/desk.js">
+  <link rel="modulepreload" href="data/about.js">
+  <link rel="modulepreload" href="data/education.js">
+  <link rel="modulepreload" href="data/experience.js">
+  <link rel="modulepreload" href="data/leadership.js">
   <link rel="modulepreload" href="data/skills.js">
   <link rel="modulepreload" href="data/projects.js">
-  <link rel="prefetch" href="experience.html">
+  <link rel="modulepreload" href="data/awards.js">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -56,29 +72,27 @@
           <li><a class="menu-box is-selected" href="#home" aria-current="true">Home</a></li>
           <li><a class="menu-box" href="#about">About me</a></li>
           <li><a class="menu-box" href="#education">Education</a></li>
+          <li><a class="menu-box" href="#experience">Experience</a></li>
           <li><a class="menu-box" href="#skills">Skills</a></li>
-          <li><a class="menu-box" href="#awards">Awards</a></li>
-          <li><a class="menu-box" href="#leadership">Leadership</a></li>
-          <li><a class="menu-box" href="experience.html">Experience</a></li>
           <li><a class="menu-box" href="#projects">Projects</a></li>
+          <li><a class="menu-box" href="#awards">Awards</a></li>
+          <li><a class="menu-box" href="#interests">Interests</a></li>
           <li><a class="menu-box" href="#contact">Contact</a></li>
         </ul>
       </div>
     </div>
   </nav>
 
-  <main>
-    <!-- js/interests.js adds a plinth for each interest -->
-    <section class="interests" id="interests" aria-labelledby="interests-title">
-      <h2 class="interests-title" id="interests-title">What I’m <br>interested in</h2>
-      <ul class="interest-list"></ul>
-    </section>
+  <!-- Appears once the visitor has passed the desk -->
+  <a class="back-link" data-desk href="#desk" aria-label="Back to Digital Desk"><span>Back to </span>Digital Desk</a>
 
-    <!-- js/about-desk.js loads the 3D desk, places the labels and fills the panel -->
-    <section class="desk" id="about" aria-labelledby="desk-title">
+  <main>
+    <!-- js/digital-desk.js loads the 3D desk, places the labels and fills the panel -->
+    <section class="desk" id="desk" aria-labelledby="desk-title">
+      <canvas class="falling-squares" data-squares="desk" aria-hidden="true"></canvas>
       <canvas class="desk-scene" aria-hidden="true"></canvas>
       <div class="desk-intro">
-        <h2 class="desk-title" id="desk-title">About me</h2>
+        <h2 class="desk-title" id="desk-title">Digital Desk</h2>
         <p class="desk-hint">Choose a label to find out more.</p>
       </div>
       <ul class="desk-labels"></ul>
@@ -96,6 +110,17 @@
       </dialog>
     </section>
 
+    <!-- js/about.js fills the wall and the story from data/about.js -->
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="photo-wall">
+        <canvas class="falling-squares" data-squares="about" aria-hidden="true"></canvas>
+        <div class="photo-rows"></div>
+      </div>
+      <div class="story"></div>
+      <p class="to-desk on-dark"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
+      <dialog class="viewer photo-view" aria-label="Photo"></dialog>
+    </section>
+
     <!-- js/education-timeline.js adds the milestones from data/education.js and draws the line -->
     <section class="education" id="education" aria-labelledby="education-title">
       <div class="education-intro">
@@ -103,6 +128,38 @@
         <p class="education-text">Every step of my journey has shaped the person and aspiring data engineer I am today.</p>
       </div>
       <ol class="milestones"></ol>
+      <p class="to-desk on-dark"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
+    </section>
+
+    <!-- js/experience.js adds a card for each entry in data/experience.js -->
+    <section class="experience" id="experience" aria-labelledby="experience-title">
+      <header class="cork">
+        <canvas class="cork-grain" aria-hidden="true"></canvas>
+        <div class="cork-decoration" aria-hidden="true">
+          <i class="cork-note is-amber"></i>
+          <i class="cork-note"></i>
+          <canvas class="cork-photo is-tall" data-picture="flask"></canvas>
+          <canvas class="cork-photo" data-picture="court"></canvas>
+        </div>
+        <div class="cork-title">
+          <h2 id="experience-title">Experience</h2>
+          <p>A collection of my experience in leadership, academic involvement, sports and extracurricular roles.</p>
+        </div>
+      </header>
+      <ul class="wall"></ul>
+
+      <div class="leadership" id="leadership">
+        <div class="clipboard">
+          <h3>Leadership</h3>
+          <p>The clubs, committees, teams and events I helped lead.</p>
+        </div>
+      </div>
+      <ul class="wall is-leadership"></ul>
+
+      <!-- The blue thread: the parts behind the cards, then the parts and pins in front of them -->
+      <svg class="thread is-behind" aria-hidden="true"></svg>
+      <svg class="thread" aria-hidden="true"></svg>
+      <p class="to-desk"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
     </section>
 
     <!-- js/skills.js fills this section from data/skills.js -->
@@ -125,6 +182,7 @@
         </div>
         <ul class="scenes"></ul>
       </div>
+      <p class="to-desk on-green"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
     </section>
 
     <!-- js/projects.js adds a folder for each project in data/projects.js, and fills the view of the open one -->
@@ -135,6 +193,37 @@
       </div>
       <ul class="folders"></ul>
       <dialog class="project" aria-labelledby="project-title"></dialog>
+      <p class="to-desk"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
+    </section>
+
+    <!-- js/awards.js fills the hall from data/awards.js -->
+    <section class="awards" id="awards" aria-labelledby="awards-title">
+      <header class="awards-head">
+        <h2 class="awards-title" id="awards-title">Awards &amp; Certifications</h2>
+        <p class="awards-hint"></p>
+      </header>
+      <div class="hall">
+        <h3 class="wing-title">Awards &amp; Achievements</h3>
+      </div>
+      <div class="certificates">
+        <h3 class="wing-title">Certifications</h3>
+      </div>
+      <p class="to-desk on-dark"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
+      <dialog class="viewer exhibit-view" aria-labelledby="exhibit-title"></dialog>
+    </section>
+
+    <!-- js/interests.js adds a plinth for each interest -->
+    <section class="interests" id="interests" aria-labelledby="interests-title">
+      <h2 class="interests-title" id="interests-title">What I’m <br>interested in</h2>
+      <p class="to-desk"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
+      <ul class="interest-list"></ul>
+    </section>
+
+    <!-- js/contact.js adds the links from data/profile.js -->
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <h2 class="contact-title" id="contact-title">Say hello</h2>
+      <ul class="contact-links"></ul>
+      <p class="to-desk on-dark"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
     </section>
   </main>
 </body>

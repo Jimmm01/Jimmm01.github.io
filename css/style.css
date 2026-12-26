@@ -372,10 +372,164 @@ html {
   display: none;
 }
 
+/* Back to Digital Desk: the small one that stays in view, and the button at the end of each section */
+
+.back-link {
+  position: fixed;
+  top: 16px;
+  left: 24px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  height: 54px;
+  padding: 0 20px 0 18px;
+  border: 1px solid #FFFFFFB3;
+  border-radius: 16px;
+  background: #F6F8FCD9;
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: 0 0 0 1px #0B1B3A0F, 0 12px 32px -10px #0B1B3A40;
+  font: 500 16px/24px var(--sans);
+  white-space: pre;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -12px;
+}
+
+/* Once the visitor has passed the desk. js/digital-desk.js decides when. */
+.back-link.is-shown {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+}
+
+.back-link::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-right: 12px;
+  border: solid var(--accent);
+  border-width: 0 0 2px 2px;
+  rotate: 45deg;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.back-link:hover::before,
+.back-link:focus-visible::before {
+  border-color: #FFFFFF;
+}
+
+/* At the end of a section, on its background. `on-dark` continues a navy section. */
+.to-desk {
+  position: relative;
+  z-index: 4;
+  padding: 0 var(--gutter) 88px;
+}
+
+.to-desk .button {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.to-desk .button:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.to-desk.on-dark {
+  background: var(--navy);
+  color: var(--page);
+}
+
+.to-desk.on-green {
+  background: #17635C;
+  color: #FFFFFF;
+}
+
+.about .to-desk {
+  padding-block: 64px 110px;
+}
+
+.projects .to-desk {
+  padding: 84px 0 0;
+}
+
+.awards .to-desk {
+  padding-block: 72px 0;
+  background: none;
+}
+
+/* Beside the plinths, which stand on the end of the section */
+.interests .to-desk {
+  position: absolute;
+  margin-top: 148px;
+  padding: 0;
+}
+
+/* Views that fill the screen: one photo, or one exhibit */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.viewer::backdrop {
+  background: var(--navy);
+}
+
+.viewer :focus-visible {
+  outline: 3px solid #8FB2FF;
+  outline-offset: 3px;
+}
+
+.viewer-close {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 18px 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--navy);
+  font: 600 16px/1 var(--sans);
+  cursor: pointer;
+}
+
+.viewer-close svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
 /* Interests: a plinth for each. js/interests.js gives them their row, column and colour. */
 
 .interests {
   position: relative;
+  scroll-margin-top: -88px; /* fills the screen, behind the floating menu */
   padding: 118px var(--gutter) 0;
   overflow: hidden;
   overflow: clip;
@@ -393,7 +547,7 @@ html {
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 0 3px;
   align-items: end;
-  margin: 0;
+  margin: -40px 0 0;
   padding: 10px 0 0;
   list-style: none;
 }
@@ -440,7 +594,7 @@ html {
   line-height: 1.45;
 }
 
-/* About me: the digital desk */
+/* The digital desk */
 
 .desk {
   --cream: #FBF5EA;
@@ -452,6 +606,20 @@ html {
   height: clamp(640px, 100svh, 960px);
   overflow: hidden;
   background: var(--navy);
+}
+
+/* Squares from the section above that have fallen into the room. js/falling-squares.js draws them. */
+.falling-squares {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  width: 100%;
+  height: 190px;
+  pointer-events: none;
+}
+
+.photo-wall .falling-squares {
+  height: 150px;
 }
 
 .desk-scene {
@@ -472,7 +640,8 @@ html {
 
 .desk-intro {
   position: relative;
-  padding: 72px var(--gutter) 0;
+  z-index: 2;
+  padding: 176px var(--gutter) 0;
   color: var(--page);
   pointer-events: none;
 }
@@ -502,6 +671,7 @@ html {
   position: absolute;
   top: 0;
   left: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1316,7 +1486,7 @@ a.panel-contact:hover {
   grid-template: "intro ." auto "details ring" auto / min(478px, 33.2vw) var(--ring);
   column-gap: min(48px, 3.3vw);
   justify-content: start;
-  padding: 92px var(--gutter) 52px;
+  padding: 112px var(--gutter) 52px;
   overflow: hidden;
   overflow: clip;
   background: var(--navy);
@@ -1778,4 +1948,56 @@ a.soft-experience:hover {
 
 .scene:hover .scene-sign {
   box-shadow: 0 0 0 5px #FFFFFF40, 0 2px 10px #0B1B3A40;
+}
+
+/* Contact */
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  scroll-margin-top: -88px; /* fills the screen, behind the floating menu */
+  padding-top: 150px;
+  background: var(--navy);
+  color: var(--page);
+}
+
+.contact-title {
+  padding: 0 var(--gutter);
+  font: 400 clamp(72px, 11vw, 160px)/.9 var(--serif);
+  letter-spacing: -.045em;
+}
+
+.contact-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
+  margin: 72px 0 88px;
+  padding: 0 var(--gutter);
+  list-style: none;
+}
+
+.contact-link {
+  display: block;
+  padding: 26px 0 30px;
+  border-top: 2px solid var(--data-2);
+  font: 400 40px/1.1 var(--serif);
+  letter-spacing: -.018em;
+}
+
+.contact-link:hover {
+  color: var(--data-4);
+}
+
+.contact-name {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--data-4);
+  font: 500 18px/1.2 var(--sans);
+  letter-spacing: 0;
+}
+
+.contact .to-desk {
+  margin-top: auto;
 }

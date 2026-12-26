@@ -1,5 +1,5 @@
 // The digital desk: the room, its lights, the camera and the entrance.
-// about-desk.js loads this file only when a visitor comes near the section.
+// digital-desk.js loads this file only when a visitor comes near the section.
 
 import {
   BoxGeometry, CatmullRomCurve3, Color, CustomBlending, DirectionalLight, HemisphereLight, InstancedMesh, Matrix4,
