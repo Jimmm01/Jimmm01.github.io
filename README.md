@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** the hero, navigation, interests, About me, Education, Skills and Projects sections and the Experience page are built. Awards, Leadership and Contact are panels on the desk until their own sections are ready, and the menu opens those panels. The website is built one section at a time, and each section is reviewed before the next one starts.
+**Status:** the hero, navigation, interests, About me and Education sections and the Experience page are built. Skills, Awards, Leadership, Projects and Contact are panels on the desk until their own sections are ready, and the menu opens those panels. The website is built one section at a time, and each section is reviewed before the next one starts.
 
 ## Technology
 
@@ -14,11 +14,7 @@ There are no frameworks, packages or build steps. The files in this repository a
 
 The 3D desk in About me uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
 
-Each object on the desk opens a short overview. Its button leads to the full section, and the browser’s Back button returns to the same overview. Awards, Leadership and Contact get their button by themselves once a section with that `id` is in `index.html`.
-
-The Experience item in the menu and the button in the Experience overview open `experience.html`, a page of its own that shares the menu, type and colours with the main page. `activities.html` is its old address and forwards visitors to the new one.
-
-Each project opens from its folder and has an address of its own, such as `#project-code-rush`, so it can be linked to, and the browser’s Back button returns to the folders.
+The Experience board on the desk and the Experience item in the menu open `experience.html`, a page of its own that shares the menu, type and colours with the main page. `activities.html` is its old address and forwards visitors to the new one.
 
 ## Structure
 
@@ -34,9 +30,6 @@ Jimmm01.github.io/
 │   │   ├── profile/            Portrait
 │   │   ├── education/          School, college and university images
 │   │   ├── awards/             Award photos
-│   │   ├── interests/          Sculptures on the plinths
-│   │   ├── skills/             Toolkit sculptures and wooden figures
-│   │   ├── projects/           Sculptures in the project folders
 │   │   └── experience/         Leadership and experience photos
 │   ├── certificates/           Certificate images, with private details covered
 │   ├── icons/                  Favicon and interface icons
@@ -44,7 +37,6 @@ Jimmm01.github.io/
 ├── css/
 │   ├── style.css               Colours, type, spacing and desktop layout
 │   ├── responsive.css          Tablet and phone layouts
-│   ├── projects.css            The Projects section: folders, open project and opening movement
 │   ├── experience.css          The Experience page: corkboard, paper cards and thread
 │   └── animations.css          Transitions, glows and reduced-motion rules
 ├── js/
@@ -56,9 +48,7 @@ Jimmm01.github.io/
 │   ├── info-panel.js           The floating glass panel
 │   ├── experience.js           The Experience page: cards, thread and the way back
 │   ├── pictures.js             Drawings for the board and the experience cards
-│   ├── interests.js            Plinths of the areas of interest
-│   ├── skills.js               Technical Toolkit details and Soft Skills gallery
-│   ├── skill-ring.js           The ring of the Technical Toolkit: sizes, turning and swiping
+│   ├── square-picture.js       Small pictures made of data squares
 │   ├── desk/                   The 3D desk
 │   │   ├── scene.js            Room, lights, camera and entrance
 │   │   ├── objects.js          Desk, chair, laptop and the other objects
@@ -68,10 +58,9 @@ Jimmm01.github.io/
 │   ├── vendor/                 Three.js and its licence
 │   ├── education-timeline.js   Curved Education line, its data-square pictures and milestones
 │   ├── certificates.js         Awards and certificates display
-│   └── projects.js             Project folders and the view of an open project
+│   └── projects.js             Projects display
 └── data/
-    ├── profile.js              Introduction, interests and links
-    ├── skills.js               Technical Toolkit and soft skills
+    ├── profile.js              Introduction, interests, skills and links
     ├── desk.js                 Laptop message, object labels and panel titles
     ├── education.js            Education milestones
     ├── awards.js               Awards and certificates
@@ -92,33 +81,10 @@ Code files for sections that aren't built yet hold only a short comment describi
 | Desk colours and materials | `js/desk/shapes.js` and `js/desk/objects.js` |
 | Education milestones and their pictures | `data/education.js` |
 | Experience cards | `data/experience.js` |
-| Technical skills, tools and soft skills | `data/skills.js` |
-| Projects: folders, roles, details and links | `data/projects.js` |
-| What the desk overviews show | `featured: true` in `data/experience.js`, `awards.js`, `leadership.js` and `projects.js` |
-| Text of the buttons in the overviews | `data/desk.js` |
-| Folder colours and layout | `css/projects.css` |
+| Project names and details | `data/projects.js` |
 | Paper styles of the cards | `css/experience.css` |
 | Phone or tablet layout | `css/responsive.css` |
 | Movement | `css/animations.css` and the matching file in `js/` |
-
-## Adding a skill or tool
-
-Copy an entry in `data/skills.js`, paste it and change its text. That is all:
-
-- **Technical Toolkit:** the entry gets its own circle on the ring, and the other circles make room. The ring always fits on the screen, and circles never get too small to read. When there are more entries than fit, the names appear and disappear on the far side while the ring turns.
-- **Soft Skills:** the skill gets the next place in the gallery.
-- **Pictures are optional.** Without one, a technical entry shows its first letter and a soft skill shows a wooden figure.
-
-The Skills object on the desk shows the first three of each from the same file.
-
-## Adding a project
-
-Copy an entry in `data/projects.js`, paste it where it should appear and change its text. That is all:
-
-- **The gallery** has two folders in each row and starts a new row when one is full, so the folders keep their size. A folder that is alone in the last row fills it.
-- **Only `title` is needed.** Each part of the open project, such as the role, dataset, process, outcome, images or links, appears when it is filled in. Leave out anything that is not confirmed.
-- **Pictures are optional.** Without one, sheets of paper stand in the folder.
-- **Colours are optional.** Without one, the folders take turns.
 
 ## Conventions
 
