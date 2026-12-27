@@ -1,8 +1,10 @@
-// The cards on the Experience page, in order. One entry is one card.
+// The cards of the Experience section, in order. One entry is one card.
 // Content only. Everything in this file is public.
 //
 // A role, organisation, date or description that is left empty is shown as "To be added".
 // `group` is optional and is left out when it is not there.
+// `isLeadership: true` puts a card in the Leadership part of the section.
+// `link` is optional: { text, to }, such as the address of a project.
 // Up to three entries with `featured: true` are also in the overview on the desk.
 //   paper    the kind of card: polaroid, newspaper, graph, index, lab, note, ticket or map
 //   picture  the drawing used until there is a photo: bulb, newspaper, court, graph, magnet,
@@ -13,6 +15,7 @@
 export const experience = [
   {
     title: 'STEM Club President',
+    isLeadership: true,
     featured: true,
     role: 'President',
     organisation: 'SHAH PEKAN',
@@ -23,6 +26,7 @@ export const experience = [
   },
   {
     title: 'Secretary, Information & Publication Bureau',
+    isLeadership: true,
     featured: true,
     role: 'Secretary',
     group: 'Student Representative Committee',
@@ -69,7 +73,19 @@ export const experience = [
     picture: 'flask',
   },
   {
+    title: 'MATLAB Hackathon 2026',
+    isLeadership: true,
+    role: 'Team Leader',
+    organisation: '',
+    date: '',
+    description: 'A team project that used the WiDS 2021 dataset.',
+    link: { text: 'See the full project', to: '#project-matlab-hackathon-2026' },
+    paper: 'note',
+    photo: 'assets/images/projects/data-drop.webp',
+  },
+  {
     title: 'KMS Open Badminton Championship',
+    isLeadership: true,
     featured: true,
     role: 'Project Leader',
     organisation: '',
@@ -80,6 +96,7 @@ export const experience = [
   },
   {
     title: 'PAL Explorace',
+    isLeadership: true,
     role: 'Team Leader',
     organisation: '',
     date: '',

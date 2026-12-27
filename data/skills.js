@@ -71,7 +71,7 @@ export const softSkills = [
   {
     name: 'Teamwork',
     experiences: [
-      { title: 'Basketball', role: 'Player', place: 'SHAH PEKAN', link: 'experience.html' },
+      { title: 'Basketball', role: 'Player', place: 'SHAH PEKAN', link: '#experience' },
       { title: 'MATLAB Hackathon 2026', role: 'Team Leader', link: '#projects' },
     ],
     picture: 'assets/images/skills/teamwork.webp',
@@ -80,33 +80,33 @@ export const softSkills = [
     name: 'Leadership',
     experiences: [
       { title: 'MATLAB Hackathon 2026', role: 'Team Leader', link: '#projects' },
-      { title: 'STEM Club', role: 'President', place: 'SHAH PEKAN', link: 'experience.html' },
-      { title: 'KMS Open Badminton Championship', role: 'Project Leader', link: 'experience.html' },
-      { title: 'PAL Explorace', role: 'Team Leader', link: 'experience.html' },
+      { title: 'STEM Club', role: 'President', place: 'SHAH PEKAN', link: '#leadership' },
+      { title: 'KMS Open Badminton Championship', role: 'Project Leader', link: '#leadership' },
+      { title: 'PAL Explorace', role: 'Team Leader', link: '#leadership' },
     ],
     picture: 'assets/images/skills/leadership.webp',
   },
   {
     name: 'Event Organisation',
     experiences: [
-      { title: 'KMS Open Badminton Championship', role: 'Project Leader', link: 'experience.html' },
-      { title: 'PAL Explorace', role: 'Team Leader', link: 'experience.html' },
+      { title: 'KMS Open Badminton Championship', role: 'Project Leader', link: '#leadership' },
+      { title: 'PAL Explorace', role: 'Team Leader', link: '#leadership' },
     ],
     picture: 'assets/images/skills/event-organisation.webp',
   },
   {
     name: 'Communication',
     experiences: [
-      { title: 'Information & Publication Bureau', role: 'Secretary', place: 'Kolej Matrikulasi Selangor', link: 'experience.html' },
-      { title: 'Physics', role: 'Ambassador', link: 'experience.html' },
+      { title: 'Information & Publication Bureau', role: 'Secretary', place: 'Kolej Matrikulasi Selangor', link: '#leadership' },
+      { title: 'Physics', role: 'Ambassador', link: '#experience' },
     ],
     picture: 'assets/images/skills/communication.webp',
   },
   {
     name: 'Teaching',
     experiences: [
-      { title: 'Chemistry', role: 'Peer Tutor', link: 'experience.html' },
-      { title: 'PAL Mathematics & Science', role: '', link: 'experience.html' },
+      { title: 'Chemistry', role: 'Peer Tutor', link: '#experience' },
+      { title: 'PAL Mathematics & Science', role: '', link: '#experience' },
     ],
     picture: 'assets/images/skills/teaching.webp',
   },

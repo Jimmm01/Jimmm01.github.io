@@ -11,6 +11,7 @@ import { createToolkitPicture } from './skills.js';
 
 const COLOURS = ['amber', 'blue', 'navy', 'teal'];
 const ADDRESS = '#project-';
+const RESTORE_DELAY = 500; // milliseconds after closing a project until the browser may restore scroll places again
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function createElement(tag, className, ...children) {
@@ -165,6 +166,7 @@ export function startProjects(section) {
   let shown = null; // the project that is on the screen
   let movement = null;
   let isLeaving = false;
+  let origin = null; // the link that opened the project, when it is in another section
 
   function draw(project) {
     if (project === shown) return;
@@ -178,16 +180,20 @@ export function startProjects(section) {
         holdPage(true);
         dialog.showModal();
       }
+      if (origin?.closest('.is-leadership')) dialog.querySelector('.project-back').lastChild.textContent = 'Back to Leadership';
       dialog.scrollTop = 0;
       dialog.querySelector('.project-title').focus({ preventScroll: true });
     } else {
       dialog.close();
       dialog.replaceChildren();
       holdPage(false);
-      const folder = getFolder(previous);
-      const { top, bottom } = folder.getBoundingClientRect();
-      if (bottom < innerHeight * .3 || top > innerHeight * .7) folder.scrollIntoView({ block: 'center', behavior: 'instant' });
-      folder.focus({ preventScroll: true });
+      const start = origin ?? getFolder(previous);
+      const edge = origin ? 0 : .3; // a folder also needs room to shrink into
+      origin = null;
+      const { top, bottom } = start.getBoundingClientRect();
+      if (bottom < innerHeight * edge || top > innerHeight * (1 - edge)) start.scrollIntoView({ block: 'center', behavior: 'instant' });
+      start.focus({ preventScroll: true });
+      setTimeout(() => { if (!wanted) history.scrollRestoration = 'auto'; }, RESTORE_DELAY);
     }
   }
 
@@ -199,7 +205,7 @@ export function startProjects(section) {
   }
 
   // The folder grows into the view, or the view shrinks back into the folder. From one project to the
-  // next, the view fades. When another movement starts before this one, only the last one counts.
+  // next, and from a link in another section, the view fades. When another movement starts before this one, only the last one counts.
   function show(project, isInstant = false) {
     if (project === wanted) return;
     wanted = project;
@@ -214,12 +220,13 @@ export function startProjects(section) {
 
     const isOpening = !shown;
     const isClosing = !project;
-    const folder = isOpening || isClosing ? getFolder(project ?? shown) : null;
-    mark(isOpening ? folder : null, isOpening, isClosing);
+    const hasFolder = !origin && (isOpening || isClosing);
+    const folder = hasFolder ? getFolder(project ?? shown) : null;
+    mark(isOpening ? folder : null, hasFolder && isOpening, hasFolder && isClosing);
     const current = document.startViewTransition(() => {
       if (movement !== current) return;
       draw(project);
-      mark(isClosing ? folder : null, isOpening, isClosing);
+      mark(isClosing ? folder : null, hasFolder && isOpening, hasFolder && isClosing);
     });
     movement = current;
     current.ready.catch(() => {}); // skipped, because another one started
@@ -237,7 +244,16 @@ export function startProjects(section) {
     show(getProject(), event?.hasUAVisualTransition); // some browsers move the page themselves
   }
 
-  // One step back when the visitor came from the gallery, and otherwise the gallery takes this place
+  // `from` is the link in another section, and stays empty for a folder in the gallery.
+  function openAddress(hash, from = null) {
+    if (wanted) return; // pressed twice
+    origin = from;
+    history.scrollRestoration = 'manual'; // the browser would move the page behind the view
+    history.pushState({ isFromGallery: true }, '', hash);
+    followAddress();
+  }
+
+  // One step back when the visitor came from the gallery or a link on the page, and otherwise the gallery takes this place
   // in the history.
   function leave() {
     if (isLeaving || !wanted) return; // pressed twice
@@ -254,9 +270,15 @@ export function startProjects(section) {
     const folder = event.target.closest('a.folder');
     if (!folder || isModified(event)) return;
     event.preventDefault();
-    if (wanted) return; // pressed twice
-    history.pushState({ isFromGallery: true }, '', folder.hash);
-    followAddress();
+    openAddress(folder.hash);
+  });
+
+  // Links to a project in other sections, such as the hackathon in Leadership
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#project-"]');
+    if (!link || section.contains(link) || isModified(event)) return;
+    event.preventDefault();
+    openAddress(link.hash, link);
   });
 
   dialog.addEventListener('click', (event) => {

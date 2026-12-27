@@ -1,4 +1,4 @@
-// Leadership roles and contributions.
+// Leadership roles for the overview of the clipboard on the desk. The full cards are in experience.js.
 // Content only. Everything in this file is public.
 // Up to two roles with `featured: true` are in the overview on the desk.
 

@@ -802,7 +802,7 @@ li:last-child:nth-child(odd) .folder-text {
 
 @media (max-width: 1099px) {
   .projects {
-    padding-block: 96px 110px;
+    padding-block: 112px 110px;
   }
 
   .projects-intro {
@@ -898,7 +898,7 @@ li:last-child:nth-child(odd) .folder-text {
 
 @media (max-width: 699px) {
   .projects {
-    padding-block: 76px 84px;
+    padding-block: 112px 84px;
   }
 
   .projects-intro {
