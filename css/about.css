@@ -127,12 +127,21 @@ button.photo-frame:hover:not(:disabled) {
   padding: clamp(6px, 1vw, 14px);
 }
 
+.photo-print {
+  display: block;
+  overflow: hidden;
+}
+
+/* `--zoom` and `--focus` choose the part of the photo that shows */
 .photo-mat img {
   display: block;
   width: 100%;
   aspect-ratio: var(--shape);
   height: auto;
   object-fit: cover;
+  object-position: var(--focus, center);
+  scale: var(--zoom, 1);
+  transform-origin: var(--focus, center);
 }
 
 /* A frame that waits for its photo: dark inside, with its light off */
@@ -168,20 +177,20 @@ button.photo-frame:hover:not(:disabled) {
 
 .photo-stage {
   position: absolute;
-  inset: 56px 24px 120px;
+  inset: 76px 24px 110px;
   display: grid;
   place-items: center;
 }
 
 .photo-stage .photo-frame {
-  width: min(100%, calc((100vh - 250px) * var(--shape) + 80px));
-  width: min(100%, calc((100svh - 250px) * var(--shape) + 80px));
+  width: min(100%, 1120px, calc((100vh - 266px) * var(--shape) + 80px));
+  width: min(100%, 1120px, calc((100svh - 266px) * var(--shape) + 80px));
   cursor: default;
 }
 
 .photo-foot {
   position: absolute;
-  inset: auto 0 30px;
+  inset: auto 14px 30px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -189,9 +198,10 @@ button.photo-frame:hover:not(:disabled) {
 }
 
 .photo-caption {
-  min-width: 260px;
+  flex: 0 1 560px; /* the buttons stay in place, however long the line is */
   font: 400 25px/1.2 var(--serif);
   text-align: center;
+  text-wrap: balance;
 }
 
 .photo-count {
@@ -203,6 +213,7 @@ button.photo-frame:hover:not(:disabled) {
 
 .photo-step {
   display: grid;
+  flex: none;
   place-items: center;
   width: 52px;
   height: 52px;
@@ -444,17 +455,21 @@ button.photo-frame:hover:not(:disabled) {
     padding: 6px;
   }
 
+  .photo-stage {
+    inset-inline: 12px;
+  }
+
   .photo-stage .photo-frame {
-    padding: 14px;
+    padding: 10px;
   }
 
   .photo-foot {
+    align-items: flex-end;
     gap: 12px;
   }
 
   .photo-caption {
-    min-width: 190px;
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .chapter {
@@ -497,5 +512,22 @@ button.photo-frame:hover:not(:disabled) {
 
   .snapshots p {
     font-size: 18px;
+  }
+}
+
+/* ---------- A phone on its side: one photo close up uses the height better ---------- */
+
+@media (max-height: 500px) {
+  .photo-stage {
+    inset-block: 14px 84px;
+  }
+
+  .photo-stage .photo-frame {
+    width: min(100% - 260px, calc((100vh - 160px) * var(--shape) + 40px));
+    width: min(100% - 260px, calc((100svh - 160px) * var(--shape) + 40px));
+  }
+
+  .photo-foot {
+    bottom: 14px;
   }
 }

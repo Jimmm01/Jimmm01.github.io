@@ -122,7 +122,7 @@ Copy an entry in `data/awards.js`, paste it and change its text. The hall makes 
 
 ## Adding a photo or a chapter to About me
 
-Both are in `data/about.js`. The gallery has places for three photos. A place without a photo shows an empty frame marked "To be added", and a photo opens in a larger size when it is chosen. A chapter of the story stays hidden until it has an answer.
+Both are in `data/about.js`. The gallery has places for three photos. A place without a photo shows an empty frame marked "To be added", and a photo opens in a larger size when it is chosen. `crop` chooses the part that shows in the frame, without changing the photo itself. A chapter of the story stays hidden until it has an answer.
 
 ## Adding a skill or tool
 

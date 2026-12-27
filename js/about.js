@@ -7,6 +7,7 @@ import { createButton, createElement, createIcon, createViewer } from './viewer.
 
 const FRAMES = ['brass', 'walnut', 'white']; // the middle one is the largest on wide screens
 const SNAPSHOT = { width: 390, height: 330 };
+const phone = matchMedia('(max-width: 699px)');
 
 const createText = (className, text) => createElement('p', className, text);
 
@@ -20,9 +21,16 @@ function createFrame({ src, alt, shape }, index, onClick) {
   image.height = Math.round(1000 / shape);
   image.alt = alt;
   image.src = src;
-  const frame = createButton(getFrameClass(index), onClick, createElement('span', 'photo-mat', image));
+  const frame = createButton(getFrameClass(index), onClick, createElement('span', 'photo-mat', createElement('span', 'photo-print', image)));
   frame.style.setProperty('--shape', shape);
   return frame;
+}
+
+// Shows a part of the photo in its frame on the wall
+function cropPhoto(frame, { shape, zoom, focus }) {
+  frame.style.setProperty('--shape', shape);
+  frame.style.setProperty('--zoom', zoom);
+  frame.style.setProperty('--focus', focus);
 }
 
 const createEmptyFrame = (index) => createElement('div', `${getFrameClass(index)} is-empty`,
@@ -32,6 +40,7 @@ function startGallery(gallery, dialog) {
   const frames = photos.map((photo, index) => {
     const frame = createFrame(photo, index, () => show(index));
     frame.setAttribute('aria-label', `Open photo: ${photo.alt}`);
+    if (photo.crop) cropPhoto(frame, photo.crop);
     return frame;
   });
   const viewer = createViewer(dialog, { piece: '.photo-frame', name: 'photo', getPlace: (index) => frames[index] });
@@ -40,6 +49,7 @@ function startGallery(gallery, dialog) {
     const photo = photos[index];
     const frame = createFrame(photo, index, () => {});
     frame.disabled = true;
+    if (photo.crop?.stays && phone.matches) cropPhoto(frame, photo.crop);
     const caption = createText('photo-caption', photo.caption);
     const parts = [caption];
     if (photos.length > 1) {

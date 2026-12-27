@@ -8,19 +8,43 @@ export const intro = {
 };
 
 // The gallery has a place for each photo. A place without a photo shows an empty frame marked
-// "To be added", and visitors can open the others in a larger size. To add a photo, put the file in
-// assets/images/about/ and copy this entry into the list, without the two slashes:
-//
-//   { src: 'assets/images/about/file-name.webp', alt: '', caption: '', shape: 1.5 },
-//
+// "To be added". The others open in a larger size, where the whole photo shows. To add or replace a
+// photo, put the file in assets/images/about/ and copy or change an entry below.
 //   src      the path of the photo
 //   alt      a description for people who cannot see it
-//   caption  the line below the photo when it is opened
-//   shape    width divided by height, such as 1.5 for a wide photo or .8 for a tall one
+//   caption  the line below the photo when it is opened. Leave it '' to show no line.
+//   shape    width divided by height, such as 1.5 for a wide photo or .75 for a tall one
+//   crop     the part that shows in the frame. Leave it out to show the whole photo.
+//              shape  width divided by height of that part. The same for all keeps the row even.
+//              zoom   1 fills the frame, 2 shows everything twice as large
+//              focus  where to look, from the left and from the top: '0% 0%' to '100% 100%'
+//              stays  true to open only this part on phones, for a photo that is too wide for them
 
 export const photoPlaces = 3;
 
-export const photos = [];
+export const photos = [
+  {
+    src: 'assets/images/about/on-stage-1.webp',
+    alt: 'Irfan Hazim receiving a certificate on stage',
+    caption: 'Receiving a certificate at Kolej Matrikulasi Selangor',
+    shape: 915 / 466,
+    crop: { shape: 1.4, zoom: 1, focus: '2% 0%' },
+  },
+  {
+    src: 'assets/images/about/on-stage-2.webp',
+    alt: 'Irfan Hazim on a school stage with a bouquet, in a row with other people',
+    caption: 'On stage at SHAH\u00A0PEKAN',
+    shape: 2000 / 934,
+    crop: { shape: 1.4, zoom: 2.1, focus: '46% 81%', stays: true },
+  },
+  {
+    src: 'assets/images/about/on-stage-3.webp',
+    alt: 'Irfan Hazim in school uniform, receiving a trophy on stage',
+    caption: 'Receiving an award during a school event',
+    shape: 768 / 1024,
+    crop: { shape: 1.4, zoom: 1, focus: '50% 30%' },
+  },
+];
 
 // The story, as questions and answers. A chapter without an answer stays hidden, so a question can
 // wait here until its answer is written.
