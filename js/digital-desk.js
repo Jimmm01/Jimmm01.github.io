@@ -1,18 +1,14 @@
-// About me: loads the 3D desk when visitors come near it, keeps a label on each object
+// Digital Desk: loads the 3D desk when visitors come near it, keeps a label on each object
 // and opens the matching panel. Without 3D graphics the labels become a simple list of buttons.
 
-import { awards } from '../data/awards.js';
 import { desk } from '../data/desk.js';
-import { education } from '../data/education.js';
-import { leadership } from '../data/leadership.js';
 import { profile } from '../data/profile.js';
-import { projects } from '../data/projects.js';
+import { createOverview } from './desk-overviews.js';
 import { createInfoPanel } from './info-panel.js';
-import { createSquarePicture } from './square-picture.js';
 
 const FINGER = 16; // how far beside an object a tap still counts, in pixels
-const LEAVE_TIME = 620; // milliseconds the camera has to reach the board
 const PATIENCE = 2500; // milliseconds a link waits for the 3D desk before its panel opens without it
+const JUMP_TIME = 3000; // milliseconds after a link in which the page may still be on its way
 const STEM = 14; // the shortest line between a label and its object
 // `below` hangs the label under its object and `on` puts it right on it, without a line.
 // `align` is where the line meets the label, from 0 (left) to 1 (right).
@@ -39,73 +35,16 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-/* ---------- What each panel says ---------- */
-
-function createElement(tag, className, ...children) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.append(...children);
-  return element;
+// The button at the end of an overview, for an object whose full section exists.
+function createMoreButton(name) {
+  const { section, more } = desk.objects[name];
+  if (!document.getElementById(section)) return null;
+  const link = document.createElement('a');
+  link.className = 'button panel-more';
+  link.href = `#${section}`;
+  link.textContent = more;
+  return link;
 }
-
-const createText = (className, text) => createElement('p', className, text);
-
-// One entry: a heading, supporting lines and a date. Empty parts are left out.
-function createEntry({ heading, lines = [], results = [], date = '' }) {
-  const entry = createElement('li', 'panel-entry', createElement('h4', 'panel-heading', heading));
-  entry.append(...lines.filter(Boolean).map((line) => createText('panel-line', line)));
-  if (results.length) entry.append(createElement('ul', 'panel-results', ...results.map((result) => createElement('li', '', result))));
-  if (date) entry.append(createText('panel-date', date));
-  return entry;
-}
-
-const createEntries = (entries) => createElement('ul', 'panel-entries', ...entries.map(createEntry));
-
-function createPortrait() {
-  if (!profile.portrait) return createElement('div', 'panel-portrait is-empty', createText('', 'Portrait coming soon'));
-  const portrait = createElement('img', 'panel-portrait');
-  portrait.src = profile.portrait;
-  portrait.alt = `Portrait of ${profile.name}`;
-  return portrait;
-}
-
-function createContact({ name, text, link }) {
-  const row = createElement(link ? 'a' : 'div', 'panel-contact', createElement('span', 'panel-heading', name), createElement('span', 'panel-line', text));
-  if (link) {
-    row.href = link;
-    if (!link.startsWith('mailto:')) {
-      row.target = '_blank';
-      row.rel = 'noopener';
-    }
-  }
-  return createElement('li', '', row);
-}
-
-const createPanelParts = {
-  laptop: () => {
-    const [first, ...rest] = profile.introduction;
-    return [createElement('div', 'panel-about',
-      createPortrait(),
-      createElement('div', '', createText('panel-lead', first), createText('panel-line', profile.role)),
-    ), ...rest.map((text) => createText('panel-text', text))];
-  },
-  notebook: () => [createEntries([...education].reverse().map(({ name, shortName, study, results, dates }) => (
-    { heading: name, lines: [shortName, study], results, date: dates }
-  )))],
-  books: () => [createElement('ul', 'panel-tags', ...profile.interests.map(({ title }) => createElement('li', '', title)))],
-  frame: () => [createEntries(awards.map(({ title, place, year }) => ({ heading: title, lines: [place], date: year })))],
-  organiser: () => [
-    createElement('h4', 'panel-heading', 'What I’m learning now'),
-    createElement('ul', 'panel-skills', ...profile.learning.map(({ title, description, picture }) => createElement('li', '',
-      createSquarePicture(picture, 'panel-picture'),
-      createElement('div', '', createText('panel-strong', title), createText('panel-line', description)),
-    ))),
-    createText('panel-note', 'My technical skills, tools and soft skills will be added here.'),
-  ],
-  clipboard: () => [createEntries(leadership.map(({ role, group, place }) => ({ heading: role, lines: [group, place] })))],
-  files: () => [createEntries(projects.map(({ title, description }) => ({ heading: title, lines: [description || 'Details to be added'] })))],
-  phone: () => [createElement('ul', 'panel-contacts', ...profile.contacts.map(createContact))],
-};
 
 // The photo for the frame on the wall. Without it, the rest of the room still works.
 async function loadPortrait() {
@@ -124,16 +63,16 @@ async function loadPortrait() {
 
 function createLabels(list) {
   const labels = {};
-  for (const [name, { label, page }] of Object.entries(desk.objects)) {
-    const element = createElement(page ? 'a' : 'button', 'desk-label', label);
-    if (page) {
-      element.href = page;
-    } else {
-      element.type = 'button';
-      element.setAttribute('aria-haspopup', 'dialog');
-    }
-    labels[name] = element;
-    list.append(createElement('li', '', element));
+  for (const [name, { label }] of Object.entries(desk.objects)) {
+    const button = document.createElement('button');
+    button.className = 'desk-label';
+    button.type = 'button';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.textContent = label;
+    labels[name] = button;
+    const item = document.createElement('li');
+    item.append(button);
+    list.append(item);
   }
   return labels;
 }
@@ -180,34 +119,6 @@ function placeLabels(labels, scene, width) {
 
 /* ---------- Start ---------- */
 
-// The Experience page leaves a note, so the entrance does not play again on the way back.
-function takeReturn() {
-  try {
-    const isReturning = sessionStorage.getItem('was-at-experience') !== null;
-    sessionStorage.removeItem('was-at-experience');
-    return isReturning;
-  } catch {
-    return false; // storage can be switched off
-  }
-}
-
-// "Back to Digital Desk" also works for a visitor who opened Experience from another section.
-function takeRequest() {
-  try {
-    const isAsked = sessionStorage.getItem('show-desk') !== null;
-    sessionStorage.removeItem('show-desk');
-    return isAsked;
-  } catch {
-    return false; // storage can be switched off
-  }
-}
-
-function showDesk(section) {
-  const { top, bottom } = section.getBoundingClientRect();
-  if (top < innerHeight / 2 && bottom > innerHeight / 2) return; // already in view
-  section.scrollIntoView({ behavior: 'instant' });
-}
-
 // The object that stands in for a section that is not on the page yet, for a link such as '#skills'.
 function findStandIn(hash) {
   const id = hash.slice(1);
@@ -215,10 +126,18 @@ function findStandIn(hash) {
   return Object.keys(desk.objects).find((name) => desk.objects[name].section === id) ?? null;
 }
 
+/* The browser's history. The place on the desk that a visitor leaves through a button is marked with
+   its overview, so that the Back button opens that overview again. */
+
+const getOverview = () => (Object.hasOwn(desk.objects, history.state?.overview ?? '') ? history.state.overview : null);
+const rememberOverview = (name) => history.replaceState({ overview: name }, '');
+const forgetOverview = () => { if (history.state?.overview) history.replaceState(null, ''); };
+
+const isModified = (event) => event.ctrlKey || event.metaKey || event.shiftKey || event.altKey; // opens a new tab
 const waitForFrame = () => new Promise(requestAnimationFrame);
 
 // `navigation` is the menu, which shows the section whose panel a link has opened.
-export function startAboutDesk(section, navigation) {
+export function startDigitalDesk(section, navigation) {
   const canvas = section.querySelector('.desk-scene');
   const intro = section.querySelector('.desk-intro');
   const skip = section.querySelector('.desk-skip');
@@ -227,50 +146,41 @@ export function startAboutDesk(section, navigation) {
   const names = Object.keys(labels);
   let scene = null;
   let hasStarted = false;
-  let returnTimer = 0;
   let opened = null; // the object whose panel is open
   let requested = null; // the object that a link has asked for
-  const isReturning = takeReturn();
-  let isAskedFor = takeRequest();
-  if (isAskedFor) history.scrollRestoration = 'manual'; // the browser would go back to the other section
+  let lastJump = location.hash ? 0 : -Infinity; // when a link last sent the page to a section
 
   const panel = createInfoPanel(dialog, () => {
+    if (opened) forgetOverview(); // the visitor closed it
     opened = null;
     scene?.setOpened(null);
     navigation.showCurrent();
   });
 
-  // The camera moves in to the board, then its page opens.
-  function openPage(name) {
-    const { page } = desk.objects[name];
-    if (!scene || reducedMotion.matches) {
-      location.href = page;
-      return;
-    }
-    if (section.classList.contains('is-leaving')) return;
-    section.classList.add('is-leaving');
-    scene.setHovered(null);
-    scene.setOpened(name);
-    setTimeout(() => { location.href = page; }, LEAVE_TIME);
-    returnTimer = setTimeout(comeBack, 8000); // in case the page could not be opened
-  }
-
-  function comeBack() {
-    clearTimeout(returnTimer);
-    if (!section.classList.contains('is-leaving')) return;
-    section.classList.remove('is-leaving');
-    scene?.reset();
+  // Closes the panel first, because the page cannot scroll behind it. The section's place in the
+  // history remembers the object that led to it, for "Back to Digital Desk".
+  async function openSection(name) {
+    const id = desk.objects[name].section;
+    const target = document.getElementById(id);
+    await panel.close();
+    history.pushState({ fromDesk: name }, '', `#${id}`);
+    lastJump = performance.now();
+    const heading = target.querySelector('h2, h3');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    target.scrollIntoView();
   }
 
   function openObject(name) {
-    if (desk.objects[name].page) {
-      openPage(name);
-      return;
-    }
     opened = name;
     scene?.setHovered(null);
     labels[name].focus({ preventScroll: true }); // the panel gives the focus back to this label
-    panel.open({ heading: desk.objects[name].title, parts: createPanelParts[name](), getLabelElement: () => labels[name] });
+    panel.open({
+      heading: desk.objects[name].title,
+      parts: createOverview(name),
+      more: createMoreButton(name),
+      getLabelElement: () => labels[name],
+    });
     if (scene) lookAt(name);
   }
 
@@ -288,10 +198,20 @@ export function startAboutDesk(section, navigation) {
     );
   }
 
-  /* Links to sections that are not built yet */
+  dialog.addEventListener('click', (event) => {
+    if (!event.target.closest('.panel-more') || isModified(event)) return;
+    event.preventDefault();
+    if (!opened) return; // pressed twice
+    const name = opened;
+    rememberOverview(name);
+    opened = null;
+    openSection(name);
+  });
 
-  // Goes to the desk and opens the object there. At the start of a visit the page jumps to the
-  // desk, and otherwise it scrolls.
+  /* Links to sections that are not built yet, and the Back and Forward buttons */
+
+  // Goes to the desk and opens the object there. The page jumps to the desk at the start of a visit
+  // and after the Back button, and otherwise it scrolls.
   async function openFromLink(name, isJump = false) {
     requested = name;
     if (!isJump) section.scrollIntoView();
@@ -313,40 +233,74 @@ export function startAboutDesk(section, navigation) {
       isReady = section.classList.contains('is-ready') || waited > PATIENCE;
       if (!isInView && waited > PATIENCE) { // the visitor has scrolled somewhere else
         requested = null;
+        forgetOverview();
         return;
       }
     }
     requested = null;
     openObject(name);
-    navigation.showLink(`#${desk.objects[name].section}`);
+    const { section: id } = desk.objects[name];
+    if (id && !document.getElementById(id)) navigation.showLink(`#${id}`);
   }
+
+  // The object whose own button led to the section that is on the screen now.
+  function getEntrance() {
+    const name = history.state?.fromDesk;
+    if (!Object.hasOwn(desk.objects, name ?? '')) return null;
+    const { top, bottom } = document.getElementById(desk.objects[name].section).closest('section').getBoundingClientRect();
+    return top < innerHeight * .6 && bottom > innerHeight * .4 ? name : null;
+  }
+
+  // Back to Digital Desk opens the same overview again for a visitor who came through it. After
+  // scrolling or the menu it only returns to the desk.
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('[data-desk]') || isModified(event)) return;
+    event.preventDefault();
+    const name = getEntrance();
+    history.pushState(name && { overview: name }, '', '#desk');
+    lastJump = performance.now();
+    if (name) openFromLink(name);
+    else section.scrollIntoView();
+  });
 
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#"]');
-    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!link || event.defaultPrevented || isModified(event)) return;
+    lastJump = performance.now();
     const name = findStandIn(link.hash);
     if (!name) return;
     event.preventDefault();
+    history.pushState({ overview: name }, '', '#desk'); // so the Back button returns to this place
     openFromLink(name);
   });
+
+  // Also called when a link leads to a section, and then there is no overview to open.
+  function followHistory() {
+    const name = getOverview();
+    requested = null;
+    if (dialog.open) {
+      if (name && name === opened) return;
+      opened = null;
+      panel.close({ isInstant: true });
+    }
+    if (name) openFromLink(name, true);
+  }
+  addEventListener('popstate', followHistory);
 
   // A link from another page, or an address that was typed in. The address then becomes the desk's,
   // so that a reload does not open the panel again.
   function followAddress() {
     const name = findStandIn(location.hash);
     if (!name) return;
-    history.replaceState(history.state, '', '#about');
+    history.replaceState(history.state, '', '#desk');
     openFromLink(name, true);
   }
   addEventListener('hashchange', followAddress);
   followAddress();
+  if (getOverview()) followHistory(); // a reload
 
   names.forEach((name) => {
-    labels[name].addEventListener('click', (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // a link can open in a new tab
-      event.preventDefault();
-      openObject(name);
-    });
+    labels[name].addEventListener('click', () => openObject(name));
     labels[name].addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') scene?.setHovered(name); });
     labels[name].addEventListener('pointerleave', () => scene?.setHovered(null));
     labels[name].addEventListener('focus', () => { if (labels[name].matches(':focus-visible')) scene?.setHovered(name); });
@@ -393,6 +347,8 @@ export function startAboutDesk(section, navigation) {
   function showList() {
     section.classList.add('is-list', 'is-ready');
     skip.hidden = true;
+    // The list is shorter than the desk, so a link that is still scrolling has to aim again.
+    if (performance.now() - lastJump < JUMP_TIME) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
 
   function startEntrance() {
@@ -400,7 +356,7 @@ export function startAboutDesk(section, navigation) {
     hasStarted = true;
     skip.hidden = reducedMotion.matches;
     canvas.classList.add('is-shown');
-    if (isReturning || requested || opened) scene.finish();
+    if (requested || opened) scene.finish();
     else scene.play();
     if (opened) lookAt(opened);
   }
@@ -438,26 +394,27 @@ export function startAboutDesk(section, navigation) {
     });
     document.fonts.ready.then(() => scene?.redrawText());
     new ResizeObserver(() => scene?.resize()).observe(canvas);
-    new IntersectionObserver(([entry]) => scene?.setVisible(entry.isIntersecting)).observe(section);
-    new IntersectionObserver(([entry]) => { if (entry.isIntersecting) startEntrance(); }, { threshold: .45 }).observe(section);
+    // Fast scrolling can deliver several entries at once. Only the last one is still true.
+    new IntersectionObserver((entries) => scene?.setVisible(entries.at(-1).isIntersecting)).observe(section);
+    new IntersectionObserver((entries) => { if (entries.at(-1).isIntersecting) startEntrance(); }, { threshold: .45 }).observe(section);
   }
 
   skip.addEventListener('click', () => scene?.skip());
-  // Browsers can keep this page in memory while the visitor is on the Experience page.
-  addEventListener('pageshow', (event) => {
-    if (event.persisted) isAskedFor = takeRequest();
-    if (isAskedFor) showDesk(section);
-    isAskedFor = false;
-    setTimeout(() => { history.scrollRestoration = 'auto'; }, 500); // sooner, and the browser moves the page back
-    if (!event.persisted) return;
-    takeReturn();
-    comeBack();
-  });
+  // Browsers can keep this page in memory while the visitor is on another website.
+  addEventListener('pageshow', (event) => { if (event.persisted) followHistory(); });
 
-  const nearby = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
+  const nearby = new IntersectionObserver((entries) => {
+    if (!entries.at(-1).isIntersecting) return;
     nearby.disconnect();
     load();
   }, { rootMargin: '100% 0px' });
   nearby.observe(section);
+}
+
+// The small "Back to Digital Desk" that stays in view, from the section below the desk onwards.
+export function startBackLink(link, firstSection) {
+  const update = () => link.classList.toggle('is-shown', firstSection.getBoundingClientRect().top < innerHeight * .45);
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
 }

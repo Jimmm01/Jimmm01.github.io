@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** the hero, navigation, interests, About me and Education sections and the Experience page are built. Skills, Awards, Leadership, Projects and Contact are panels on the desk until their own sections are ready, and the menu opens those panels. The website is built one section at a time, and each section is reviewed before the next one starts.
+**Status:** every section is built, on one page that visitors can scroll through or explore from the Digital Desk. The order is Hero, Digital Desk, About me, Interests, Education, Experience with Leadership, Skills, Projects, Awards & Certifications and Contact. Details that are not confirmed yet are left out or marked "To be added".
 
 ## Technology
 
@@ -12,24 +12,32 @@ The source for my personal portfolio website. I'm a first-year Data Engineering 
 
 There are no frameworks, packages or build steps. The files in this repository are the files the browser loads.
 
-The 3D desk in About me uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
+The Digital Desk uses [Three.js](https://threejs.org) 0.188.0 (MIT licence). `js/vendor/three.min.js` is a copy that holds only the parts the desk needs. The browser loads it when a visitor comes near the section, and not before.
 
-The Experience board on the desk and the Experience item in the menu open `experience.html`, a page of its own that shares the menu, type and colours with the main page. `activities.html` is its old address and forwards visitors to the new one.
+Each object on the desk opens a short overview, and its button leads to the full section. "Back to Digital Desk" is at the end of every section and stays in view below the desk. It opens the same overview again for a visitor who came through it, and otherwise returns to the desk without opening anything. The browser's Back and Forward buttons work too, and every section has an address of its own, such as `#awards`.
+
+The clipboard on the desk leads to `#leadership`, a part of the Experience section. `experience.html` and `activities.html` are old addresses of Experience and forward visitors to it.
+
+Each project opens from its folder and has an address of its own, such as `#project-code-rush`, so it can be linked to, and the browser’s Back button returns to the folders.
 
 ## Structure
 
 ```text
 Jimmm01.github.io/
 ├── index.html                  Page structure and section order
-├── experience.html             The Experience page, opened from the board on the desk
-├── activities.html             The old address of the Experience page: forwards to it
+├── experience.html             An old address of Experience: forwards to its section
+├── activities.html             An older address of Experience: forwards to its section
 ├── README.md
 ├── .gitignore
 ├── assets/
 │   ├── images/
 │   │   ├── profile/            Portrait
+│   │   ├── about/              Photos for the gallery in About me
 │   │   ├── education/          School, college and university images
-│   │   ├── awards/             Award photos
+│   │   ├── awards/             Exhibits of the awards hall
+│   │   ├── interests/          Sculptures on the plinths
+│   │   ├── skills/             Toolkit sculptures and wooden figures
+│   │   ├── projects/           Sculptures in the project folders
 │   │   └── experience/         Leadership and experience photos
 │   ├── certificates/           Certificate images, with private details covered
 │   ├── icons/                  Favicon and interface icons
@@ -37,18 +45,27 @@ Jimmm01.github.io/
 ├── css/
 │   ├── style.css               Colours, type, spacing and desktop layout
 │   ├── responsive.css          Tablet and phone layouts
-│   ├── experience.css          The Experience page: corkboard, paper cards and thread
+│   ├── about.css               About me: photo gallery, photo close up and story
+│   ├── projects.css            The Projects section: folders, open project and opening movement
+│   ├── experience.css          The Experience section: corkboard, paper cards, thread and Leadership
+│   ├── awards.css              Awards & Certifications: the hall and an exhibit close up
 │   └── animations.css          Transitions, glows and reduced-motion rules
 ├── js/
 │   ├── main.js                 Starts the page and fills sections from data/
 │   ├── liquid-glass.js         The menu's selection: a drop of glass that flows between items
 │   ├── navigation.js           Boxed menu, hover squares and floating version
 │   ├── scroll-animations.js    Hero squares and scroll dissolve
-│   ├── about-desk.js           About me: loads the desk, places labels, fills the panel
+│   ├── digital-desk.js         Loads the desk, places labels, opens overviews and leads back to them
+│   ├── desk-overviews.js       What each overview on the desk shows
+│   ├── falling-squares.js      The squares that fall into the desk and the photo wall
+│   ├── about.js                About me: photo gallery and story
+│   ├── viewer.js               The view that fills the screen for a photo or an exhibit
 │   ├── info-panel.js           The floating glass panel
-│   ├── experience.js           The Experience page: cards, thread and the way back
+│   ├── experience.js           The Experience section: cards, Leadership and thread
 │   ├── pictures.js             Drawings for the board and the experience cards
-│   ├── square-picture.js       Small pictures made of data squares
+│   ├── interests.js            Plinths of the areas of interest
+│   ├── skills.js               Technical Toolkit details and Soft Skills gallery
+│   ├── skill-ring.js           The ring of the Technical Toolkit: sizes, turning and swiping
 │   ├── desk/                   The 3D desk
 │   │   ├── scene.js            Room, lights, camera and entrance
 │   │   ├── objects.js          Desk, chair, laptop and the other objects
@@ -57,19 +74,22 @@ Jimmm01.github.io/
 │   │   └── shapes.js           Colours, materials and shared helpers
 │   ├── vendor/                 Three.js and its licence
 │   ├── education-timeline.js   Curved Education line, its data-square pictures and milestones
-│   ├── certificates.js         Awards and certificates display
-│   └── projects.js             Projects display
+│   ├── awards.js               The awards hall, its lamps and an exhibit close up
+│   ├── contact.js              Links in the Contact section
+│   └── projects.js             Project folders and the view of an open project
 └── data/
-    ├── profile.js              Introduction, interests, skills and links
+    ├── profile.js              Introduction, interests and links
+    ├── skills.js               Technical Toolkit and soft skills
     ├── desk.js                 Laptop message, object labels and panel titles
     ├── education.js            Education milestones
+    ├── about.js                Photos of the gallery and the story in About me
     ├── awards.js               Awards and certificates
-    ├── leadership.js           Leadership roles and contributions
-    ├── experience.js           One entry for each card on the Experience page
+    ├── leadership.js           Leadership roles in the overview on the desk
+    ├── experience.js           One entry for each card in Experience and Leadership
     └── projects.js             Project details
 ```
 
-Code files for sections that aren't built yet hold only a short comment describing their purpose. `.gitkeep` files keep empty folders in Git; delete one once its folder has a real file.
+`.gitkeep` files keep empty folders in Git; delete one once its folder has a real file.
 
 ## Where to make changes
 
@@ -80,11 +100,48 @@ Code files for sections that aren't built yet hold only a short comment describi
 | Colours, type or spacing | `css/style.css` |
 | Desk colours and materials | `js/desk/shapes.js` and `js/desk/objects.js` |
 | Education milestones and their pictures | `data/education.js` |
-| Experience cards | `data/experience.js` |
-| Project names and details | `data/projects.js` |
+| Photos and story in About me | `data/about.js` |
+| Experience and Leadership cards | `data/experience.js` |
+| Awards and certificates | `data/awards.js` |
+| Technical skills, tools and soft skills | `data/skills.js` |
+| Projects: folders, roles, details and links | `data/projects.js` |
+| What the desk overviews show | `featured: true` in `data/experience.js`, `awards.js`, `leadership.js` and `projects.js` |
+| Text of the buttons in the overviews | `data/desk.js` |
+| Folder colours and layout | `css/projects.css` |
 | Paper styles of the cards | `css/experience.css` |
 | Phone or tablet layout | `css/responsive.css` |
 | Movement | `css/animations.css` and the matching file in `js/` |
+
+## Adding an award or certificate
+
+Copy an entry in `data/awards.js`, paste it and change its text. The hall makes room for it, in rows of up to three.
+
+- **Only `title` is needed.** The organisation, year, type, description, date and credential appear when they are filled in. Leave out anything that is not confirmed.
+- **Awards** stand on a plinth. `exhibit` chooses the object, which is an illustration. Without one, a star is used.
+- **Certificates** stand in glass, with their own picture from `assets/certificates/`. While there are none, one unlit stand says "To be added".
+
+## Adding a photo or a chapter to About me
+
+Both are in `data/about.js`. The gallery has places for three photos. A place without a photo shows an empty frame marked "To be added", and a photo opens in a larger size when it is chosen. `crop` chooses the part that shows in the frame, without changing the photo itself. A chapter of the story stays hidden until it has an answer.
+
+## Adding a skill or tool
+
+Copy an entry in `data/skills.js`, paste it and change its text. That is all:
+
+- **Technical Toolkit:** the entry gets its own circle on the ring, and the other circles make room. The ring always fits on the screen, and circles never get too small to read. When there are more entries than fit, the names appear and disappear on the far side while the ring turns.
+- **Soft Skills:** the skill gets the next place in the gallery.
+- **Pictures are optional.** Without one, a technical entry shows its first letter and a soft skill shows a wooden figure.
+
+The Skills object on the desk shows the first three of each from the same file.
+
+## Adding a project
+
+Copy an entry in `data/projects.js`, paste it where it should appear and change its text. That is all:
+
+- **The gallery** has two folders in each row and starts a new row when one is full, so the folders keep their size. A folder that is alone in the last row fills it.
+- **Only `title` is needed.** Each part of the open project, such as the role, dataset, process, outcome, images or links, appears when it is filled in. Leave out anything that is not confirmed.
+- **Pictures are optional.** Without one, sheets of paper stand in the folder.
+- **Colours are optional.** Without one, the folders take turns.
 
 ## Conventions
 
