@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/experience.css">
   <link rel="stylesheet" href="css/projects.css">
   <link rel="stylesheet" href="css/awards.css">
+  <link rel="stylesheet" href="css/contact.css">
   <link rel="stylesheet" href="css/animations.css">
 
   <link rel="modulepreload" href="js/scroll-animations.js">
@@ -44,6 +45,7 @@
   <link rel="modulepreload" href="data/skills.js">
   <link rel="modulepreload" href="data/projects.js">
   <link rel="modulepreload" href="data/awards.js">
+  <link rel="modulepreload" href="data/contact.js">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -223,11 +225,20 @@
       <dialog class="viewer exhibit-view" aria-labelledby="exhibit-title"></dialog>
     </section>
 
-    <!-- js/contact.js adds the links from data/profile.js -->
+    <!-- js/contact.js fills the envelope from data/contact.js, with the links of data/profile.js -->
     <section class="contact" id="contact" aria-labelledby="contact-title">
-      <h2 class="contact-title" id="contact-title">Say hello</h2>
-      <ul class="contact-links"></ul>
-      <p class="to-desk on-dark"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
+      <div class="envelope">
+        <div class="envelope-face">
+          <h2 class="contact-title" id="contact-title"></h2>
+          <p class="contact-invitation"></p>
+          <ul class="stamps"></ul>
+          <ul class="address"></ul>
+        </div>
+      </div>
+      <div class="contact-end">
+        <p class="contact-closing"></p>
+        <p class="to-desk"><a class="button" data-desk href="#desk">Back to Digital Desk</a></p>
+      </div>
     </section>
   </main>
 </body>

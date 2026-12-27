@@ -62,7 +62,7 @@ startAbout(document.querySelector('.about'));
 startExperience(document.querySelector('.experience'));
 startAwards(document.querySelector('.awards'));
 startInterests(document.querySelector('.interest-list'), profile.interests);
-startContact(document.querySelector('.contact-links'));
+startContact(document.querySelector('.contact'));
 startDigitalDesk(document.querySelector('.desk'), navigation);
 startBackLink(document.querySelector('.back-link'), document.querySelector('.about'));
 document.querySelectorAll('.falling-squares').forEach(startFallingSquares);
