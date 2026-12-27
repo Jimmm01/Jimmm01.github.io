@@ -16,6 +16,7 @@
   overflow: hidden;
   overflow: clip;
   background:
+    linear-gradient(#0A163200, var(--navy)) bottom / 100% 200px no-repeat, /* into the navy of the next section */
     radial-gradient(1000px 520px at 34% 230px, #F9C97A30, #F9C97A00 70%) no-repeat,
     var(--night);
   color: var(--ivory);

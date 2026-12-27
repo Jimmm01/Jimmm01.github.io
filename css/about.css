@@ -1,4 +1,4 @@
-/* About me: the wall of photos, one photo close up, and the story. js/about.js fills them in. */
+/* About me: the photo gallery on the wall, one photo close up, and the story. js/about.js fills them in. */
 
 .about {
   position: relative;
@@ -10,45 +10,21 @@
 
 .photo-wall {
   position: relative;
-  padding: 190px var(--gutter) 120px;
+  padding: 170px var(--gutter) 116px;
   background:
     linear-gradient(#00000000 calc(100% - 40px), #7A4C2B calc(100% - 40px), #5B3620 calc(100% - 8px), #3A2114),
-    radial-gradient(760px 620px at 74% 300px, #FFD79A3D, #00000000 72%),
+    radial-gradient(min(1000px, 90vw) 520px at 50% calc(100% - 330px), #FFD79A3D, #00000000 72%),
     repeating-linear-gradient(90deg, #00000000 0 78px, #0F2149 78px 80px), repeating-linear-gradient(#00000000 0 78px, #0F2149 78px 80px),
     linear-gradient(#152B5C, #1B3874);
   color: var(--page);
 }
 
-.photo-rows {
-  display: grid;
-  gap: 64px;
-}
-
-.photo-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 56px;
-}
-
-/* The title and the first photo */
-.photo-row.is-first {
-  justify-content: space-between;
-  gap: 72px;
-  margin-bottom: 24px;
-}
-
-.photo-row.is-pair {
-  padding-inline: 8%;
-}
-
-.photo-row.is-single {
-  padding-inline: 26%;
-}
-
+/* The title on the left, and the words on the right */
 .photo-intro {
-  flex: 1 1 0;
-  max-width: 640px;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 28px 56px;
+  align-items: end;
 }
 
 .about-title {
@@ -58,7 +34,6 @@
 }
 
 .about-lead {
-  margin-top: 44px;
   font: 400 34px/1.2 var(--serif);
   letter-spacing: -.014em;
   text-wrap: balance;
@@ -66,8 +41,20 @@
 
 .about-text {
   max-width: 30em;
-  margin-top: 20px;
+  margin-top: 16px;
   color: var(--data-5);
+  text-wrap: balance;
+}
+
+/* Three photos in a row, with the largest one in the middle */
+.photo-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr) minmax(0, 1fr);
+  gap: 96px 52px;
+  align-items: center;
+  margin: 112px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ---------- Frames. `--shape` is the width of the photo divided by its height. ---------- */
@@ -75,8 +62,7 @@
 .photo-frame {
   position: relative;
   display: block;
-  flex: var(--shape) 1 0;
-  min-width: 0;
+  width: 100%;
   padding: 16px;
   border: 0;
   background: linear-gradient(135deg, #A26B40, #74462A 45%, #8B5835 55%, #5A351F);
@@ -100,7 +86,7 @@
   background: linear-gradient(135deg, #FFFFFF, #DCE5F7);
 }
 
-.photo-frame:hover:not(:disabled) {
+button.photo-frame:hover:not(:disabled) {
   translate: 0 -6px;
   box-shadow:
     inset 0 1px 0 #D49C6C,
@@ -113,16 +99,8 @@
   outline-offset: 5px;
 }
 
-.photo-row:not(.is-first) .photo-frame:nth-child(even) {
-  margin-block: 36px;
-}
-
-.photo-row.is-first .photo-frame {
-  flex: 0 0 clamp(300px, 33vw, 460px);
-}
-
-/* A picture light above the first photo */
-.photo-row.is-first .photo-frame::before {
+/* A picture light above each photo */
+.photo-gallery .photo-frame::before {
   position: absolute;
   top: -34px;
   right: 27%;
@@ -155,6 +133,28 @@
   aspect-ratio: var(--shape);
   height: auto;
   object-fit: cover;
+}
+
+/* A frame that waits for its photo: dark inside, with its light off */
+.photo-frame.is-empty {
+  cursor: default;
+}
+
+.photo-gallery .photo-frame.is-empty::before {
+  box-shadow: 0 8px 12px -4px #030A1C80;
+}
+
+.is-empty .photo-mat {
+  background: #16305F;
+}
+
+.photo-empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.5;
+  background: linear-gradient(160deg, #1D3B78, #132A5A);
+  color: var(--data-4);
+  font: 400 22px/1.2 var(--serif);
 }
 
 /* ---------- One photo close up ---------- */
@@ -339,33 +339,6 @@
   font: 400 19px/1.5 var(--sans);
 }
 
-/* The sculptures of the interests: three, then two in the middle */
-.sculptures {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 22px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sculptures li {
-  grid-column: span 2;
-  font: 400 21px/1.15 var(--serif);
-  text-align: center;
-}
-
-.sculptures li:nth-child(4):nth-last-child(2) {
-  grid-column: 2 / 4;
-}
-
-.sculptures img {
-  display: block;
-  width: 88%;
-  height: auto;
-  margin: 0 auto 2px;
-}
-
 /* Drawings with a line of text, in two columns that are not level */
 .snapshots {
   display: grid;
@@ -404,21 +377,23 @@
     padding-top: 150px;
   }
 
-  .photo-rows {
-    gap: 44px;
-  }
-
-  .photo-row {
-    gap: 32px;
-  }
-
-  .photo-row.is-first {
-    gap: 36px;
+  .photo-intro {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .about-lead {
-    margin-top: 28px;
     font-size: 27px;
+  }
+
+  /* The first photo, then two next to each other */
+  .photo-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 76px 36px;
+    margin-top: 92px;
+  }
+
+  .photo-gallery li:nth-child(3n + 1) {
+    grid-column: 1 / -1;
   }
 
   .chapter {
@@ -439,33 +414,14 @@
     padding: 120px 20px 84px;
   }
 
-  .photo-row {
-    gap: 18px;
+  .photo-gallery {
+    gap: 62px 16px;
+    margin-top: 80px;
   }
 
-  .photo-row.is-pair,
-  .photo-row.is-single {
-    padding-inline: 0;
-  }
-
-  .photo-row.is-first {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 84px;
-  }
-
-  .photo-row:not(.is-first) .photo-frame:nth-child(even) {
-    margin-block: 20px 0;
-  }
-
-  .photo-row.is-first .photo-frame {
-    flex: none;
-    align-self: center;
-    width: 82%;
-  }
-
-  .photo-intro {
-    flex: none;
+  .photo-gallery .photo-frame::before {
+    top: -26px;
+    height: 10px;
   }
 
   .about-title {
@@ -473,7 +429,6 @@
   }
 
   .about-lead {
-    margin-top: 22px;
     font-size: 26px;
   }
 
@@ -530,14 +485,6 @@
 
   .stops li {
     padding-left: 30px;
-  }
-
-  .sculptures {
-    gap: 16px 8px;
-  }
-
-  .sculptures li {
-    font-size: 17px;
   }
 
   .snapshots {

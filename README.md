@@ -2,7 +2,7 @@
 
 The source for my personal portfolio website. I'm a first-year Data Engineering student at Universiti Teknologi Malaysia (UTM).
 
-**Status:** every section is built, on one page that visitors can scroll through or explore from the Digital Desk. The order is Hero, Digital Desk, About me, Education, Experience with Leadership, Skills, Projects, Awards & Certifications, Interests and Contact. Details that are not confirmed yet are left out or marked "To be added".
+**Status:** every section is built, on one page that visitors can scroll through or explore from the Digital Desk. The order is Hero, Digital Desk, About me, Interests, Education, Experience with Leadership, Skills, Projects, Awards & Certifications and Contact. Details that are not confirmed yet are left out or marked "To be added".
 
 ## Technology
 
@@ -32,6 +32,7 @@ Jimmm01.github.io/
 ├── assets/
 │   ├── images/
 │   │   ├── profile/            Portrait
+│   │   ├── about/              Photos for the gallery in About me
 │   │   ├── education/          School, college and university images
 │   │   ├── awards/             Exhibits of the awards hall
 │   │   ├── interests/          Sculptures on the plinths
@@ -44,7 +45,7 @@ Jimmm01.github.io/
 ├── css/
 │   ├── style.css               Colours, type, spacing and desktop layout
 │   ├── responsive.css          Tablet and phone layouts
-│   ├── about.css               About me: photo wall, photo close up and story
+│   ├── about.css               About me: photo gallery, photo close up and story
 │   ├── projects.css            The Projects section: folders, open project and opening movement
 │   ├── experience.css          The Experience section: corkboard, paper cards, thread and Leadership
 │   ├── awards.css              Awards & Certifications: the hall and an exhibit close up
@@ -57,7 +58,7 @@ Jimmm01.github.io/
 │   ├── digital-desk.js         Loads the desk, places labels, opens overviews and leads back to them
 │   ├── desk-overviews.js       What each overview on the desk shows
 │   ├── falling-squares.js      The squares that fall into the desk and the photo wall
-│   ├── about.js                About me: photo wall and story
+│   ├── about.js                About me: photo gallery and story
 │   ├── viewer.js               The view that fills the screen for a photo or an exhibit
 │   ├── info-panel.js           The floating glass panel
 │   ├── experience.js           The Experience section: cards, Leadership and thread
@@ -81,7 +82,7 @@ Jimmm01.github.io/
     ├── skills.js               Technical Toolkit and soft skills
     ├── desk.js                 Laptop message, object labels and panel titles
     ├── education.js            Education milestones
-    ├── about.js                Photos on the wall and the story in About me
+    ├── about.js                Photos of the gallery and the story in About me
     ├── awards.js               Awards and certificates
     ├── leadership.js           Leadership roles in the overview on the desk
     ├── experience.js           One entry for each card in Experience and Leadership
@@ -121,7 +122,7 @@ Copy an entry in `data/awards.js`, paste it and change its text. The hall makes 
 
 ## Adding a photo or a chapter to About me
 
-Both are in `data/about.js`. The wall arranges any number of photos. A chapter of the story stays hidden until it has an answer.
+Both are in `data/about.js`. The gallery has places for three photos. A place without a photo shows an empty frame marked "To be added", and a photo opens in a larger size when it is chosen. A chapter of the story stays hidden until it has an answer.
 
 ## Adding a skill or tool
 

@@ -455,7 +455,13 @@ html {
 }
 
 .about .to-desk {
-  padding-block: 64px 110px;
+  padding-bottom: 110px;
+  background: var(--data-5); /* like the last chapter of the story */
+}
+
+.story:has(.chapter.is-navy:last-child) + .to-desk {
+  background: var(--navy);
+  color: var(--page);
 }
 
 .projects .to-desk {

@@ -39,7 +39,10 @@ export function createViewer(dialog, { piece, name, getPlace }) {
 
   // Changes the screen while the piece travels from where it is to where it will be.
   function move(change) {
-    const find = () => (dialog.open ? dialog : place)?.querySelector(piece) ?? null;
+    const find = () => {
+      if (!dialog.open && place?.matches(piece)) return place;
+      return (dialog.open ? dialog : place)?.querySelector(piece) ?? null;
+    };
     movement?.skipTransition();
     if (!document.startViewTransition || reducedMotion.matches) {
       change();

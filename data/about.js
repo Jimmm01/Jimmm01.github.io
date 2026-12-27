@@ -1,22 +1,26 @@
 // About me: the photo wall and the story.
 // Content only. Everything in this file is public.
 
-// The words beside the first photo
+// The words beside the title
 export const intro = {
-  lead: 'I like turning scattered information into something people can use.',
-  text: 'Data Engineering student at Universiti Teknologi Malaysia. Here is the longer story.',
+  lead: 'This is the story of how I got here, and what shaped me along the way.',
+  text: 'I’m Irfan Hazim, a first-year student at Universiti Teknologi Malaysia.',
 };
 
-// The photos on the wall, in order. The first one hangs beside the title, under the picture light.
-// To add one, copy an entry: the wall arranges itself.
+// The gallery has a place for each photo. A place without a photo shows an empty frame marked
+// "To be added", and visitors can open the others in a larger size. To add a photo, put the file in
+// assets/images/about/ and copy this entry into the list, without the two slashes:
+//
+//   { src: 'assets/images/about/file-name.webp', alt: '', caption: '', shape: 1.5 },
+//
 //   src      the path of the photo
 //   alt      a description for people who cannot see it
 //   caption  the line below the photo when it is opened
 //   shape    width divided by height, such as 1.5 for a wide photo or .8 for a tall one
 
-export const photos = [
-  { src: 'assets/images/profile/portrait.webp', alt: 'Portrait of Irfan Hazim', caption: 'Irfan Hazim', shape: .8 },
-];
+export const photoPlaces = 3;
+
+export const photos = [];
 
 // The story, as questions and answers. A chapter without an answer stays hidden, so a question can
 // wait here until its answer is written.
@@ -25,7 +29,6 @@ export const photos = [
 //   quote     one large sentence
 //   stops     places along the way, each with a title and text
 //   pictures  drawings from js/pictures.js, each with a line of text
-//   hasInterests  true to show the sculptures of the interests in data/profile.js
 //   text      paragraphs, in your own words
 //   link      { text, to } for the section with more about it
 
@@ -50,14 +53,7 @@ export const story = [
     question: 'Why data engineering?',
     colour: 'blue',
     quote: 'I like turning scattered information into something people can use.',
-    text: ['That is what drew me to data engineering. I’m learning how data is collected, prepared and put to work.'],
-  },
-  {
-    question: 'What do you enjoy learning?',
-    colour: 'white',
-    hasInterests: true,
-    text: [], // what I am learning now, and what I enjoy away from my studies
-    link: { text: 'See all my interests', to: '#interests' },
+    text: ['That is what drew me to data engineering.'],
   },
   {
     question: 'What has shaped you along the way?',
