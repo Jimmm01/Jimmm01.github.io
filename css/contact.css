@@ -1,0 +1,407 @@
+/* Contact: an airmail envelope with a stamp for each contact, and the closing message. */
+
+/* How much of the striped border has been drawn */
+@property --drawn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  scroll-margin-top: -88px; /* fills the screen, behind the floating menu */
+  padding: 112px 0 60px;
+  background:
+    radial-gradient(900px 620px at 72% 330px, #FFD79A2E, #FFD79A00 70%),
+    linear-gradient(var(--navy), #12295A 55%, var(--navy));
+  color: var(--page);
+}
+
+/* Envelope */
+
+.envelope {
+  position: relative;
+  width: min(1296px, 100% - 64px);
+  margin: 0 auto;
+  padding: 18px;
+  border-radius: 6px;
+  background: #EAF1FE;
+  box-shadow: 0 60px 70px -30px #030A1CD9, 0 14px 22px #030A1C66;
+}
+
+.envelope::before {
+  --part: conic-gradient(from -64deg, #000000 var(--drawn), #00000000 0);
+
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  content: "";
+  background: repeating-linear-gradient(-58deg,
+    var(--accent) 0 30px, var(--page) 30px 52px, var(--navy) 52px 82px, var(--page) 82px 104px);
+  -webkit-mask: var(--part);
+  mask: var(--part);
+}
+
+.envelope.is-drawn {
+  --drawn: 360deg;
+}
+
+.envelope-face {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 38px 40px;
+  min-height: 590px;
+  padding: 50px 56px 48px;
+  background:
+    linear-gradient(153deg, #0B1B3A00 calc(50% - 1px), #0B1B3A08 50%, #0B1B3A00 calc(50% + 40px)),
+    linear-gradient(207deg, #0B1B3A00 calc(50% - 1px), #0B1B3A08 50%, #0B1B3A00 calc(50% + 40px)),
+    linear-gradient(170deg, #F8FAFD, #E3ECFD);
+  color: var(--navy);
+}
+
+.contact-title {
+  margin-left: -.04em;
+  font: 400 min(168px, calc((100vw - 730px) / 3.86))/.86 var(--serif);
+  letter-spacing: -.05em;
+}
+
+.contact-title span,
+.contact-closing span {
+  display: block;
+}
+
+.contact-invitation {
+  grid-area: 2 / 1;
+  align-self: end;
+  max-width: 25em;
+  font: 400 27px/1.32 var(--serif);
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+.address {
+  grid-area: 2 / 2;
+  align-self: end;
+  width: 0;
+  min-width: 100%; /* as wide as the stamps above it */
+  margin: 0;
+  padding: 0;
+  font: 400 25px/1.2 var(--serif);
+  list-style: none;
+}
+
+.address li {
+  padding: 12px 0 9px;
+  border-bottom: 1.5px solid #0B1B3A40;
+  overflow-wrap: anywhere;
+}
+
+.address-link {
+  display: block;
+  margin: -12px 0 -9px;
+  padding: 12px 0 9px;
+  color: var(--accent-hover);
+}
+
+/* Stamps. The link itself stays still, so the paper can lift without slipping away from the pointer. */
+
+.stamps {
+  display: flex;
+  grid-area: 1 / 2;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stamp {
+  display: block;
+}
+
+.stamp:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: 14px;
+}
+
+.stamp-lift {
+  display: block;
+  filter: drop-shadow(0 2px 2px #0B1B3A40) drop-shadow(0 8px 10px #0B1B3A2E);
+}
+
+.stamp-paper {
+  --logo: 136px;
+  --hole: 6px; /* the size of the perforation */
+  --step: calc(3 * var(--hole));
+  --edge: calc(-1.5 * var(--hole));
+  --shape:
+    radial-gradient(var(--hole), #00000000 98%, #000000) round var(--edge) var(--edge) / var(--step) var(--step),
+    linear-gradient(#000000 0 0) no-repeat 50% / calc(100% - var(--step)) calc(100% - var(--step));
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 226px;
+  padding: 36px 20px 26px;
+  background: #FFFFFF;
+  -webkit-mask: var(--shape);
+  mask: var(--shape);
+}
+
+/* `--logo` is the size of the symbol. A ® beside it hangs over, so the symbol stays in the middle. */
+.stamp-logo {
+  --whole: calc(var(--logo) / var(--symbol-width));
+
+  display: block;
+  width: var(--whole);
+  height: var(--logo);
+  margin-right: calc(var(--logo) - var(--whole));
+  object-fit: contain;
+}
+
+.stamp-name {
+  margin-top: 26px;
+  font: 400 34px/1 var(--serif);
+  letter-spacing: -.02em;
+}
+
+.stamp-text {
+  margin-top: 7px;
+  color: var(--text-soft);
+  font: 500 17px/1.3 var(--sans);
+}
+
+/* Lands beside the heading, in the ink of the portfolio */
+.postmark {
+  position: absolute;
+  top: 246px;
+  left: min(496px, calc(100% - 774px));
+  width: 222px;
+  color: var(--accent);
+  opacity: 0;
+  scale: 1.3;
+  pointer-events: none;
+}
+
+.stamps li:nth-child(even) .postmark {
+  color: var(--navy);
+}
+
+.postmark svg {
+  display: block;
+  fill: currentColor;
+}
+
+.postmark-lines {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.postmark text {
+  font: 600 17px var(--sans);
+  text-anchor: middle;
+}
+
+.stamp:focus-visible .stamp-lift,
+.stamp:active .stamp-lift {
+  translate: 0 -10px;
+  filter: drop-shadow(0 2px 2px #0B1B3A33) drop-shadow(0 22px 24px color-mix(in srgb, var(--brand) 50%, transparent));
+}
+
+.stamp:focus-visible .postmark,
+.stamp:active .postmark {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (hover: hover) {
+  .stamp:hover .stamp-lift {
+    translate: 0 -10px;
+    filter: drop-shadow(0 2px 2px #0B1B3A33) drop-shadow(0 22px 24px color-mix(in srgb, var(--brand) 50%, transparent));
+  }
+
+  .stamp:hover .postmark {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .address-link:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Closing message */
+
+.contact-end {
+  position: relative;
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1248px, 100% - 96px);
+  margin: 54px auto 0;
+}
+
+.contact-closing {
+  font: 400 40px/1.14 var(--serif);
+  letter-spacing: -.02em;
+}
+
+.contact-closing span {
+  text-wrap: balance;
+}
+
+.contact .to-desk {
+  flex: none;
+  padding: 0;
+}
+
+/* Tablet: the envelope stands upright */
+@media (max-width: 1099px) {
+  .contact {
+    padding-top: 120px;
+  }
+
+  .envelope {
+    width: calc(100% - 48px);
+    padding: 14px;
+  }
+
+  .envelope-face {
+    display: block;
+    min-height: 0;
+    padding: 44px 40px 40px;
+  }
+
+  .contact-title {
+    font-size: 136px;
+  }
+
+  .contact-invitation {
+    margin-top: 32px;
+  }
+
+  .stamps {
+    gap: 28px;
+    margin: 44px 0;
+  }
+
+  .stamps li {
+    flex: 1;
+  }
+
+  .stamp-paper {
+    --logo: 168px;
+
+    width: 100%;
+    padding: 44px 20px 32px;
+  }
+
+  .postmark {
+    top: 190px;
+    left: 430px;
+    width: 250px;
+  }
+
+  .contact-end {
+    width: calc(100% - 80px);
+  }
+
+  .contact-closing {
+    font-size: 29px;
+  }
+}
+
+@media (max-width: 699px) {
+  .contact {
+    padding: 96px 0 44px;
+  }
+
+  .envelope {
+    width: calc(100% - 20px);
+    padding: 10px;
+  }
+
+  .envelope-face {
+    padding: 28px 18px 26px;
+  }
+
+  .contact-title {
+    font-size: min(82px, calc((100vw - 76px) / 3.86));
+  }
+
+  .contact-invitation {
+    margin-top: 20px;
+    font-size: 22px;
+  }
+
+  .stamps {
+    gap: 12px;
+    margin: 30px 0;
+  }
+
+  .stamp:focus-visible {
+    outline-offset: 5px;
+  }
+
+  .stamp-paper {
+    --logo: min(92px, 32vw - 28px);
+    --hole: 4.5px;
+
+    padding: 26px 8px 20px;
+  }
+
+  .stamp-name {
+    margin-top: 18px;
+    font-size: 27px;
+  }
+
+  .stamp-text {
+    font-size: 16px;
+  }
+
+  .postmark {
+    top: 104px;
+    left: calc(100% - 144px);
+    width: 118px;
+  }
+
+  .postmark text {
+    font-size: 19px;
+  }
+
+  .address {
+    font-size: 20px;
+  }
+
+  .address li {
+    padding: 9px 0 7px;
+  }
+
+  .address-link {
+    margin: -9px 0 -7px;
+    padding: 9px 0 7px;
+  }
+
+  .contact-end {
+    display: block;
+    width: calc(100% - 40px);
+    margin-top: 44px;
+  }
+
+  .contact-closing {
+    margin-bottom: 26px;
+    font-size: 28px;
+  }
+
+  .contact .to-desk .button {
+    display: block;
+    text-align: center;
+  }
+}

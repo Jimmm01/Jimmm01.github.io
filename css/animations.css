@@ -68,6 +68,20 @@
   transition: opacity .25s, translate .25s, visibility .25s, background-color .2s, border-color .2s, color .2s;
 }
 
+/* Contact */
+
+.envelope {
+  transition: --drawn 1.5s cubic-bezier(.5, 0, .2, 1);
+}
+
+.stamp-lift {
+  transition: translate .3s cubic-bezier(.2, .9, .3, 1.2), filter .3s;
+}
+
+.postmark {
+  transition: opacity .15s, scale .2s;
+}
+
 /* Digital desk */
 
 .falling-squares {

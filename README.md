@@ -40,7 +40,7 @@ Jimmm01.github.io/
 │   │   ├── projects/           Sculptures in the project folders
 │   │   └── experience/         Leadership and experience photos
 │   ├── certificates/           Certificate images, with private details covered
-│   ├── icons/                  Favicon and interface icons
+│   ├── icons/                  Logos of the stamps in Contact
 │   └── projects/               Project screenshots
 ├── css/
 │   ├── style.css               Colours, type, spacing and desktop layout
@@ -49,6 +49,7 @@ Jimmm01.github.io/
 │   ├── projects.css            The Projects section: folders, open project and opening movement
 │   ├── experience.css          The Experience section: corkboard, paper cards, thread and Leadership
 │   ├── awards.css              Awards & Certifications: the hall and an exhibit close up
+│   ├── contact.css             Contact: the envelope, its stamps and the closing message
 │   └── animations.css          Transitions, glows and reduced-motion rules
 ├── js/
 │   ├── main.js                 Starts the page and fills sections from data/
@@ -75,7 +76,7 @@ Jimmm01.github.io/
 │   ├── vendor/                 Three.js and its licence
 │   ├── education-timeline.js   Curved Education line, its data-square pictures and milestones
 │   ├── awards.js               The awards hall, its lamps and an exhibit close up
-│   ├── contact.js              Links in the Contact section
+│   ├── contact.js              The Contact envelope: stamps, address and closing message
 │   └── projects.js             Project folders and the view of an open project
 └── data/
     ├── profile.js              Introduction, interests and links
@@ -84,6 +85,7 @@ Jimmm01.github.io/
     ├── education.js            Education milestones
     ├── about.js                Photos of the gallery and the story in About me
     ├── awards.js               Awards and certificates
+    ├── contact.js              Words on the envelope and the closing message
     ├── leadership.js           Leadership roles in the overview on the desk
     ├── experience.js           One entry for each card in Experience and Leadership
     └── projects.js             Project details
@@ -105,6 +107,8 @@ Jimmm01.github.io/
 | Awards and certificates | `data/awards.js` |
 | Technical skills, tools and soft skills | `data/skills.js` |
 | Projects: folders, roles, details and links | `data/projects.js` |
+| Contact links | `contacts` in `data/profile.js` |
+| Words on the envelope and the closing message | `data/contact.js` |
 | What the desk overviews show | `featured: true` in `data/experience.js`, `awards.js`, `leadership.js` and `projects.js` |
 | Text of the buttons in the overviews | `data/desk.js` |
 | Folder colours and layout | `css/projects.css` |
@@ -123,6 +127,14 @@ Copy an entry in `data/awards.js`, paste it and change its text. The hall makes 
 ## Adding a photo or a chapter to About me
 
 Both are in `data/about.js`. The gallery has places for three photos. A place without a photo shows an empty frame marked "To be added", and a photo opens in a larger size when it is chosen. `crop` chooses the part that shows in the frame, without changing the photo itself. A chapter of the story stays hidden until it has an answer.
+
+## Adding a contact
+
+Copy an entry of `contacts` in `data/profile.js`, paste it and change it.
+
+- **With a logo,** it becomes a stamp. Use the official file of the brand, without changing its shape or colour, and keep it in `assets/icons/`.
+- **Without a logo,** it becomes a line of the address. An email address needs a link such as `mailto:name@example.com`.
+- **Without a link,** it stays off the envelope, and the phone on the desk shows its text.
 
 ## Adding a skill or tool
 

@@ -822,22 +822,4 @@
     top: 14px;
     right: 16px;
   }
-
-  .contact {
-    padding-top: 100px;
-  }
-
-  .contact-title {
-    padding: 0 20px;
-  }
-
-  .contact-links {
-    grid-template-columns: minmax(0, 1fr);
-    margin: 44px 0 52px;
-    padding: 0 20px;
-  }
-
-  .contact-link {
-    font-size: 30px;
-  }
 }

@@ -16,10 +16,25 @@ export const profile = {
     'That is what drew me to data engineering. I’m a first-year student at Universiti Teknologi Malaysia, learning how data is collected, prepared and put to work.',
   ],
 
-  // A contact without a link is shown as coming soon.
+  // The envelope in Contact and the phone on the desk. A contact with a logo becomes a stamp, and one
+  // without a logo becomes a line of the address. The colour is the brand's own and glows under its
+  // stamp. Without a link, a contact appears on the desk as coming soon and not in Contact.
   contacts: [
-    { name: 'LinkedIn', text: 'Irfan Hazim', link: 'https://linkedin.com/in/irfan-hazim-734a3b431' },
-    { name: 'GitHub', text: 'Jimmm01', link: 'https://github.com/Jimmm01' },
+    {
+      name: 'LinkedIn',
+      text: 'Irfan Hazim',
+      link: 'https://linkedin.com/in/irfan-hazim-734a3b431',
+      logo: 'assets/icons/linkedin.png', // LinkedIn's own file, from brand.linkedin.com/in-logo
+      symbolWidth: 535 / 635, // the rest is the ® beside the symbol
+      colour: '#2867B2',
+    },
+    {
+      name: 'GitHub',
+      text: 'Jimmm01',
+      link: 'https://github.com/Jimmm01',
+      logo: 'assets/icons/github.svg', // GitHub's own drawing, from its icon set Octicons
+      colour: '#000000',
+    },
     { name: 'Email', text: 'Coming soon', link: null },
   ],
 
